@@ -5,16 +5,83 @@
 """Create-draft Command."""
 
 import logging
-from argparse import ArgumentParser, Namespace
+import sys
+from argparse import ArgumentParser, ArgumentTypeError, Namespace
+from pathlib import Path
+from urllib.parse import urlsplit
 
 from classiques_libres_tools.commands.command import Command, register_command
 from classiques_libres_tools.i18n import I18n
+from classiques_libres_tools.lib.draft_builder import build_draft, resolve_source
+from classiques_libres_tools.lib.errors import DraftBuilderError
+from classiques_libres_tools.lib.language_tag import is_valid_language_tag
+from classiques_libres_tools.lib.licenses import (
+    DEFAULT_LICENSE,
+    SUPPORTED_LICENSES,
+    normalize_license,
+)
+from classiques_libres_tools.lib.metadata_writer import DraftMetadata
+from classiques_libres_tools.lib.wikibooks_importer import is_wikibooks_host
 
 # Configure logging
 logger = logging.getLogger(__name__)
 # Configure i18n translations
 t = I18n("create-draft", None)
 _ = t.gettranslation
+
+MAX_AUTHORS = 10
+MAX_AUTHOR_LEN = 200
+MAX_TITLE_LEN = 300
+WIKIBOOKS_LICENSE = "cc-by-sa-4.0"
+
+
+def _bounded(max_len: int, key: str):
+    """Return an argparse type that trims and rejects values over ``max_len``.
+
+    Empty values pass through: ``main`` reports them as missing options.
+    """
+
+    def convert(value: str) -> str:
+        value = value.strip()
+        if len(value) > max_len:
+            raise ArgumentTypeError(_(key).format(value=value))
+        return value
+
+    return convert
+
+
+def _fail(message: str) -> None:
+    """Log ``message`` as an error and exit with status 1."""
+    logger.error(message)
+    sys.exit(1)
+
+
+def _resolve_license(value: str | None, source_url: str | None) -> str:
+    """Return the license id to use, validating ``value`` and applying defaults.
+
+    Exits with status 1 on an unsupported value. Without ``value``, a Wikibooks
+    source defaults to CC BY-SA 4.0 and anything else to CC0.
+    """
+    host = urlsplit(source_url).hostname if source_url else None
+    wikibooks = bool(host) and is_wikibooks_host(host)
+    if value is None:
+        if not wikibooks:
+            return DEFAULT_LICENSE
+        logger.info(
+            _("info.license-wikibooks-default").format(license=WIKIBOOKS_LICENSE)
+        )
+        return WIKIBOOKS_LICENSE
+    try:
+        license_id = normalize_license(value)
+    except ValueError:
+        _fail(
+            _("error.invalid-license").format(
+                value=value, supported=", ".join(SUPPORTED_LICENSES)
+            )
+        )
+    if wikibooks and license_id == "cc0-1.0":
+        logger.warning(_("warning.wikibooks-cc0"))
+    return license_id
 
 
 @register_command("create-draft")
@@ -26,8 +93,27 @@ class CreateDraft(Command):
 
     def build_parser(self: Command, parser: ArgumentParser) -> ArgumentParser:
         """Builds the ArgumentParser for the Command."""
-        parser.add_argument("-t", help="SUB1: t arg consuming option")
-        parser.add_argument("-u", help="SUB1: u narg=* arg", nargs="*")
+        parser.add_argument(
+            "--author",
+            action="append",
+            type=_bounded(MAX_AUTHOR_LEN, "error.author-length"),
+            help=_("author.help"),
+        )
+        parser.add_argument(
+            "--title",
+            type=_bounded(MAX_TITLE_LEN, "error.title-length"),
+            help=_("title.help"),
+        )
+        parser.add_argument("--language", help=_("language.help"))
+        parser.add_argument("--translator", help=_("translator.help"))
+        parser.add_argument("--illustrator", help=_("illustrator.help"))
+        parser.add_argument("--email", help=_("email.help"))
+        parser.add_argument("--source-url", help=_("source-url.help"))
+        parser.add_argument(
+            "--output-dir", type=Path, default=Path.cwd(), help=_("output-dir.help")
+        )
+        parser.add_argument("--license", help=_("license.help"))
+        parser.add_argument("--force", action="store_true", help=_("force.help"))
         return parser
 
     def get_description(self: Command) -> str:
@@ -36,4 +122,66 @@ class CreateDraft(Command):
 
     def main(self: Command, args: Namespace) -> None:
         """Entry point for the Command."""
-        print(args)
+        authors = [a for a in (args.author or []) if a]
+        title = args.title or ""
+        language = (args.language or "").strip()
+        source_url = (args.source_url or "").strip() or None
+
+        if len(args.author or []) > MAX_AUTHORS:
+            _fail(_("error.author-count").format(count=len(args.author)))
+        if language and not is_valid_language_tag(language):
+            _fail(_("error.invalid-language").format(value=language))
+
+        license_id = _resolve_license(args.license, source_url)
+
+        missing = [
+            opt
+            for opt, ok in (
+                ("--author", authors),
+                ("--title", title),
+                ("--language", language),
+            )
+            if not ok
+        ]
+        try:
+            imported = None
+            if missing and source_url and "--language" not in missing:
+                imported = resolve_source(source_url)
+                if not authors and imported.author and imported.author.strip():
+                    authors = [imported.author.strip()[:MAX_AUTHOR_LEN]]
+                if not title and imported.title and imported.title.strip():
+                    title = imported.title.strip()[:MAX_TITLE_LEN]
+                missing = [
+                    opt
+                    for opt, ok in (("--author", authors), ("--title", title))
+                    if not ok
+                ]
+                if missing:
+                    _fail(
+                        _("error.missing-source-metadata").format(
+                            options=", ".join(missing)
+                        )
+                    )
+            elif missing:
+                _fail(_("error.missing-options").format(options=", ".join(missing)))
+
+            metadata = DraftMetadata(
+                authors=authors,
+                title=title,
+                language_tag=language,
+                translator=(args.translator or "").strip() or None,
+                illustrator=(args.illustrator or "").strip() or None,
+                email=(args.email or "").strip() or None,
+                source_url=source_url,
+                license=license_id,
+            )
+            path = build_draft(
+                metadata,
+                args.output_dir,
+                source_url=source_url,
+                force=args.force,
+                imported=imported,
+            )
+        except DraftBuilderError as err:
+            _fail(str(err))
+        logger.info(_("info.draft-created").format(path=path))

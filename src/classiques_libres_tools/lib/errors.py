@@ -1,0 +1,17 @@
+# Copyright (C) 2026 Classiques Libres.
+# This file is part of the Classiques Libres Toolbox project.
+# (https://github.com/Classiques-Libres/tools).
+# SPDX-License-Identifier: GPL-3.0-only
+"""Exception types raised by the draft-building library."""
+
+
+class DraftBuilderError(Exception):
+    """Raised on any unrecoverable draft-building failure; message is user-facing."""
+
+
+class ImporterError(DraftBuilderError):
+    """Raised by the HTTP client and the Gutenberg/Wikibooks importers."""
+
+
+class UnsupportedSourceError(DraftBuilderError):
+    """Raised for an unrecognised or disallowed source URL scheme or host."""

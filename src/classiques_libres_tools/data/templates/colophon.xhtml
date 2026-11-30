@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Placeholders: {{LANGUAGE}} (root xml:lang and lang), {{TITLE}} (#title), {{AUTHOR}} (#author),
+  {{TRANSLATOR}} (#translator-name), {{ILLUSTRATOR}} (#illustrator-name), {{SOURCE_URL}} (#source-url, a href and text), {{EMAIL}} (#email-address, text).
+Optional elements to REMOVE when absent: ids translator, illustrator, source, email.
+Visible text uses string keys written as double-brace T-colon-key (resolved from strings/LANG.json).
+Convention: a sentence embedding a value is split into -before/-after keys around the value's own
+  element, so word order can vary by language.
+-->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="{{LANGUAGE}}" lang="{{LANGUAGE}}">
+	<head>
+		<title>{{T:colophon-title}}</title>
+		<link href="../css/core.css" rel="stylesheet" type="text/css"/>
+	</head>
+	<body epub:type="backmatter">
+		<section id="colophon" epub:type="colophon">
+			<h2 epub:type="title">{{T:colophon-heading}}</h2>
+			<p><i epub:type="se:name.publication.book" id="title">{{TITLE}}</i><br/>
+			{{T:colophon-author-before}}<b epub:type="z3998:author" id="author">{{AUTHOR}}</b>{{T:colophon-author-after}}</p>
+			<p id="translator">{{T:colophon-translator-before}}<b id="translator-name">{{TRANSLATOR}}</b>{{T:colophon-translator-after}}</p>
+			<p id="illustrator">{{T:colophon-illustrator-before}}<b id="illustrator-name">{{ILLUSTRATOR}}</b>{{T:colophon-illustrator-after}}</p>
+			<p id="source">{{T:colophon-source-before}}<a id="source-url" href="{{SOURCE_URL}}">{{SOURCE_URL}}</a>{{T:colophon-source-after}}</p>
+			<p id="email">{{T:colophon-email-before}}<a id="email-address" href="mailto:{{EMAIL}}">{{EMAIL}}</a></p>
+		</section>
+	</body>
+</html>

@@ -1,0 +1,233 @@
+# Copyright (C) 2026 Classiques Libres.
+# This file is part of the Classiques Libres Toolbox project.
+# (https://github.com/Classiques-Libres/tools).
+# SPDX-License-Identifier: GPL-3.0-only
+"""Fill the packaged draft templates with book metadata and write them to disk.
+
+Adapted from the template substitution done by Standard Ebooks'
+``se create-draft``, but using lxml trees instead of text substitution so that
+any metadata value is escaped correctly.
+"""
+
+import re
+import uuid
+from copy import deepcopy
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from importlib.resources import files
+from pathlib import Path
+
+from lxml import etree
+
+from classiques_libres_tools.lib.errors import DraftBuilderError
+from classiques_libres_tools.lib.licenses import (
+    DEFAULT_LICENSE,
+    LICENSE_KEY_SUFFIXES,
+    LICENSE_URLS,
+    is_attribution,
+    normalize_license,
+)
+from classiques_libres_tools.lib.template_strings import load_strings
+from classiques_libres_tools.lib.typography.registry import apply_typography
+from classiques_libres_tools.lib.xml_writer import parse_xml, write_xml_file
+
+XHTML_NS = "http://www.w3.org/1999/xhtml"
+OPF_NS = "http://www.idpf.org/2007/opf"
+XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
+_PLACEHOLDER_RE = re.compile(r"\{\{([A-Z_]+|T:[^{}]+)\}\}")
+
+# Templates written under ``text/`` (all but toc.xhtml and content.opf).
+_TEXT_TEMPLATES = ("titlepage", "colophon", "imprint", "uncopyright")
+_OPTIONAL_IDS = {
+    "translator": ("translator", "translator-role"),
+    "illustrator": ("illustrator", "illustrator-role"),
+    "source_url": ("source", "source-credit"),
+    "email": ("email",),
+}
+
+
+@dataclass(frozen=True)
+class DraftMetadata:
+    """Metadata describing a draft ebook."""
+
+    authors: list[str]
+    title: str
+    language_tag: str
+    translator: str | None = None
+    illustrator: str | None = None
+    email: str | None = None
+    source_url: str | None = None
+    license: str = DEFAULT_LICENSE
+
+
+def _load(name: str) -> bytes:
+    """Return the bytes of the packaged template ``name``."""
+    return (files("classiques_libres_tools") / "data" / "templates" / name).read_bytes()
+
+
+def _parse_template(name: str) -> etree._Element:
+    """Parse template ``name``; the leading comment lies outside the root."""
+    return parse_xml(_load(name))
+
+
+def _values(metadata: DraftMetadata) -> dict[str, str]:
+    """Map placeholder names to values (absent optional fields map to ``""``)."""
+    return {
+        "TITLE": metadata.title,
+        "AUTHOR": ", ".join(metadata.authors),
+        "LANGUAGE": metadata.language_tag,
+        "IDENTIFIER": f"urn:uuid:{uuid.uuid4()}",
+        "MODIFIED": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "TRANSLATOR": metadata.translator or "",
+        "ILLUSTRATOR": metadata.illustrator or "",
+        "SOURCE_URL": metadata.source_url or "",
+        "EMAIL": metadata.email or "",
+        "LICENSE_URL": LICENSE_URLS[normalize_license(metadata.license)],
+    }
+
+
+def _fill(
+    root: etree._Element, values: dict[str, str], metadata: DraftMetadata
+) -> None:
+    """Replace every ``{{NAME}}`` and ``{{T:key}}`` in one pass.
+
+    Covers element text, tails and attribute values. Values are inserted as is;
+    translated strings get the typography of the book language once. The
+    ``license-<id>-*`` strings of the selected license override the generic
+    ``uncopyright-*`` keys.
+
+    Raises:
+        DraftBuilderError: If a ``{{T:key}}`` has no string.
+    """
+    language_tag = metadata.language_tag
+    strings = load_strings(language_tag)
+    license_id = normalize_license(metadata.license)
+    for suffix in LICENSE_KEY_SUFFIXES:
+        generic = "license-name" if suffix == "name" else suffix
+        strings[f"uncopyright-{generic}"] = strings[f"license-{license_id}-{suffix}"]
+
+    def lookup(m: re.Match[str]) -> str:
+        name = m.group(1)
+        if name.startswith("T:"):
+            key = name[2:]
+            if key not in strings:
+                raise DraftBuilderError(f"Unresolved template string key: {key}")
+            return apply_typography(language_tag, strings[key])
+        return values[name]
+
+    def sub(text: str) -> str:
+        return _PLACEHOLDER_RE.sub(lookup, text)
+
+    for el in root.iter(etree.Element):
+        if el.text:
+            el.text = sub(el.text)
+        if el is not root and el.tail:
+            el.tail = sub(el.tail)
+        for key, val in el.attrib.items():
+            el.set(key, sub(val))
+
+
+def _remove_absent(root: etree._Element, metadata: DraftMetadata) -> None:
+    """Remove optional elements whose field is empty, and the CC0 source credit."""
+    for field, ids in _OPTIONAL_IDS.items():
+        if getattr(metadata, field):
+            continue
+        for el_id in ids:
+            for el in root.xpath(f"//*[@id='{el_id}']"):
+                el.getparent().remove(el)
+    if not is_attribution(normalize_license(metadata.license)):
+        for el in root.xpath("//*[@id='source-credit']"):
+            el.getparent().remove(el)
+
+
+def _render(name: str, metadata: DraftMetadata) -> etree._Element:
+    """Return template ``name`` with optional elements pruned and values filled."""
+    root = _parse_template(name)
+    _remove_absent(root, metadata)
+    return root
+
+
+def _opf_with_authors(
+    metadata: DraftMetadata, values: dict[str, str]
+) -> etree._Element:
+    """Build the filled OPF tree, with one creator/role pair per author."""
+    root = _render("content.opf", metadata)
+    _fill(root, values, metadata)
+    creator = root.xpath("//*[@id='author-1']")[0]
+    role = creator.getnext()
+    creator.text = metadata.authors[0]
+    anchor = role
+    for n, author in enumerate(metadata.authors[1:], start=2):
+        new_creator, new_role = deepcopy(creator), deepcopy(role)
+        new_creator.set("id", f"author-{n}")
+        new_creator.text = author
+        new_role.set("refines", f"#author-{n}")
+        anchor.addnext(new_creator)
+        new_creator.addnext(new_role)
+        anchor = new_role
+    return root
+
+
+def write_metadata_files(epub_dir: Path, metadata: DraftMetadata) -> None:
+    """Write content.opf, toc, titlepage, colophon, imprint, uncopyright, core.css.
+
+    Args:
+        epub_dir: The ``src/epub`` directory (created if missing, with ``css``
+            and ``text`` subdirectories).
+        metadata: Values to fill into the templates.
+    """
+    text_dir = epub_dir / "text"
+    css_dir = epub_dir / "css"
+    text_dir.mkdir(parents=True, exist_ok=True)
+    css_dir.mkdir(parents=True, exist_ok=True)
+    values = _values(metadata)
+
+    write_xml_file(epub_dir / "content.opf", _opf_with_authors(metadata, values))
+
+    toc = _render("toc.xhtml", metadata)
+    _fill(toc, values, metadata)
+    write_xml_file(epub_dir / "toc.xhtml", toc)
+
+    for name in _TEXT_TEMPLATES:
+        root = _render(f"{name}.xhtml", metadata)
+        _fill(root, values, metadata)
+        write_xml_file(text_dir / f"{name}.xhtml", root)
+
+    (css_dir / "core.css").write_bytes(_load("core.css").replace(b"\r\n", b"\n"))
+
+
+def write_body(
+    epub_dir: Path, metadata: DraftMetadata, body_xhtml: str | None = None
+) -> None:
+    """Write ``text/body.xhtml``, empty or holding the given body content.
+
+    Args:
+        epub_dir: The ``src/epub`` directory.
+        metadata: Supplies the language and title.
+        body_xhtml: Well-formed XHTML (no namespace declaration needed) to place
+            inside ``<body>``, or ``None`` for an empty body.
+
+    Raises:
+        lxml.etree.XMLSyntaxError: If ``body_xhtml`` is not well-formed.
+    """
+    root = _parse_template("body.xhtml")
+    _fill(root, _values(metadata), metadata)
+    if body_xhtml:
+        wrapper = parse_xml(f'<body xmlns="{XHTML_NS}">{body_xhtml}</body>'.encode())
+        body = root.find(f"{{{XHTML_NS}}}body")
+        body.text = wrapper.text
+        body.extend(list(wrapper))
+    text_dir = epub_dir / "text"
+    text_dir.mkdir(parents=True, exist_ok=True)
+    write_xml_file(text_dir / "body.xhtml", root)
+
+
+def write_mimetype(directory: Path) -> None:
+    """Write the ``mimetype`` file (no trailing newline) into ``directory``."""
+    (directory / "mimetype").write_bytes(b"application/epub+zip")
+
+
+def write_container(meta_inf_dir: Path) -> None:
+    """Write ``container.xml`` into ``meta_inf_dir`` (created if missing)."""
+    meta_inf_dir.mkdir(parents=True, exist_ok=True)
+    write_xml_file(meta_inf_dir / "container.xml", _parse_template("container.xml"))

@@ -29,7 +29,9 @@ classifiers = [
 ]
 
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+  "lxml==6.2.1",
+]
 
 [project.scripts]
 classiques-libres-tools = "classiques_libres_tools.cli:main"
@@ -44,6 +46,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+  "hypothesis==6.170.26",
   "pytest==9.2.0",
   "ruff>=0.17.6",
 ]

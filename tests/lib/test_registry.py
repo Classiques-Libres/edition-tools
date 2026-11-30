@@ -1,0 +1,59 @@
+# Copyright (C) 2026 Classiques Libres.
+# This file is part of the Classiques Libres Toolbox project.
+# (https://github.com/Classiques-Libres/tools).
+# SPDX-License-Identifier: GPL-3.0-only
+"""Tests for the typography registry and the no cross-application property."""
+
+import logging
+import re
+
+import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from classiques_libres_tools.lib.typography import english, french
+from classiques_libres_tools.lib.typography.registry import apply_typography
+
+SAMPLE = 'Il dit : "oui" ... et "non" !'
+
+# Text rich in the characters both rule sets care about, with no curly quotes
+# or nbsp in the input so any such character in the output was introduced.
+_text = st.text(
+    alphabet=st.sampled_from([*"ab Z\"':;!?.-&()\n", "é", "—"]),
+    max_size=200,
+)
+
+
+# Feature: create-draft-command, Property 24: Typography rules never cross-apply
+@settings(max_examples=100)
+@given(text=_text)
+def test_rules_never_cross_apply(text: str) -> None:
+    """French adds no curly quotes; English adds no nbsp before high punctuation.
+
+    **Validates: Requirements 2.5, 2.6, 2.8, 8.6**
+    """
+    assert not set(french.apply(text)) & {"\u201c", "\u201d"}
+    assert not re.search("\u00a0[:;!?]", english.apply(text))
+
+
+@pytest.mark.parametrize("tag", ["fr", "FR", "Fr-CA", "fr-ca"])
+def test_french_dispatch(tag: str) -> None:
+    """Tags with primary subtag fr (any case, with region) use French rules."""
+    assert apply_typography(tag, SAMPLE) == french.apply(SAMPLE)
+
+
+@pytest.mark.parametrize("tag", ["en", "EN", "en-US", "en-gb"])
+def test_english_dispatch(tag: str) -> None:
+    """Tags with primary subtag en (any case, with region) use English rules."""
+    assert apply_typography(tag, SAMPLE) == english.apply(SAMPLE)
+
+
+def test_unknown_language_unchanged_and_logged(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """An unregistered language returns the text as-is and logs at info level."""
+    with caplog.at_level(logging.INFO):
+        assert apply_typography("xx", SAMPLE) == SAMPLE
+    assert any(
+        r.levelno == logging.INFO and "xx" in r.getMessage() for r in caplog.records
+    )

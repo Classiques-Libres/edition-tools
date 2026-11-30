@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Placeholders (whole text/attribute value, fill via lxml .text/.set):
+  {{TITLE}} dc:title, {{AUTHOR}} dc:creator#author-1 (duplicate per extra author, ids author-N),
+  {{LANGUAGE}} dc:language, {{IDENTIFIER}} dc:identifier, {{MODIFIED}} meta dcterms:modified,
+  {{TRANSLATOR}} #translator, {{ILLUSTRATOR}} #illustrator, {{SOURCE_URL}} #source,
+  {{LICENSE_URL}} dc:rights#rights (canonical license URL).
+Optional elements to REMOVE when absent: ids translator, translator-role, illustrator,
+  illustrator-role, source.
+-->
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" prefix="se: https://standardebooks.org/vocab/1.0">
+	<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+		<dc:identifier id="uid">{{IDENTIFIER}}</dc:identifier>
+		<dc:title id="title">{{TITLE}}</dc:title>
+		<meta property="file-as" refines="#title">{{TITLE}}</meta>
+		<dc:creator id="author-1">{{AUTHOR}}</dc:creator>
+		<meta property="role" refines="#author-1" scheme="marc:relators">aut</meta>
+		<dc:contributor id="translator">{{TRANSLATOR}}</dc:contributor>
+		<meta id="translator-role" property="role" refines="#translator" scheme="marc:relators">trl</meta>
+		<dc:contributor id="illustrator">{{ILLUSTRATOR}}</dc:contributor>
+		<meta id="illustrator-role" property="role" refines="#illustrator" scheme="marc:relators">ill</meta>
+		<dc:language>{{LANGUAGE}}</dc:language>
+		<dc:source id="source">{{SOURCE_URL}}</dc:source>
+		<dc:rights id="rights">{{LICENSE_URL}}</dc:rights>
+		<meta property="dcterms:modified">{{MODIFIED}}</meta>
+	</metadata>
+	<manifest>
+		<item href="css/core.css" id="core.css" media-type="text/css"/>
+		<item href="text/body.xhtml" id="body.xhtml" media-type="application/xhtml+xml"/>
+		<item href="text/colophon.xhtml" id="colophon.xhtml" media-type="application/xhtml+xml"/>
+		<item href="text/imprint.xhtml" id="imprint.xhtml" media-type="application/xhtml+xml"/>
+		<item href="text/titlepage.xhtml" id="titlepage.xhtml" media-type="application/xhtml+xml"/>
+		<item href="text/uncopyright.xhtml" id="uncopyright.xhtml" media-type="application/xhtml+xml"/>
+		<item href="toc.xhtml" id="toc.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+	</manifest>
+	<spine>
+		<itemref idref="titlepage.xhtml"/>
+		<itemref idref="body.xhtml"/>
+		<itemref idref="colophon.xhtml"/>
+		<itemref idref="imprint.xhtml"/>
+		<itemref idref="uncopyright.xhtml"/>
+	</spine>
+</package>

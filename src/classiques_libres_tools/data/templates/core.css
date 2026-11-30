@@ -1,0 +1,55 @@
+@charset "utf-8";
+
+/* Classiques Libres core stylesheet (adapted from Standard Ebooks core.css). */
+
+@namespace epub "http://www.idpf.org/2007/ops";
+
+body{
+	font-variant-numeric: oldstyle-nums;
+	hyphens: auto;
+	text-align: justify;
+}
+
+h1, h2, h3, h4, h5, h6{
+	hyphens: none;
+	margin: 3em 0;
+	text-align: center;
+}
+
+p{
+	margin: 0;
+	text-indent: 1em;
+}
+
+h2 + p,
+h3 + p,
+hr + p,
+section > p:first-of-type{
+	text-indent: 0;
+}
+
+blockquote{
+	margin: 1em 2.5em;
+}
+
+hr{
+	border: none;
+	border-top: 1px solid currentColor;
+	margin: 1.5em auto;
+	width: 25%;
+}
+
+abbr[epub|type~="z3998:initialism"]{
+	font-variant: all-small-caps;
+}
+
+[epub|type~="titlepage"] *{
+	text-align: center;
+	text-indent: 0;
+}
+
+[epub|type~="colophon"] p,
+[epub|type~="imprint"] p{
+	text-align: center;
+	text-indent: 0;
+}

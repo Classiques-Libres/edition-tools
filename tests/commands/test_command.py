@@ -114,6 +114,11 @@ def check_main_returns_none(name: str, cls: type[Command]) -> None:
     """Calling main with the empty-argument Namespace returns None."""
     command = cls()
     args = command.build_parser(ArgumentParser()).parse_args([])
+    if name == "create-draft":  # required options missing: exits 1, nothing created
+        with pytest.raises(SystemExit) as exc:
+            command.main(args)
+        assert exc.value.code == 1
+        return
     assert command.main(args) is None
 
 

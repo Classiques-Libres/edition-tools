@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Placeholders: {{LANGUAGE}} (root xml:lang and lang), {{LICENSE_URL}} (#license-url href),
+  {{SOURCE_URL}} (#source-credit link, href and text).
+Optional element to REMOVE: id source-credit, when there is no source URL or the license is cc0-1.0.
+Visible text uses string keys written as double-brace T-colon-key (resolved from strings/LANG.json).
+Convention: a sentence embedding a value is split into -before/-after keys around the value's own
+  element, so word order can vary by language.
+License convention: this template only uses the GENERIC keys uncopyright-heading,
+  uncopyright-notice-before, uncopyright-license-name, uncopyright-notice-after,
+  uncopyright-source-credit-before and -after. The strings files hold per-license variants
+  license-ID-heading, license-ID-notice-before, license-ID-name, license-ID-notice-after (ID is e.g.
+  cc-by-4.0), which metadata_writer maps onto the generic keys for the selected license.
+-->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="{{LANGUAGE}}" lang="{{LANGUAGE}}">
+	<head>
+		<title>{{T:uncopyright-title}}</title>
+		<link href="../css/core.css" rel="stylesheet" type="text/css"/>
+	</head>
+	<body epub:type="backmatter">
+		<section id="uncopyright" epub:type="colophon">
+			<h2 epub:type="title">{{T:uncopyright-heading}}</h2>
+			<p>{{T:uncopyright-notice-before}}<a id="license-url" href="{{LICENSE_URL}}">{{T:uncopyright-license-name}}</a>{{T:uncopyright-notice-after}}</p>
+			<p id="source-credit">{{T:uncopyright-source-credit-before}}<a href="{{SOURCE_URL}}">{{SOURCE_URL}}</a>{{T:uncopyright-source-credit-after}}</p>
+		</section>
+	</body>
+</html>
