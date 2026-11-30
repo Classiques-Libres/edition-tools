@@ -68,7 +68,30 @@
         "description": "Find characters outside the expected range."
     },
     "interactive-replace": {
-        "description": "Perform interactive search and replace using regex."
+        "description": "Perform interactive search and replace using regex in .xhtml files. For each match, answer y (replace it), n (keep it), a (replace it and every later match of the file), r (keep it and every later match of the file) or q (keep it and the rest of the file, save the file and quit).",
+        "regex.help": "regular expression to search for (Python re syntax; use -- before a pattern starting with -).",
+        "replace.help": "replacement template (Python re syntax: \\1, \\g<1> or \\g<name> insert a group).",
+        "targets.help": "one or more .xhtml files or directories to search (directories are searched recursively).",
+        "dot-all.help": "make . match any character, including a newline.",
+        "ignore-case.help": "match letters regardless of case.",
+        "multiline.help": "make ^ and $ match at the start and end of each line.",
+        "error.regex": "invalid regular expression: {reason} (at position {position}).",
+        "error.template": "invalid replacement template: {reason}.",
+        "error.target-missing": "the target does not exist: {path}.",
+        "warning.unsupported": "unsupported file skipped: {path}.",
+        "warning.no-files": "no file to search was found.",
+        "debug.file": "searching {path}",
+        "error.read": "cannot read {path}: {reason}.",
+        "error.invalid-utf8": "{path} is not valid UTF-8 (first invalid byte at offset {offset}).",
+        "error.write": "cannot write {path}: {reason}.",
+        "header": "{path}: {count} match(es)",
+        "location": "line {line} (match {index} of {total})",
+        "prompt": "[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? ",
+        "invalid-answer": "please answer y, n, a, r or q.",
+        "info.file-written": "file written: {path} ({count} replacement(s))",
+        "info.summary": "{files} file(s) written, {count} replacement(s) in total.",
+        "warning.no-match": "no match was found.",
+        "warning.interrupted": "interrupted: the current file was saved with the decisions already made."
     },
     "semanticate": {
         "description": "Add semantics to Ebook."

@@ -115,6 +115,7 @@ def check_main_returns_none(name: str, cls: type[Command]) -> None:
     command = cls()
     if name in {
         "clean",
+        "interactive-replace",
         "split-file",
         "typogrify",
     }:  # required positional missing: exit 2

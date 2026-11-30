@@ -27,3 +27,7 @@ class CleanError(DraftBuilderError):
 
 class TypogrifyError(DraftBuilderError):
     """Raised by typogrify; message is the translated, user-facing text."""
+
+
+class InteractiveReplaceError(DraftBuilderError):
+    """Raised by interactive-replace; message is the translated, user-facing text."""

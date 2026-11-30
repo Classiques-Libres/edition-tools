@@ -68,7 +68,30 @@
         "description": "Trouve des charactères en dehors de ce qui est attendu."
     },
     "interactive-replace": {
-        "description": "Trouver et Remplacer interactive qui s'appuie sur regex."
+        "description": "Recherche et remplace de façon interactive à l'aide d'une expression régulière dans les fichiers .xhtml. Pour chaque correspondance, répondez y (la remplacer), n (la garder), a (la remplacer, ainsi que toutes les suivantes du fichier), r (la garder, ainsi que toutes les suivantes du fichier) ou q (garder le reste du fichier, l'enregistrer et quitter).",
+        "regex.help": "expression régulière à rechercher (syntaxe re de Python\u202f; placez -- avant un motif qui commence par -).",
+        "replace.help": "modèle de remplacement (syntaxe re de Python\u00a0: \\1, \\g<1> ou \\g<nom> insèrent un groupe).",
+        "targets.help": "un ou plusieurs fichiers .xhtml ou répertoires à parcourir (les répertoires sont parcourus récursivement).",
+        "dot-all.help": "le point (.) reconnaît tout caractère, y compris un saut de ligne.",
+        "ignore-case.help": "ignore la casse des lettres.",
+        "multiline.help": "^ et $ reconnaissent le début et la fin de chaque ligne.",
+        "error.regex": "expression régulière invalide\u00a0: {reason} (à la position {position}).",
+        "error.template": "modèle de remplacement invalide\u00a0: {reason}.",
+        "error.target-missing": "la cible n'existe pas\u00a0: {path}.",
+        "warning.unsupported": "fichier non pris en charge ignoré\u00a0: {path}.",
+        "warning.no-files": "aucun fichier à parcourir n'a été trouvé.",
+        "debug.file": "recherche dans {path}",
+        "error.read": "impossible de lire {path}\u00a0: {reason}.",
+        "error.invalid-utf8": "{path} n'est pas en UTF-8 valide (premier octet invalide à la position {offset}).",
+        "error.write": "impossible d'écrire {path}\u00a0: {reason}.",
+        "header": "{path}\u00a0: {count} correspondance(s)",
+        "location": "ligne {line} (correspondance {index} sur {total})",
+        "prompt": "[y] oui, [n] non, [a] tout, [r] rejeter le reste, [q] enregistrer et quitter\u202f? ",
+        "invalid-answer": "répondez par y, n, a, r ou q.",
+        "info.file-written": "fichier écrit\u00a0: {path} ({count} remplacement(s))",
+        "info.summary": "{files} fichier(s) écrit(s), {count} remplacement(s) au total.",
+        "warning.no-match": "aucune correspondance n'a été trouvée.",
+        "warning.interrupted": "interruption\u00a0: le fichier en cours a été enregistré avec les décisions déjà prises."
     },
     "semanticate": {
         "description": "Ajoute des éléments de semantique à l'Ebook."
