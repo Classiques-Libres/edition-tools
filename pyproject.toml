@@ -1,0 +1,66 @@
+[project]
+name = "classiques-libres-tools"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+keywords = ["ebook", "epub"]
+authors = [
+  { name = "Marc Gimpel", email = "mgimpel@gmail.com" }
+]
+classifiers = [
+  # How mature is this project? Common values are
+  #   3 - Alpha
+  #   4 - Beta
+  #   5 - Production/Stable
+  "Development Status :: 3 - Alpha",
+  "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+
+  # Indicate who your project is intended for
+  "Intended Audience :: Education",
+  "Topic :: Education",
+  "Topic :: Software Development :: Build Tools",
+
+  # Specify the Python versions you support here.
+  "Programming Language :: Python :: 3.15",
+  "Operating System :: OS Independent",
+  "Environment :: Console",
+]
+
+requires-python = ">=3.15"
+dependencies = []
+
+[project.scripts]
+classiques-libres-tools = "classiques_libres_tools.cli:main"
+
+[project.urls]
+Homepage = "https://classiques-libres.github.io/"
+Repository = "https://github.com/Classiques-Libres/tools"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+  "ruff>=0.17.6",
+]
+
+[tool.ruff.lint]
+extend-select = [
+  "F", # Pyflakes
+  "E", # pycodestyle
+  "W", # pycodestyle
+  "B", # flake8-bugbear
+  "UP", # pyupgrade
+  "RUF", # Ruff
+  "SIM", # flake8-simplify
+  "I", # isort
+  "D", # pydocstyle
+  "N", # PEP8 Naming
+  "PERF", # Perflint
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"

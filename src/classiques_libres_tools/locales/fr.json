@@ -1,0 +1,31 @@
+{
+    "cli": {
+        "description": "Outil CLI de Classiques Libres.",
+        "help.help": "affiche ce message d'aide.",
+        "version.help": "affiche la version de l'outil.",
+        "verbose.help": "augmente la verbosité de l'outil.",
+        "quiet.help": "réduit la verbosité de l'outil.",
+        "epilog": "Pour plus de détails, réferez-vous aux pages project: https://github.com/Classiques-Libres/tools"
+    },
+    "clean": {
+        "description": "Nettoie les fichiers de l'Ebook (HTML, CSS, SVG)."
+    },
+    "create-draft": {
+        "description": "Créé une squelette pour le nouveau Ebook."
+    },
+    "find-unusual-characters": {
+        "description": "Trouve des charactères en dehors de ce qui est attendu."
+    },
+    "interactive-replace": {
+        "description": "Trouver et Remplacer interactive qui s'appuie sur regex."
+    },
+    "semanticate": {
+        "description": "Ajoute des éléments de semantique à l'Ebook."
+    },
+    "split-file": {
+        "description": "Découpe un fichier HTML en plusieurs fichiers (chapitres)."
+    },
+    "typogrify": {
+        "description": "Applique des règles de typographie scriptable à l'Ebook."
+    }
+}

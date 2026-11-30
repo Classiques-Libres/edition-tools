@@ -1,0 +1,31 @@
+{
+    "cli": {
+        "description": "Classiques Libres CLI Tool.",
+        "help.help": "show this help message and exit.",
+        "version.help": "display version information.",
+        "verbose.help": "increase output verbosity.",
+        "quiet.help": "decrease output verbosity.",
+        "epilog": "For more details, refer to the project page: https://github.com/Classiques-Libres/tools"
+    },
+    "clean": {
+        "description": "Clean up the Ebook files (HTML, CSS, SVG)."
+    },
+    "create-draft": {
+        "description": "Create a skelton of a new Ebook."
+    },
+    "find-unusual-characters": {
+        "description": "Find characters outside the expected range."
+    },
+    "interactive-replace": {
+        "description": "Perform interactive search and replace using regex."
+    },
+    "semanticate": {
+        "description": "Add semantics to Ebook."
+    },
+    "split-file": {
+        "description": "Split an HTML file in several files (chapters)."
+    },
+    "typogrify": {
+        "description": "Apply scriptable typography rules to Ebook."
+    }
+}
