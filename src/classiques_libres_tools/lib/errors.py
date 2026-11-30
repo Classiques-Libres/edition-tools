@@ -19,3 +19,7 @@ class UnsupportedSourceError(DraftBuilderError):
 
 class SplitFileError(DraftBuilderError):
     """Raised by the chapter splitter; message is the translated, user-facing text."""
+
+
+class CleanError(DraftBuilderError):
+    """Raised by the cleaner; message is the translated, user-facing text."""

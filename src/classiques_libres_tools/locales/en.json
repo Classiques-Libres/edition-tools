@@ -8,7 +8,27 @@
         "epilog": "For more details, refer to the project page: https://github.com/Classiques-Libres/tools"
     },
     "clean": {
-        "description": "Clean up the Ebook files (HTML, CSS, SVG)."
+        "description": "Clean up the Ebook files (HTML, CSS, SVG).",
+        "targets.help": "one or more files or directories to clean (.xhtml, .svg, .opf, .ncx, .xml and .css files; directories are searched recursively).",
+        "error.target-missing": "the target does not exist: {path}.",
+        "warning.unsupported": "unsupported file skipped: {path}.",
+        "warning.no-files": "no file to clean was found.",
+        "debug.file": "cleaning {path}",
+        "error.read": "cannot read {path}: {reason}.",
+        "error.invalid-utf8": "{path} is not valid UTF-8 (first invalid byte at offset {offset}).",
+        "error.parse": "{path}, line {line}: the file is not well-formed XML: {reason}.",
+        "error.entity": "{path}: unsupported entity reference {entity}.",
+        "error.duplicate-attribute": "{path}, line {line}: duplicate attribute {name} once lower-cased.",
+        "error.css": "{path}, line {line}: invalid CSS: {reason}.",
+        "css.unterminated-comment": "unterminated comment",
+        "css.unterminated-string": "unterminated string",
+        "css.unexpected-brace": "closing brace with no matching opening brace",
+        "css.unclosed-brace": "opening brace never closed",
+        "error.svg-style": "{path}, line {line}: invalid CSS in the style element: {reason}.",
+        "error.write": "cannot write {path}: {reason}.",
+        "warning.rewritten": "files already rewritten: {paths}.",
+        "warning.none-rewritten": "no file was rewritten.",
+        "info.file-cleaned": "file cleaned: {path}"
     },
     "create-draft": {
         "description": "Create a skelton of a new Ebook.",
