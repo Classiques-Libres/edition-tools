@@ -1,0 +1,145 @@
+# Copyright (C) 2026 Classiques Libres.
+# This file is part of the Classiques Libres Toolbox project.
+# (https://github.com/Classiques-Libres/tools).
+# SPDX-License-Identifier: GPL-3.0-only
+"""Tests for the command registry and the per-command contract."""
+
+from argparse import ArgumentParser
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+
+from classiques_libres_tools.commands import command as command_module
+from classiques_libres_tools.commands.command import (
+    CMD_REGISTRY,
+    Command,
+    register_command,
+)
+from classiques_libres_tools.i18n import MISSING_TRANSLATION
+
+EXPECTED_NAMES = [
+    "clean",
+    "create-draft",
+    "find-unusual-characters",
+    "interactive-replace",
+    "semanticate",
+    "split-file",
+    "typogrify",
+]
+
+
+def test_register_maps_name_to_class(
+    make_command: Callable[..., type[Command]],
+) -> None:
+    """The decorated name maps to the exact class."""
+    cls = make_command("alpha")
+    assert CMD_REGISTRY["alpha"] is cls
+
+
+def test_register_returns_same_class() -> None:
+    """The decorator returns the class it was given."""
+
+    class Dummy(Command):
+        """Complete Command."""
+
+        def build_parser(self, parser: ArgumentParser) -> ArgumentParser:
+            """Return the parser."""
+            return parser
+
+        def get_description(self) -> str:
+            """Return a description."""
+            return "d"
+
+        def main(self, args: object) -> None:
+            """Do nothing."""
+
+    assert register_command("alpha")(Dummy) is Dummy
+
+
+def test_incomplete_subclass_raises_type_error() -> None:
+    """A subclass missing abstract methods cannot be instantiated."""
+
+    class Incomplete(Command):
+        """Only implements one method."""
+
+        def get_description(self) -> str:
+            """Return a description."""
+            return "d"
+
+    with pytest.raises(TypeError):
+        Incomplete()
+
+
+@pytest.mark.parametrize("name", EXPECTED_NAMES)
+def test_expected_commands_registered(name: str) -> None:
+    """Each expected name is a registered Command subclass."""
+    assert name in CMD_REGISTRY
+    assert issubclass(CMD_REGISTRY[name], Command)
+
+
+@pytest.mark.parametrize("name", EXPECTED_NAMES)
+def test_expected_commands_instantiate(name: str) -> None:
+    """Each expected command instantiates with zero arguments."""
+    assert isinstance(CMD_REGISTRY[name](), Command)
+
+
+def test_reregister_replaces_mapping(
+    make_command: Callable[..., type[Command]],
+) -> None:
+    """Registering a name twice keeps one entry holding the newer class."""
+    make_command("alpha")
+    size = len(CMD_REGISTRY)
+    second = make_command("alpha")
+    assert CMD_REGISTRY["alpha"] is second
+    assert len(CMD_REGISTRY) == size
+    assert list(CMD_REGISTRY).count("alpha") == 1
+
+
+def check_description(name: str, cls: type[Command]) -> None:
+    """Description is a non-blank string and not the missing marker."""
+    description = cls().get_description()
+    assert isinstance(description, str)
+    assert description.strip()
+    assert description != MISSING_TRANSLATION
+
+
+def check_parser_identity(name: str, cls: type[Command]) -> None:
+    """build_parser returns the very parser it was given."""
+    parser = ArgumentParser()
+    assert cls().build_parser(parser) is parser
+
+
+def check_main_returns_none(name: str, cls: type[Command]) -> None:
+    """Calling main with the empty-argument Namespace returns None."""
+    command = cls()
+    args = command.build_parser(ArgumentParser()).parse_args([])
+    assert command.main(args) is None
+
+
+def check_module_name(name: str, cls: type[Command]) -> None:
+    """The module file name matches the kebab-case command name."""
+    module = cls.__module__.rsplit(".", 1)[-1]
+    assert module == name.replace("-", "_")
+    assert (Path(command_module.__file__).parent / f"{module}.py").is_file()
+
+
+CHECKS = {
+    "description": check_description,
+    "parser_identity": check_parser_identity,
+    "main_returns_none": check_main_returns_none,
+    "module_name": check_module_name,
+}
+
+
+@pytest.mark.parametrize("check", CHECKS)
+@pytest.mark.parametrize("name", sorted(CMD_REGISTRY))
+def test_command_contract(name: str, check: str) -> None:
+    """Every registered command satisfies every contract check."""
+    CHECKS[check](name, CMD_REGISTRY[name])
+
+
+def test_registry_not_empty() -> None:
+    """An empty registry fails instead of silently parametrizing to nothing."""
+    if not CMD_REGISTRY:
+        pytest.fail("CMD_REGISTRY is empty")

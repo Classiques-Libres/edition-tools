@@ -16,3 +16,8 @@ To format and lint:
 uv run ruff format
 uv run ruff check
 ```
+
+To run the tests:
+```bash
+uv run pytest
+```
