@@ -15,3 +15,7 @@ class ImporterError(DraftBuilderError):
 
 class UnsupportedSourceError(DraftBuilderError):
     """Raised for an unrecognised or disallowed source URL scheme or host."""
+
+
+class SplitFileError(DraftBuilderError):
+    """Raised by the chapter splitter; message is the translated, user-facing text."""

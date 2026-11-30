@@ -113,6 +113,11 @@ def check_parser_identity(name: str, cls: type[Command]) -> None:
 def check_main_returns_none(name: str, cls: type[Command]) -> None:
     """Calling main with the empty-argument Namespace returns None."""
     command = cls()
+    if name == "split-file":  # required positional missing: usage error, exit 2
+        with pytest.raises(SystemExit) as exc:
+            command.build_parser(ArgumentParser()).parse_args([])
+        assert exc.value.code == 2
+        return
     args = command.build_parser(ArgumentParser()).parse_args([])
     if name == "create-draft":  # required options missing: exits 1, nothing created
         with pytest.raises(SystemExit) as exc:

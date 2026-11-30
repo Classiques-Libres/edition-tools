@@ -54,7 +54,36 @@
         "description": "Ajoute des éléments de semantique à l'Ebook."
     },
     "split-file": {
-        "description": "Découpe un fichier HTML en plusieurs fichiers (chapitres)."
+        "description": "Découpe un fichier HTML en plusieurs fichiers (chapitres).",
+        "filename.help": "fichier HTML/XHTML à découper à chaque marqueur <!--file-split-->.",
+        "filename-format.help": "format du nom des fichiers produits, %%n est remplacé par le numéro du chapitre (par défaut\u00a0: chapter-%%n.xhtml).",
+        "start-at.help": "numéro du premier chapitre, un entier positif (par défaut\u00a0: 1).",
+        "template-file.help": "modèle XHTML de chaque chapitre, avec les marqueurs {{LANGUAGE}}, {{ID}}, {{NUMBER}}, {{NUMERAL}} et {{TEXT}} (par défaut\u00a0: le chapter.xhtml fourni).",
+        "language.help": "étiquette de langue BCP 47 du texte, par exemple fr ou en-GB (par défaut\u00a0: l'attribut xml:lang ou lang de l'élément racine de la source).",
+        "output-dir.help": "répertoire dans lequel écrire les fichiers des chapitres (par défaut\u00a0: répertoire courant).",
+        "force.help": "remplace les fichiers de chapitre qui existent déjà.",
+        "error.invalid-start-at": "valeur de --start-at invalide\u00a0: «\u00a0{value}\u00a0» (un entier positif est attendu).",
+        "error.format-missing-n": "valeur de --filename-format invalide\u00a0: «\u00a0{value}\u00a0» (elle doit contenir %n).",
+        "error.format-separator": "valeur de --filename-format invalide\u00a0: «\u00a0{value}\u00a0» (elle ne doit contenir ni / ni \\).",
+        "error.source-missing": "le fichier source n'existe pas ou n'est pas un fichier ordinaire\u00a0: {path}.",
+        "error.source-unreadable": "impossible de lire le fichier source {path}\u00a0: {reason}.",
+        "error.source-invalid-utf8": "le fichier source {path} n'est pas en UTF-8 valide.",
+        "error.source-empty": "le fichier source {path} n'a aucun contenu.",
+        "error.template-missing": "valeur de --template-file invalide\u00a0: {path} n'existe pas ou n'est pas un fichier ordinaire.",
+        "error.template-unreadable": "impossible de lire le --template-file {path}\u00a0: {reason}.",
+        "error.template-invalid-utf8": "le --template-file {path} n'est pas en UTF-8 valide.",
+        "error.invalid-language": "valeur de --language invalide\u00a0: «\u00a0{value}\u00a0» (une étiquette de langue BCP 47 est attendue, par exemple fr ou en-GB).",
+        "error.language-required": "--language est obligatoire\u00a0: l'élément racine de {path} n'a aucun attribut xml:lang ou lang valide.",
+        "error.consecutive-markers": "{path}, ligne {line}\u00a0: deux marqueurs de découpe consécutifs sans texte entre eux.",
+        "error.number-out-of-range": "le numéro de chapitre {number} est hors limites (il doit être compris entre 1 et 3999).",
+        "error.output-dir": "impossible de créer le répertoire de sortie {path}\u00a0: {reason}.",
+        "error.output-dir-not-dir": "le répertoire de sortie {path} existe et n'est pas un répertoire.",
+        "error.target-exists": "le fichier existe déjà\u00a0: {path} (utilisez --force pour le remplacer).",
+        "error.source-is-target": "le fichier source {path} serait écrasé par un fichier de chapitre.",
+        "error.write-failed": "impossible d'écrire {path}\u00a0: {reason}.",
+        "error.unrestorable-backups": "ces fichiers remplacés n'ont pas pu être restaurés\u00a0: {paths}.",
+        "warning.no-marker": "{path} ne contient aucun marqueur <!--file-split-->\u00a0: écriture d'un seul chapitre.",
+        "info.file-written": "fichier écrit\u00a0: {path}"
     },
     "typogrify": {
         "description": "Applique des règles de typographie scriptable à l'Ebook."

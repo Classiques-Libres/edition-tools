@@ -54,7 +54,36 @@
         "description": "Add semantics to Ebook."
     },
     "split-file": {
-        "description": "Split an HTML file in several files (chapters)."
+        "description": "Split an HTML file in several files (chapters).",
+        "filename.help": "HTML/XHTML file to split at each <!--file-split--> marker.",
+        "filename-format.help": "output file name format, %%n is replaced by the chapter number (default: chapter-%%n.xhtml).",
+        "start-at.help": "number of the first chapter, a positive integer (default: 1).",
+        "template-file.help": "XHTML template for each chapter, with {{LANGUAGE}}, {{ID}}, {{NUMBER}}, {{NUMERAL}} and {{TEXT}} placeholders (default: the packaged chapter.xhtml).",
+        "language.help": "BCP 47 language tag of the text, for example fr or en-GB (default: the xml:lang or lang attribute of the source root element).",
+        "output-dir.help": "directory in which the chapter files are written (default: current directory).",
+        "force.help": "overwrite chapter files that already exist.",
+        "error.invalid-start-at": "invalid --start-at value: {value!r} (expected a positive integer).",
+        "error.format-missing-n": "invalid --filename-format value: {value!r} (it must contain %n).",
+        "error.format-separator": "invalid --filename-format value: {value!r} (it must not contain / or \\).",
+        "error.source-missing": "the source file does not exist or is not a regular file: {path}.",
+        "error.source-unreadable": "cannot read the source file {path}: {reason}.",
+        "error.source-invalid-utf8": "the source file {path} is not valid UTF-8.",
+        "error.source-empty": "the source file {path} has no content.",
+        "error.template-missing": "invalid --template-file value: {path} does not exist or is not a regular file.",
+        "error.template-unreadable": "cannot read the --template-file {path}: {reason}.",
+        "error.template-invalid-utf8": "the --template-file {path} is not valid UTF-8.",
+        "error.invalid-language": "invalid --language value: {value!r} (expected a BCP 47 language tag such as fr or en-GB).",
+        "error.language-required": "--language is required: the root element of {path} has no valid xml:lang or lang attribute.",
+        "error.consecutive-markers": "{path}, line {line}: two consecutive split markers with no text between them.",
+        "error.number-out-of-range": "chapter number {number} is out of range (it must be from 1 to 3999).",
+        "error.output-dir": "cannot create the output directory {path}: {reason}.",
+        "error.output-dir-not-dir": "the output directory {path} exists and is not a directory.",
+        "error.target-exists": "the file already exists: {path} (use --force to overwrite it).",
+        "error.source-is-target": "the source file {path} would be overwritten by a chapter file.",
+        "error.write-failed": "cannot write {path}: {reason}.",
+        "error.unrestorable-backups": "these overwritten files could not be restored: {paths}.",
+        "warning.no-marker": "{path} contains no <!--file-split--> marker: writing a single chapter.",
+        "info.file-written": "file written: {path}"
     },
     "typogrify": {
         "description": "Apply scriptable typography rules to Ebook."
