@@ -23,3 +23,7 @@ class SplitFileError(DraftBuilderError):
 
 class CleanError(DraftBuilderError):
     """Raised by the cleaner; message is the translated, user-facing text."""
+
+
+class TypogrifyError(DraftBuilderError):
+    """Raised by typogrify; message is the translated, user-facing text."""

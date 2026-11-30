@@ -113,7 +113,11 @@ def check_parser_identity(name: str, cls: type[Command]) -> None:
 def check_main_returns_none(name: str, cls: type[Command]) -> None:
     """Calling main with the empty-argument Namespace returns None."""
     command = cls()
-    if name in {"clean", "split-file"}:  # required positional missing: exit 2
+    if name in {
+        "clean",
+        "split-file",
+        "typogrify",
+    }:  # required positional missing: exit 2
         with pytest.raises(SystemExit) as exc:
             command.build_parser(ArgumentParser()).parse_args([])
         assert exc.value.code == 2

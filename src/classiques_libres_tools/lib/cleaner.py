@@ -105,12 +105,13 @@ def _prepare(text: str, *, xhtml: bool) -> str:
     return _XHTML_DOCTYPE + _DOCTYPE.sub(_blank, text[:cut], count=1) + text[cut:]
 
 
-def _parse(text: str, *, path: Path) -> etree._ElementTree:
+def parse_markup(text: str, *, path: Path, ns: str = "clean") -> etree._ElementTree:
     """Parse a Markup_File strictly, without network or external entity access.
 
     Args:
         text: The file content.
         path: The file, for error messages and the ``.xhtml`` rules.
+        ns: The locale namespace of the error messages.
 
     Returns:
         The parsed document.
@@ -131,12 +132,12 @@ def _parse(text: str, *, path: Path) -> etree._ElementTree:
         root = etree.fromstring(source.encode("utf-8"), parser)
     except etree.XMLSyntaxError as error:
         raise CleanError(
-            _("error.parse").format(path=path, line=error.lineno, reason=error.msg)
+            _("error.parse", ns).format(path=path, line=error.lineno, reason=error.msg)
         ) from error
     tree = root.getroottree()
     entity = next(tree.iter(etree.Entity), None)
     if entity is not None:
-        raise CleanError(_("error.entity").format(path=path, entity=entity.text))
+        raise CleanError(_("error.entity", ns).format(path=path, entity=entity.text))
     return tree
 
 
@@ -233,13 +234,16 @@ def _lower_local(name: str) -> str:
     return etree.QName(qname.namespace, qname.localname.translate(_ASCII_LOWER)).text
 
 
-def _normalize_attributes(element: etree._Element, *, path: Path, xhtml: bool) -> None:
+def _normalize_attributes(
+    element: etree._Element, *, path: Path, xhtml: bool, ns: str = "clean"
+) -> None:
     """Normalize the name (XHTML only) and attributes of one element in place.
 
     Args:
         element: The element.
         path: The file, for error messages.
         xhtml: Whether the file is an ``.xhtml`` file.
+        ns: The locale namespace of the error messages.
 
     Raises:
         CleanError: If lower-casing makes two attribute names equal.
@@ -252,7 +256,7 @@ def _normalize_attributes(element: etree._Element, *, path: Path, xhtml: bool) -
         name = _lower_local(key) if lower else key
         if name in attributes:
             raise CleanError(
-                _("error.duplicate-attribute").format(
+                _("error.duplicate-attribute", ns).format(
                     path=path,
                     line=element.sourceline,
                     name=etree.QName(name).localname,
@@ -272,7 +276,7 @@ def _normalize_attributes(element: etree._Element, *, path: Path, xhtml: bool) -
         element.set(name, value)
 
 
-def _normalize(tree: etree._ElementTree, *, path: Path) -> None:
+def _normalize(tree: etree._ElementTree, *, path: Path, ns: str = "clean") -> None:
     """Normalize a parsed Markup_File in place before serialization.
 
     NFC on every text, tail, comment, PI and attribute value (per node, never
@@ -282,8 +286,9 @@ def _normalize(tree: etree._ElementTree, *, path: Path) -> None:
     ``epub:type`` tokens are sorted.
 
     Args:
-        tree: The document returned by ``_parse``.
+        tree: The document returned by ``parse_markup``.
         path: The file, for error messages and the ``.xhtml`` rules.
+        ns: The locale namespace of the error messages.
 
     Raises:
         CleanError: If lower-casing makes two attribute names of an element equal.
@@ -301,7 +306,7 @@ def _normalize(tree: etree._ElementTree, *, path: Path) -> None:
         if node.tail is not None:
             node.tail = _nfc(node.tail)
         if isinstance(node.tag, str):
-            _normalize_attributes(node, path=path, xhtml=xhtml)
+            _normalize_attributes(node, path=path, xhtml=xhtml, ns=ns)
 
 
 TAB = "\t"
@@ -403,7 +408,7 @@ def _is_preserved(element: etree._Element) -> bool:
     )
 
 
-def _is_mixed(element: etree._Element) -> bool:
+def is_mixed(element: etree._Element) -> bool:
     """Tell whether an element is a Mixed_Content_Element (refined definition).
 
     Mixed: a text or tail child with a non-XML_Whitespace character, or two
@@ -663,7 +668,7 @@ def _write(
         and not len(node)
     ):
         _write_style(node, depth, lines, path=path)
-    elif _is_mixed(node):
+    elif is_mixed(node):
         lines.append(indent + _inline(node, depth, xhtml=xhtml))
     elif not len(node):
         lines.append(f"{indent}{_start_tag(node, xhtml=xhtml)}/>")
@@ -672,6 +677,38 @@ def _write(
         for child in node:
             _write(child, depth + 1, lines, path=path, xhtml=xhtml)
         lines.append(f"{indent}</{_name(node)}>")
+
+
+def format_tree(tree: etree._ElementTree, *, path: Path, ns: str = "clean") -> str:
+    """Normalize and serialize a parsed Markup_File in the house style.
+
+    The tree is normalized in place.
+
+    Args:
+        tree: The document returned by ``parse_markup``.
+        path: The file, for error messages and the suffix-specific rules.
+        ns: The locale namespace of the error messages.
+
+    Returns:
+        The Formatted_Output: XML declaration line, body, one final LF.
+
+    Raises:
+        CleanError: If the file has duplicate attributes once lower-cased
+            (``.xhtml``) or an SVG ``style`` element with invalid CSS.
+    """
+    _normalize(tree, path=path, ns=ns)
+    xhtml = path.suffix.lower() == ".xhtml"
+    root = tree.getroot()
+    lines: list[str] = []
+    # .xhtml: the parsed doctype is the generated entity one; none is written.
+    if not xhtml and tree.docinfo.doctype:
+        lines.append(tree.docinfo.doctype)
+    lines += [
+        _other(node) for node in reversed(list(root.itersiblings(preceding=True)))
+    ]
+    _write(root, 0, lines, path=path, xhtml=xhtml)
+    lines += [_other(node) for node in root.itersiblings()]
+    return _DECLARATION + "\n".join(lines) + "\n"
 
 
 def format_markup(text: str, *, path: Path) -> str:
@@ -689,20 +726,7 @@ def format_markup(text: str, *, path: Path) -> str:
             has duplicate attributes once lower-cased (``.xhtml``) or an SVG
             ``style`` element with invalid CSS.
     """
-    tree = _parse(text, path=path)
-    _normalize(tree, path=path)
-    xhtml = path.suffix.lower() == ".xhtml"
-    root = tree.getroot()
-    lines: list[str] = []
-    # .xhtml: the parsed doctype is the generated entity one; none is written.
-    if not xhtml and tree.docinfo.doctype:
-        lines.append(tree.docinfo.doctype)
-    lines += [
-        _other(node) for node in reversed(list(root.itersiblings(preceding=True)))
-    ]
-    _write(root, 0, lines, path=path, xhtml=xhtml)
-    lines += [_other(node) for node in root.itersiblings()]
-    return _DECLARATION + "\n".join(lines) + "\n"
+    return format_tree(parse_markup(text, path=path), path=path)
 
 
 SUPPORTED_SUFFIXES = frozenset({".xhtml", ".svg", ".opf", ".ncx", ".xml", ".css"})
@@ -723,19 +747,9 @@ class Discovery:
     skipped: list[Path]
 
 
-def _is_supported(path: Path) -> bool:
-    """Tell whether a path has a Supported_File suffix (case-insensitive).
-
-    Args:
-        path: The file.
-
-    Returns:
-        Whether the lower-cased suffix is in ``SUPPORTED_SUFFIXES``.
-    """
-    return path.suffix.lower() in SUPPORTED_SUFFIXES
-
-
-def discover(targets: list[Path]) -> Discovery:
+def discover(
+    targets: list[Path], suffixes: frozenset[str] = SUPPORTED_SUFFIXES
+) -> Discovery:
     """Find the Supported_Files named by the Targets (Requirements 1.4 to 1.9).
 
     Directories are walked recursively, skipping subdirectories whose name starts
@@ -744,6 +758,7 @@ def discover(targets: list[Path]) -> Discovery:
 
     Args:
         targets: The Targets, as given on the command line.
+        suffixes: The lower-case suffixes of the files to keep.
 
     Returns:
         The files to process, the missing Targets and the skipped file Targets.
@@ -760,22 +775,23 @@ def discover(targets: list[Path]) -> Discovery:
                 files.update(
                     (Path(root) / name).resolve()
                     for name in filenames
-                    if _is_supported(Path(name))
+                    if Path(name).suffix.lower() in suffixes
                 )
-        elif _is_supported(target):
+        elif target.suffix.lower() in suffixes:
             files.add(target.resolve())
         else:
             skipped.append(target)
     return Discovery(files=sorted(files), missing=missing, skipped=skipped)
 
 
-def read_text(path: Path) -> tuple[str, bytes]:
+def read_text(path: Path, *, ns: str = "clean") -> tuple[str, bytes]:
     """Read a Supported_File as strict UTF-8 (Requirement 2).
 
     Line endings are kept as stored; one leading byte order mark is removed.
 
     Args:
         path: The file.
+        ns: The locale namespace of the error messages.
 
     Returns:
         The decoded text and the raw bytes on disk.
@@ -787,13 +803,13 @@ def read_text(path: Path) -> tuple[str, bytes]:
         data = path.read_bytes()
     except OSError as error:
         raise CleanError(
-            _("error.read").format(path=path, reason=error.strerror or str(error))
+            _("error.read", ns).format(path=path, reason=error.strerror or str(error))
         ) from error
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError as error:
         raise CleanError(
-            _("error.invalid-utf8").format(path=path, offset=error.start)
+            _("error.invalid-utf8", ns).format(path=path, offset=error.start)
         ) from error
     return text.removeprefix("\ufeff"), data
 
@@ -816,7 +832,7 @@ def format_text(path: Path, text: str) -> str:
     return format_markup(text, path=path)
 
 
-def replace_file(path: Path, data: bytes) -> None:
+def replace_file(path: Path, data: bytes, *, ns: str = "clean") -> None:
     """Replace a file's content atomically, keeping its permission bits.
 
     The data is written to a temporary file in the same directory, which then
@@ -825,6 +841,7 @@ def replace_file(path: Path, data: bytes) -> None:
     Args:
         path: The file to replace.
         data: The new content.
+        ns: The locale namespace of the error messages.
 
     Raises:
         CleanError: If the file cannot be written; the file is then unchanged.
@@ -845,5 +862,5 @@ def replace_file(path: Path, data: bytes) -> None:
         if tmp is not None:
             Path(tmp).unlink(missing_ok=True)
         raise CleanError(
-            _("error.write").format(path=path, reason=error.strerror or str(error))
+            _("error.write", ns).format(path=path, reason=error.strerror or str(error))
         ) from error

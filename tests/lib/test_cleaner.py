@@ -4,25 +4,78 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Tests for ``classiques_libres_tools.lib.cleaner``."""
 
+import copy
 import re
 import unicodedata
 from itertools import pairwise
 from pathlib import Path
 from urllib.parse import unquote_to_bytes
 
+import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
+from classiques_libres_tools.i18n import LOCALES
+from classiques_libres_tools.lib import cleaner
 from classiques_libres_tools.lib.cleaner import (
     _encode_href,
     _sort_class,
     _sort_epub_type,
     _tokens,
+    discover,
     format_markup,
+    parse_markup,
+    read_text,
 )
+from classiques_libres_tools.lib.errors import CleanError
 
 XHTML = Path("chapter.xhtml")
+
+
+def test_discover_suffixes_keeps_only_given(tmp_path: Path) -> None:
+    """With ``suffixes={".xhtml"}``, ``.css`` files are skipped or ignored."""
+    (tmp_path / "a.xhtml").write_text("x")
+    (tmp_path / "b.css").write_text("x")
+    css = tmp_path / "c.css"
+    css.write_text("x")
+    result = discover([tmp_path, css], suffixes=frozenset({".xhtml"}))
+    assert result.files == [(tmp_path / "a.xhtml").resolve()]
+    assert result.skipped == [css]
+    assert discover([tmp_path]).files == sorted(p.resolve() for p in tmp_path.iterdir())
+
+
+@pytest.fixture
+def typogrify_marked(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Prefix the ``typogrify`` error texts so their namespace is observable."""
+    lang = cleaner.t.gettranslationslocale()
+    data = copy.deepcopy(cleaner.t.geti18n(lang))
+    for key in ("error.invalid-utf8", "error.parse"):
+        data["typogrify"][key] = "TYPOGRIFY " + data["typogrify"][key]
+    monkeypatch.setitem(LOCALES, lang, data)
+
+
+@pytest.mark.usefixtures("typogrify_marked")
+def test_read_text_uses_given_namespace(tmp_path: Path) -> None:
+    """``read_text(..., ns="typogrify")`` takes its message from ``typogrify``."""
+    path = tmp_path / "bad.xhtml"
+    path.write_bytes(b"ab\xff")
+    with pytest.raises(CleanError, match=r"^TYPOGRIFY .* 2\b") as info:
+        read_text(path, ns="typogrify")
+    assert str(path) in str(info.value)
+    with pytest.raises(CleanError) as info:
+        read_text(path)
+    assert not str(info.value).startswith("TYPOGRIFY")
+
+
+@pytest.mark.usefixtures("typogrify_marked")
+def test_parse_markup_uses_given_namespace() -> None:
+    """``parse_markup(..., ns="typogrify")`` takes its message from ``typogrify``."""
+    with pytest.raises(CleanError, match=r"^TYPOGRIFY "):
+        parse_markup("<html><p></html>", path=XHTML, ns="typogrify")
+    with pytest.raises(CleanError) as info:
+        parse_markup("<html><p></html>", path=XHTML)
+    assert not str(info.value).startswith("TYPOGRIFY")
 
 
 def test_tokens_split_on_xml_whitespace_only() -> None:

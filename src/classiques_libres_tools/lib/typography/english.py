@@ -6,18 +6,43 @@
 
 import re
 
-_OPEN_DOUBLE = re.compile(r'(^|[\s(\[])"')
-_OPEN_SINGLE = re.compile(r"(^|[\s(\[])'")
+from classiques_libres_tools.lib.typography.tracked import TrackedText
+
+# Lookbehind, not a group: the preceding character may belong to another language.
+_OPEN_DOUBLE = re.compile(r'(?:^|(?<=[\s(\[]))"')
+_OPEN_SINGLE = re.compile(r"(?:^|(?<=[\s(\[]))'")
+_DOUBLE = re.compile('"')
+_SINGLE = re.compile("'")
 _DASH = re.compile(r"--|(?<=\w) - (?=\w)")
 _ELLIPSIS = re.compile(r"\.\.\.| \. \. \. ")
 _BEFORE_AMP = re.compile(r" &")
 
 
-def apply(text: str) -> str:
-    """Apply English typography rules to text (idempotent)."""
-    # Opening quotes first: any remaining straight quote is then a closing one.
-    text = _OPEN_DOUBLE.sub("\\1\u201c", text).replace('"', "\u201d")
-    text = _OPEN_SINGLE.sub("\\1\u2018", text).replace("'", "\u2019")
-    text = _DASH.sub("\u2014", text)
-    text = _ELLIPSIS.sub("\u2026", text)
-    return _BEFORE_AMP.sub("\u00a0&", text)
+def typogrify(
+    text: TrackedText,
+    *,
+    quotes: bool = True,
+    elements: bool = True,
+    paragraph: bool = False,
+) -> bool:
+    """Apply the English rules to ``text`` in place (idempotent).
+
+    Args:
+        text: The tracked text; only characters in the active language change.
+        quotes: When False, straight quotes are left as they are.
+        elements: Unused (no English rule inserts elements).
+        paragraph: Unused (no English rule depends on the Paragraph_Start).
+
+    Returns:
+        Always False: the English rules never report unbalanced quotes.
+    """
+    if quotes:
+        # Opening quotes first: any remaining straight quote is then a closing one.
+        text.sub(_OPEN_DOUBLE, "\u201c")
+        text.sub(_DOUBLE, "\u201d")
+        text.sub(_OPEN_SINGLE, "\u2018")
+        text.sub(_SINGLE, "\u2019")
+    text.sub(_DASH, "\u2014")
+    text.sub(_ELLIPSIS, "\u2026")
+    text.sub(_BEFORE_AMP, "\u00a0&")
+    return False

@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-from classiques_libres_tools.lib.cleaner import _normalize, _parse
+from classiques_libres_tools.lib.cleaner import _normalize, parse_markup
 from classiques_libres_tools.lib.errors import CleanError
 
 XHTML = Path("chapter-1.xhtml")
@@ -22,7 +22,7 @@ DECOMPOSED = "e\u0301"
 
 def _tree(text: str, path: Path = XHTML) -> etree._ElementTree:
     """Parse and normalize ``text``."""
-    tree = _parse(text, path=path)
+    tree = parse_markup(text, path=path)
     _normalize(tree, path=path)
     return tree
 

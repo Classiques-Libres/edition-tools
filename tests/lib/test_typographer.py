@@ -1,0 +1,236 @@
+# Copyright (C) 2026 Classiques Libres.
+# This file is part of the Classiques Libres Toolbox project.
+# (https://github.com/Classiques-Libres/tools).
+# SPDX-License-Identifier: GPL-3.0-only
+"""Unit tests for classiques_libres_tools.lib.typographer."""
+
+import logging
+import re
+from pathlib import Path
+
+import pytest
+from lxml import etree
+
+from classiques_libres_tools.lib.typographer import (
+    _Block,
+    _collect,
+    _write_back,
+    typogrify_tree,
+)
+from classiques_libres_tools.lib.typography.tracked import (
+    SUP_CLOSE,
+    SUP_OPEN,
+    TrackedText,
+)
+
+XHTML = "http://www.w3.org/1999/xhtml"
+_ORDINAL = re.compile(r"(\d+)(er|e)\b")
+
+
+def _paragraph(markup: str) -> etree._Element:
+    """Parse ``markup`` as the content of an XHTML ``p`` element."""
+    return etree.fromstring(f'<p xmlns="{XHTML}" xml:lang="fr">{markup}</p>')
+
+
+def _apply(element: etree._Element, pattern: re.Pattern[str], repl: str) -> bool:
+    """Collect ``element``, apply one French substitution, write back."""
+    block = _Block()
+    _collect(element, "fr", block)
+    text = TrackedText.from_parts(block.parts)
+    text.active = "fr"
+    text.sub(pattern, repl, one_node=True)
+    return _write_back(block, text)
+
+
+def _inner(element: etree._Element) -> str:
+    """Serialize the content of ``element`` without namespace declarations."""
+    etree.cleanup_namespaces(element)
+    xml = etree.tostring(element, encoding="unicode")
+    return xml[xml.index(">") + 1 : xml.rindex("<")]
+
+
+def test_sup_inserted_in_text_position():
+    """A suffix in the element's text becomes a leading XHTML ``sup`` child."""
+    p = _paragraph("Le 1er jour <i>x</i>")
+    assert _apply(p, _ORDINAL, rf"\1{SUP_OPEN}\2{SUP_CLOSE}")
+    assert p.text == "Le 1"
+    sup = p[0]
+    assert sup.tag == f"{{{XHTML}}}sup"
+    assert sup.text == "er"
+    assert sup.tail == " jour "
+    assert dict(sup.attrib) == {}
+    assert _inner(p) == "Le 1<sup>er</sup> jour <i>x</i>"
+
+
+def test_sup_inserted_in_tail_position():
+    """Suffixes in a tail become ``sup`` siblings right after the element."""
+    p = _paragraph("<i>a</i> 2e et 3e <b>c</b>")
+    assert _apply(p, _ORDINAL, rf"\1{SUP_OPEN}\2{SUP_CLOSE}")
+    assert _inner(p) == "<i>a</i> 2<sup>e</sup> et 3<sup>e</sup> <b>c</b>"
+
+
+def test_nfc_only_difference_is_not_a_change():
+    """A node whose only difference is NFC keeps its original string."""
+    decomposed = "Cafe\u0301 noir"
+    p = _paragraph(decomposed)
+    assert not _apply(p, re.compile("absent"), "x")
+    assert p.text == decomposed
+
+
+def test_changed_value_is_nfc():
+    """An assigned value is the NFC form of the rewritten node."""
+    p = _paragraph("Cafe\u0301 noir")
+    assert _apply(p, re.compile("noir"), "blanc")
+    assert p.text == "Café blanc"
+
+
+def _alt_doc(body: str, *, quotes: bool = True) -> tuple[bool, list[str]]:
+    """Typogrify a French document with ``body``; return changed and ``alt`` values."""
+    tree = etree.ElementTree(
+        etree.fromstring(
+            f'<html xmlns="{XHTML}" xml:lang="fr"><body>{body}</body></html>'
+        )
+    )
+    changed = typogrify_tree(tree, path=Path("t.xhtml"), quotes=quotes)
+    return changed, [img.get("alt") for img in tree.iter(f"{{{XHTML}}}img")]
+
+
+def test_alt_gets_french_rules_without_sup():
+    """An ``alt`` in a Block_Text root is typogrified, ``1er`` gets no ``sup``."""
+    changed, alts = _alt_doc('<p>Vue <img alt="Le 1er jour : &quot;ici&quot;"/></p>')
+    assert changed
+    assert alts == ["Le 1er jour\u00a0: «\u202fici\u202f»"]
+
+
+def test_alt_unchanged_in_unregistered_language_and_in_code():
+    """``alt`` in a ``de`` passage or below ``code`` is left unchanged."""
+    changed, alts = _alt_doc(
+        '<div xml:lang="de"><img alt="a : b"/></div>'
+        '<p><code><img alt="a : b"/></code></p>'
+    )
+    assert not changed
+    assert alts == ["a : b", "a : b"]
+
+
+def test_alt_no_quotes_keeps_straight_quotes():
+    """With ``quotes=False`` straight quotes stay, other rules still apply."""
+    changed, alts = _alt_doc('<img alt="l\'eau : &quot;x&quot;"/>', quotes=False)
+    assert changed
+    assert alts == ['l\'eau\u00a0: "x"']
+
+
+def _doc(body: str, root: str = 'xml:lang="fr"') -> tuple[bool, etree._Element]:
+    """Typogrify ``<html {root}><body>{body}</body></html>``; return changed, body."""
+    tree = etree.ElementTree(
+        etree.fromstring(f'<html xmlns="{XHTML}" {root}><body>{body}</body></html>')
+    )
+    changed = typogrify_tree(tree, path=Path("t.xhtml"), quotes=True)
+    return changed, tree.getroot()[0]
+
+
+@pytest.mark.parametrize(
+    ("markup", "expected"),
+    [
+        ("<i>texte</i>:", "<i>texte</i>\u00a0:"),
+        ("<i>texte</i>;", "<i>texte</i>\u202f;"),
+        ("«<i>texte</i>»", "«\u202f<i>texte</i>\u202f»"),
+        ("<i>texte </i> ;", "<i>texte\u202f</i>;"),
+    ],
+)
+def test_space_placement_at_inline_boundaries(markup: str, expected: str):
+    """An inserted space joins the punctuation's node; a replacement the first node."""
+    changed, body = _doc(f"<p>{markup}</p>")
+    assert changed
+    assert _inner(body[0]) == expected
+
+
+def test_protected_element_is_a_boundary():
+    """A quote in ``code`` is not counted; ``code`` still precedes an NNBSP."""
+    changed, body = _doc('<p>Il tape <code>"</code> puis "ok" <code>x</code> ;</p>')
+    assert changed
+    assert _inner(body[0]) == (
+        'Il tape <code>"</code> puis «\u202fok\u202f» <code>x</code>\u202f;'
+    )
+
+
+def test_sup_inserted_by_rules_in_text_and_tail():
+    """Ordinals in a text node and in a tail get ``sup`` elements in place."""
+    changed, body = _doc("<p>Le 1er jour <i>x</i> et le 2e.</p>")
+    assert changed
+    assert _inner(body[0]) == "Le 1<sup>er</sup> jour <i>x</i> et le 2<sup>e</sup>."
+
+
+@pytest.mark.parametrize("markup", ["Le 1<sup>er</sup> jour", "Le <i>1</i>er jour"])
+def test_existing_or_split_ordinal_unchanged(markup: str):
+    """A suffix already in ``sup`` or in another node than its number is kept."""
+    changed, body = _doc(f"<p>{markup}</p>")
+    assert not changed
+    assert _inner(body[0]) == markup
+
+
+def test_dialogue_dash_after_br():
+    """Each line after a ``br`` in a ``p`` is a Paragraph_Start."""
+    changed, body = _doc("<p>- Oui.<br/>-- Non.</p>")
+    assert changed
+    assert _inner(body[0]) == "—\u00a0Oui.<br/>—\u00a0Non."
+
+
+def test_code_url_and_german_passage_unchanged():
+    """``code``, a URL_Token and a ``de`` passage keep their text (Req 13.6)."""
+    markup = (
+        '<p>Voir <code>a : b ; "c"</code> et https://exemple.fr/a:b?x=1 ici. '
+        '<span xml:lang="de">"Hallo" : ja !</span></p>'
+    )
+    changed, body = _doc(markup)
+    assert not changed
+    assert f"<p>{_inner(body[0])}</p>" == markup
+
+
+def test_english_passage_nested_in_german():
+    """A registered ``en`` passage inside an unregistered ``de`` one is typogrified."""
+    changed, body = _doc(
+        '<div xml:lang="de"><p>Er sagt : <span xml:lang="en">"Hello"</span> !</p></div>'
+    )
+    assert changed
+    assert _inner(body[0][0]) == (
+        'Er sagt : <span xml:lang="en">\u201cHello\u201d</span> !'
+    )
+
+
+@pytest.mark.parametrize("root", ["", 'xml:lang=""', 'xml:lang=" \t" lang=""'])
+def test_root_without_language_warns_and_changes_nothing(
+    root: str, caplog: pytest.LogCaptureFixture
+):
+    """A root with no non-blank language logs one warning and keeps the text."""
+    with caplog.at_level(logging.WARNING):
+        changed, body = _doc("<p>a : b</p>", root)
+    assert not changed
+    assert body[0].text == "a : b"
+    warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+    assert len(warnings) == 1
+    assert "t.xhtml" in warnings[0]
+
+
+def test_conflicting_root_languages_use_xml_lang(caplog: pytest.LogCaptureFixture):
+    """``xml:lang`` wins over a conflicting ``lang``, with one warning."""
+    with caplog.at_level(logging.WARNING):
+        changed, body = _doc("<p>a : b</p>", 'xml:lang="fr-FR" lang="en"')
+    assert changed
+    assert body[0].text == "a\u00a0: b"
+    warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+    assert len(warnings) == 1
+    assert all(s in warnings[0] for s in ("t.xhtml", "fr-FR", "en"))
+
+
+def test_same_primary_subtag_no_conflict(caplog: pytest.LogCaptureFixture):
+    """``xml:lang="fr"`` with ``lang="fr-CA"`` is not a conflict."""
+    with caplog.at_level(logging.WARNING):
+        _doc("<p>a</p>", 'xml:lang="fr" lang="fr-CA"')
+    assert not caplog.records
+
+
+def test_tree_nfc_only_difference_returns_false():
+    """A document whose only difference is NFC reports no change."""
+    changed, body = _doc("<p>Cafe\u0301 noir.</p>")
+    assert not changed
+    assert body[0].text == "Cafe\u0301 noir."

@@ -7,7 +7,7 @@
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.typography import english, french
+from classiques_libres_tools.lib.typography.registry import apply_typography
 
 # Plain Unicode text, plus text biased toward characters the rules rewrite.
 _SPECIAL = "\"'`-.:;!?«»“”\u2018\u2019…&< >\u00a0\u202f\n\t abcé"
@@ -22,7 +22,7 @@ _TEXT = st.one_of(
 @settings(max_examples=200, deadline=None)
 @given(text=_TEXT)
 def test_typography_rules_are_idempotent(text):
-    """Applying french.apply or english.apply twice equals applying it once."""
-    for module in (french, english):
-        once = module.apply(text)
-        assert module.apply(once) == once
+    """Applying the French or English rules twice equals applying them once."""
+    for tag in ("fr", "en"):
+        once = apply_typography(tag, text)
+        assert apply_typography(tag, once) == once

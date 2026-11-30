@@ -106,6 +106,25 @@
         "info.file-written": "fichier écrit\u00a0: {path}"
     },
     "typogrify": {
-        "description": "Applique des règles de typographie scriptable à l'Ebook."
+        "description": "Applique des règles de typographie scriptable à l'Ebook.",
+        "targets.help": "un ou plusieurs fichiers .xhtml ou répertoires à traiter (les répertoires sont parcourus récursivement).",
+        "no-quotes.help": "ne pas convertir les guillemets droits en guillemets typographiques.",
+        "error.target-missing": "la cible n'existe pas\u00a0: {path}.",
+        "warning.unsupported": "fichier non pris en charge ignoré\u00a0: {path}.",
+        "warning.no-files": "aucun fichier à traiter n'a été trouvé.",
+        "debug.file": "typographie de {path}",
+        "error.read": "impossible de lire {path}\u00a0: {reason}.",
+        "error.invalid-utf8": "{path} n'est pas en UTF-8 valide (premier octet invalide à la position {offset}).",
+        "error.parse": "{path}, ligne {line}\u00a0: le fichier n'est pas du XML bien formé\u00a0: {reason}.",
+        "error.entity": "{path}\u00a0: référence d'entité non prise en charge\u00a0: {entity}.",
+        "error.duplicate-attribute": "{path}, ligne {line}\u00a0: attribut {name} en double une fois mis en minuscules.",
+        "error.write": "impossible d'écrire {path}\u00a0: {reason}.",
+        "warning.no-language": "{path} n'a pas de langue (aucun attribut xml:lang ou lang)\u00a0: fichier laissé inchangé.",
+        "warning.language-conflict": "{path}\u00a0: l'élément racine a xml:lang=\"{xml_lang}\" et lang=\"{lang}\"\u00a0; xml:lang est utilisé.",
+        "warning.odd-quotes": "{path}, ligne {line}\u00a0: nombre impair de guillemets droits doubles dans le paragraphe.",
+        "warning.rewritten": "fichiers déjà réécrits\u00a0: {paths}.",
+        "warning.none-rewritten": "aucun fichier n'a été réécrit.",
+        "info.file-typogrified": "fichier traité\u00a0: {path}",
+        "info.no-change": "aucun fichier n'avait besoin de modification."
     }
 }

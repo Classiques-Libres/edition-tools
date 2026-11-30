@@ -106,6 +106,25 @@
         "info.file-written": "file written: {path}"
     },
     "typogrify": {
-        "description": "Apply scriptable typography rules to Ebook."
+        "description": "Apply scriptable typography rules to Ebook.",
+        "targets.help": "one or more .xhtml files or directories to typogrify (directories are searched recursively).",
+        "no-quotes.help": "do not convert straight quotes to curly quotes or guillemets.",
+        "error.target-missing": "the target does not exist: {path}.",
+        "warning.unsupported": "unsupported file skipped: {path}.",
+        "warning.no-files": "no file to typogrify was found.",
+        "debug.file": "typogrifying {path}",
+        "error.read": "cannot read {path}: {reason}.",
+        "error.invalid-utf8": "{path} is not valid UTF-8 (first invalid byte at offset {offset}).",
+        "error.parse": "{path}, line {line}: the file is not well-formed XML: {reason}.",
+        "error.entity": "{path}: unsupported entity reference {entity}.",
+        "error.duplicate-attribute": "{path}, line {line}: duplicate attribute {name} once lower-cased.",
+        "error.write": "cannot write {path}: {reason}.",
+        "warning.no-language": "{path} has no language (no xml:lang or lang attribute): file left unchanged.",
+        "warning.language-conflict": "{path}: the root element has xml:lang=\"{xml_lang}\" and lang=\"{lang}\"; using xml:lang.",
+        "warning.odd-quotes": "{path}, line {line}: odd number of straight double quotes in the paragraph.",
+        "warning.rewritten": "files already rewritten: {paths}.",
+        "warning.none-rewritten": "no file was rewritten.",
+        "info.file-typogrified": "file typogrified: {path}",
+        "info.no-change": "no file needed changes."
     }
 }

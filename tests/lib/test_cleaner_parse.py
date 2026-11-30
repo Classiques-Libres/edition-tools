@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-from classiques_libres_tools.lib.cleaner import _XHTML_DOCTYPE, _parse
+from classiques_libres_tools.lib.cleaner import _XHTML_DOCTYPE, parse_markup
 from classiques_libres_tools.lib.errors import CleanError
 
 XHTML = Path("chapter-1.xhtml")
@@ -47,7 +47,7 @@ def test_doctype_is_one_line_without_xml_predefined_entities() -> None:
 
 def test_html5_references_resolve_in_text_and_attributes_not_comments() -> None:
     """Named and numeric references become characters; comments stay literal."""
-    tree = _parse(
+    tree = parse_markup(
         _xhtml(
             '<p title="a&nbsp;b">&NotNestedGreaterGreater;&AMP;&#38;&amp;'
             "&percnt;&#xA0;<!-- &nbsp; --></p>"
@@ -63,7 +63,7 @@ def test_html5_references_resolve_in_text_and_attributes_not_comments() -> None:
 def test_line_numbers_survive_removed_declaration_and_doctype() -> None:
     """Blanked prolog text keeps each element on its source line."""
     prolog = '<!DOCTYPE html\n  PUBLIC "-//W3C//DTD XHTML 1.1//EN"\n  "x.dtd">\n'
-    tree = _parse(_xhtml("<p>x</p>", prolog), path=XHTML)
+    tree = parse_markup(_xhtml("<p>x</p>", prolog), path=XHTML)
     root = tree.getroot()
     assert root.sourceline == 5
     assert root[0].sourceline == 6
@@ -78,7 +78,7 @@ def test_unknown_or_invalid_reference_is_a_parse_error(
 ) -> None:
     """``&NBSP;`` and ``&#0;`` raise a Clean_Error with the line and reference."""
     with pytest.raises(CleanError) as info:
-        _parse(_xhtml(body), path=XHTML)
+        parse_markup(_xhtml(body), path=XHTML)
     message = str(info.value)
     assert str(XHTML) in message
     assert f"line {line}" in message
@@ -88,7 +88,7 @@ def test_unknown_or_invalid_reference_is_a_parse_error(
 def test_malformed_markup_is_a_parse_error() -> None:
     """A mismatched tag raises a Clean_Error naming the file and line."""
     with pytest.raises(CleanError, match=r"book\.opf, line 2:"):
-        _parse("<package>\n<a></b>\n</package>\n", path=Path("book.opf"))
+        parse_markup("<package>\n<a></b>\n</package>\n", path=Path("book.opf"))
 
 
 def test_external_dtd_is_not_loaded() -> None:
@@ -99,7 +99,7 @@ def test_external_dtd_is_not_loaded() -> None:
         '"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [<!ENTITY e "v">]>\n'
         '<?xml-stylesheet href="s.css"?>\n<svg>&e;</svg>\n'
     )
-    tree = _parse(text, path=Path("cover.svg"))
+    tree = parse_markup(text, path=Path("cover.svg"))
     assert tree.getroot().text == "v"
     assert tree.docinfo.system_url.endswith("svg11.dtd")
     assert tree.getroot().getprevious().target == "xml-stylesheet"
@@ -111,11 +111,11 @@ def test_external_entity_is_never_read(tmp_path: Path) -> None:
     secret.write_text("SECRET", encoding="utf-8")
     text = f'<!DOCTYPE r [<!ENTITY e SYSTEM "{secret.as_uri()}">]>\n<r>&e;</r>\n'
     with pytest.raises(CleanError) as info:
-        _parse(text, path=Path("data.xml"))
+        parse_markup(text, path=Path("data.xml"))
     assert "SECRET" not in str(info.value)
     assert "e" in str(info.value)
 
 
 def test_parse_returns_an_element_tree() -> None:
     """The result is an lxml ElementTree."""
-    assert isinstance(_parse("<r/>", path=Path("a.xml")), etree._ElementTree)
+    assert isinstance(parse_markup("<r/>", path=Path("a.xml")), etree._ElementTree)
