@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Shared pytest fixtures: state isolation and factories for the test suite."""
 
+import locale
 import logging
 import os
 import subprocess
@@ -14,13 +15,21 @@ from pathlib import Path
 
 import pytest
 
-from classiques_libres_tools.commands import *  # noqa: F403  (populates the registry)
-from classiques_libres_tools.commands.command import (
-    CMD_REGISTRY,
-    Command,
-    register_command,
-)
-from classiques_libres_tools.i18n import LOCALES
+# Module-level ``I18n`` objects fix their language at import time, so pin the
+# locale to English before the package is imported (the ``fixed_locale``
+# fixture only applies once a test runs). Restored right after the imports.
+_real_getlocale = locale.getlocale
+locale.getlocale = lambda *_a, **_k: ("en_US", "UTF-8")
+try:
+    from classiques_libres_tools.commands import *  # noqa: F403  (populates the registry)
+    from classiques_libres_tools.commands.command import (
+        CMD_REGISTRY,
+        Command,
+        register_command,
+    )
+    from classiques_libres_tools.i18n import LOCALES
+finally:
+    locale.getlocale = _real_getlocale
 
 DEFAULT_TIMEOUT = 30
 
