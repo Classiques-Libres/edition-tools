@@ -129,6 +129,44 @@ def _has_ordinal_label(element: etree._Element) -> bool:
     return "se:label" in tokens and "z3998:ordinal" in tokens
 
 
+def _entry_from_children(heading: etree._Element, path: Path) -> EntryText | None:
+    """Parse the title parts out of the children of a heading or ``hgroup``.
+
+    Returns:
+        The entry text, or ``None`` if the heading yields no title.
+    """
+    title = subtitle = roman = lang = None
+    ordinal = False
+    examined = 0
+    for child in _children(heading):
+        if _name(child) not in _KIDS:
+            continue
+        if title and subtitle:
+            break
+        examined += 1
+        kid = _tokens(child)
+        if not kid:
+            if not title and _has_ordinal_label(child):
+                title, ordinal = _text_of(child), True
+        elif "subtitle" in kid or ("title" in kid and (title or roman or ordinal)):
+            subtitle = _text_of(child)
+            if roman or ordinal:
+                lang = child.get(_XML_LANG) or lang
+        elif "z3998:roman" in kid:
+            roman = _roman_of(child, path)
+            title = title or roman
+        elif "z3998:ordinal" in kid and not title:
+            title, ordinal = _text_of(child), True
+        elif "title" in kid:
+            title = _text_of(child)
+            lang = lang or child.get(_XML_LANG)
+    if not examined and _name(heading) != "hgroup":
+        title = _text_of(heading)  # A plain heading is its own title.
+    if not title:
+        return None
+    return EntryText(title, subtitle or None, roman, ordinal, lang)
+
+
 def _entry_text(heading: etree._Element, path: Path) -> EntryText:
     """Build the :class:`EntryText` of a heading (Req 11.1 to 11.10).
 
@@ -143,43 +181,19 @@ def _entry_text(heading: etree._Element, path: Path) -> EntryText:
         BuildError: Invalid Roman numeral, or an empty title.
     """
     tokens = _tokens(heading)
-    title = subtitle = roman = lang = None
-    ordinal = False
+    entry = None
     if "z3998:roman" in tokens:
-        title = roman = _roman_of(heading, path)
+        roman = _roman_of(heading, path)
+        entry = EntryText(roman, None, roman, False, None)
     elif "z3998:ordinal" in tokens:
-        title, ordinal = _text_of(heading), True
+        entry = EntryText(_text_of(heading), None, None, True, None)
     elif "title" in tokens and "fulltitle" not in tokens:
-        title = _text_of(heading)
+        entry = EntryText(_text_of(heading), None, None, False, None)
     else:
-        examined = 0
-        for child in _children(heading):
-            if _name(child) not in _KIDS:
-                continue
-            if title and subtitle:
-                break
-            examined += 1
-            kid = _tokens(child)
-            if not kid:
-                if not title and _has_ordinal_label(child):
-                    title, ordinal = _text_of(child), True
-            elif "subtitle" in kid or ("title" in kid and (title or roman or ordinal)):
-                subtitle = _text_of(child)
-                if roman or ordinal:
-                    lang = child.get(_XML_LANG) or lang
-            elif "z3998:roman" in kid:
-                roman = _roman_of(child, path)
-                title = title or roman
-            elif "z3998:ordinal" in kid and not title:
-                title, ordinal = _text_of(child), True
-            elif "title" in kid:
-                title = _text_of(child)
-                lang = lang or child.get(_XML_LANG)
-        if not examined and _name(heading) != "hgroup":
-            title = _text_of(heading)  # A plain heading is its own title.
-    if not title:
+        entry = _entry_from_children(heading, path)
+    if entry is None or not entry.title:
         raise BuildError(_("error.empty-entry").format(path=path))
-    return EntryText(title, subtitle or None, roman, ordinal, lang)
+    return entry
 
 
 def _append_text(a: etree._Element, text: str) -> None:
@@ -420,6 +434,60 @@ def _landmarks(
     return sorted(result, key=lambda m: rank.get(m.epub_type, 2))
 
 
+def _collect_files(
+    spine: list[tuple[Path, etree._ElementTree]], toc: Path
+) -> list[tuple[Path, etree._Element, etree._Element, SpineFile | None]]:
+    """Return ``(path, root, body, scan)`` of each Spine_File but the Toc_File.
+
+    Raises:
+        BuildError: A Spine_File has no ``body``.
+    """
+    files = []
+    for path, tree in spine:
+        if path == toc:
+            continue
+        root = tree.getroot()
+        body = _body(root)
+        if body is None:
+            raise BuildError(_("error.no-body").format(path=path))
+        files.append((path, root, body, _scan(path, tree)))
+    return files
+
+
+def _sources(
+    path: Path, root: etree._Element, body: etree._Element
+) -> list[tuple[etree._Element, EntryText, etree._Element | None]]:
+    """Return ``(anchor, entry text, heading or None)`` for each ToC entry of a file.
+
+    Raises:
+        BuildError: No heading and no fallback anchor, or an empty ``title``.
+    """
+    heads = _headings(body)
+    if heads:
+        return [(h, _entry_text(h, path), h) for h in heads]
+    anchor = _fallback_anchor(body)
+    if anchor is None:
+        raise BuildError(_("error.no-heading-source").format(path=path))
+    text = _title_text(root)
+    if not text:
+        raise BuildError(_("error.empty-title-element").format(path=path))
+    return [(anchor, EntryText(text), None)]
+
+
+def _level(anchor: etree._Element, depth: int, levels: dict[str, int]) -> int:
+    """Return the ToC level of an anchor (``data-parent`` offsets its depth)."""
+    base = max(depth, 1)
+    parent = next(
+        (
+            e.get("data-parent")
+            for e in (anchor, *anchor.iterancestors())
+            if e.get("data-parent") is not None
+        ),
+        None,
+    )
+    return levels[parent] + base if parent in levels else base
+
+
 def generate_toc(
     project: Project,
     spine: list[tuple[Path, etree._ElementTree]],
@@ -447,15 +515,8 @@ def generate_toc(
     word = strings.get("toc-epigraph")
     epigraph = re.compile(rf"{re.escape(word)} [IVX]+") if word else None
 
-    files = []
-    for path, tree in spine:
-        if path == toc:
-            continue
-        root = tree.getroot()
-        body = _body(root)
-        if body is None:
-            raise BuildError(_("error.no-body").format(path=path))
-        files.append((path, root, body, _scan(path, tree)))
+    files = _collect_files(spine, toc)
+
     scans: list[SpineFile] = [f[3] for f in files if f[3] is not None]
     body_files = {s.path for s in scans if s.matter == "body"}
     single_body = len(body_files) == 1
@@ -468,34 +529,14 @@ def generate_toc(
     for path, root, body, scan in files:
         matter = scan.matter if scan else "body"
         kinds = scan.kinds if scan else frozenset()
-        heads = _headings(body)
-        if heads:
-            sources = [(h, _entry_text(h, path), h) for h in heads]
-        else:
-            anchor = _fallback_anchor(body)
-            if anchor is None:
-                raise BuildError(_("error.no-heading-source").format(path=path))
-            text = _title_text(root)
-            if not text:
-                raise BuildError(_("error.empty-title-element").format(path=path))
-            sources = [(anchor, EntryText(text), None)]
-        for index, (anchor, entry, heading) in enumerate(sources):
+        for index, (anchor, entry, heading) in enumerate(_sources(path, root, body)):
             if "titlepage" in kinds:
                 entry = EntryText(strings["title-titlepage"])
             elif sole_body_headless and "halftitlepage" in kinds:
                 entry = EntryText(strings["toc-halftitlepage"])
             sections = _ancestor_sections(anchor)
             own_id = next((s.get("id") for s in sections if s.get("id")), None)
-            base = max(len(sections), 1)
-            parent = next(
-                (
-                    e.get("data-parent")
-                    for e in (anchor, *anchor.iterancestors())
-                    if e.get("data-parent") is not None
-                ),
-                None,
-            )
-            level = levels[parent] + base if parent in levels else base
+            level = _level(anchor, len(sections), levels)
             if own_id:
                 levels.setdefault(own_id, level)
             outer = sections[-1] if sections else body

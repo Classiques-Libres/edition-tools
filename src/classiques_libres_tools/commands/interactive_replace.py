@@ -13,12 +13,13 @@ import logging
 import re
 import sys
 from argparse import ArgumentParser, Namespace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
 
 from classiques_libres_tools.commands.command import Command, register_command
 from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib.cleaner import discover
+from classiques_libres_tools.lib.batch import discover_files
 from classiques_libres_tools.lib.errors import InteractiveReplaceError
 from classiques_libres_tools.lib.interactive_replacer import (
     NS,
@@ -40,6 +41,88 @@ t = I18n(NS, None)
 _ = t.gettranslation
 
 SUFFIXES = frozenset({".xhtml"})
+
+
+@dataclass
+class _Run:
+    """Progress of one run across files."""
+
+    markers: tuple[str, str]
+    read_error: bool = False
+    write_error: bool = False
+    any_match: bool = False
+    stop: str | None = None
+    files_written: int = 0
+    total_accepted: int = 0
+
+
+def _flags(args: Namespace) -> re.RegexFlag:
+    """Return the ``re`` flags selected on the command line."""
+    flags = re.NOFLAG
+    if args.dot_all:
+        flags |= re.DOTALL
+    if args.ignore_case:
+        flags |= re.IGNORECASE
+    if args.multiline:
+        flags |= re.MULTILINE
+    return flags
+
+
+def _review_file(
+    path: Path,
+    pattern: re.Pattern[str],
+    replacement: str,
+    run: _Run,
+    stdin: TextIO,
+    stdout: TextIO,
+) -> bool:
+    """Prompt for each Match of one file and write it after its last Decision.
+
+    Returns:
+        ``True`` if the run must stop (the user quit or a write failed).
+    """
+    try:
+        text, bom = read_file(path)
+    except InteractiveReplaceError as error:
+        logger.error(str(error))
+        run.read_error = True
+        return False
+    matches = list(pattern.finditer(text))
+    if not matches:
+        return False
+    run.any_match = True
+    expansions = [match.expand(replacement) for match in matches]
+    write_out(stdout, _("header").format(path=path, count=len(matches)) + "\n")
+
+    def ask(k: int) -> str:
+        """Show Match ``k`` and return the Answer."""
+        write_out(
+            stdout,
+            render_match(
+                text,
+                matches[k],
+                expansions[k],
+                index=k + 1,
+                total=len(matches),
+                markers=run.markers,
+            ),
+        )
+        return read_answer(stdin, stdout)
+
+    accepted, run.stop = decide(len(matches), ask)
+    new = apply_decisions(text, matches, expansions, accepted)
+    if new != text:
+        try:
+            write_file(path, new, bom=bom)
+        except InteractiveReplaceError as error:
+            logger.error(str(error))
+            run.write_error = True
+            return True
+        count = sum(accepted)
+        logger.info(_("info.file-written").format(path=path, count=count))
+        run.files_written += 1
+        run.total_accepted += count
+    return bool(run.stop)
 
 
 @register_command("interactive-replace")
@@ -88,88 +171,32 @@ class InteractiveReplace(Command):
         """
         stdin = self.stdin or sys.stdin
         stdout = self.stdout or sys.stdout
-        flags = re.NOFLAG
-        if args.dot_all:
-            flags |= re.DOTALL
-        if args.ignore_case:
-            flags |= re.IGNORECASE
-        if args.multiline:
-            flags |= re.MULTILINE
         try:
-            pattern = compile_pattern(args.regex, args.replace, flags)
+            pattern = compile_pattern(args.regex, args.replace, _flags(args))
         except InteractiveReplaceError as error:
             logger.error(str(error))
             sys.exit(1)
 
-        found = discover([Path(target) for target in args.targets], SUFFIXES)
-        for path in found.missing:
-            logger.error(_("error.target-missing").format(path=path))
-        if found.missing:
-            sys.exit(1)
-        for path in found.skipped:
-            logger.warning(_("warning.unsupported").format(path=path))
-        if not found.files:
-            logger.warning(_("warning.no-files"))
+        files = discover_files(args.targets, _, SUFFIXES)
+        if not files:
             return
 
-        markers = markers_for(stdout)
-        read_error = write_error = any_match = False
-        stop = None
-        files_written = total_accepted = 0
-        for path in found.files:
+        run = _Run(markers=markers_for(stdout))
+        for path in files:
             logger.debug(_("debug.file").format(path=path))
-            try:
-                text, bom = read_file(path)
-            except InteractiveReplaceError as error:
-                logger.error(str(error))
-                read_error = True
-                continue
-            matches = list(pattern.finditer(text))
-            if not matches:
-                continue
-            any_match = True
-            expansions = [match.expand(args.replace) for match in matches]
-            write_out(stdout, _("header").format(path=path, count=len(matches)) + "\n")
-
-            def ask(k: int, text=text, matches=matches, expansions=expansions) -> str:
-                """Show Match ``k`` and return the Answer."""
-                write_out(
-                    stdout,
-                    render_match(
-                        text,
-                        matches[k],
-                        expansions[k],
-                        index=k + 1,
-                        total=len(matches),
-                        markers=markers,
-                    ),
-                )
-                return read_answer(stdin, stdout)
-
-            accepted, stop = decide(len(matches), ask)
-            new = apply_decisions(text, matches, expansions, accepted)
-            if new != text:
-                try:
-                    write_file(path, new, bom=bom)
-                except InteractiveReplaceError as error:
-                    logger.error(str(error))
-                    write_error = True
-                    break
-                count = sum(accepted)
-                logger.info(_("info.file-written").format(path=path, count=count))
-                files_written += 1
-                total_accepted += count
-            if stop:
+            if _review_file(path, pattern, args.replace, run, stdin, stdout):
                 break
 
-        if not any_match and not write_error:
+        if not run.any_match and not run.write_error:
             logger.warning(_("warning.no-match"))
-        logger.info(_("info.summary").format(files=files_written, count=total_accepted))
-        if stop == "interrupt":
+        logger.info(
+            _("info.summary").format(files=run.files_written, count=run.total_accepted)
+        )
+        if run.stop == "interrupt":
             logger.warning(_("warning.interrupted"))
-        if write_error:
+        if run.write_error:
             sys.exit(1)
-        if stop == "interrupt":
+        if run.stop == "interrupt":
             sys.exit(130)
-        if read_error:
+        if run.read_error:
             sys.exit(1)

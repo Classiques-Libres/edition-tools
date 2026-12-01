@@ -271,6 +271,8 @@ def _reference(shape: dict, lang: str) -> str:
         ):
             kids = [k for k in kids if k["type"] != "subtitle"]
         texts = [k["text"] + k["tail"] for k in kids]
+        if not texts:
+            return ""
         if len(texts) == 1:
             return texts[0]
         return texts[0] + ("\u00a0: " if lang == "fr" else ": ") + texts[1]

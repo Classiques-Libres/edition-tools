@@ -11,17 +11,12 @@ Adapted from ``se clean`` of Standard Ebooks tools
 import logging
 import sys
 from argparse import ArgumentParser, Namespace
-from pathlib import Path
 
 from classiques_libres_tools.commands.command import Command, register_command
 from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib.cleaner import (
-    discover,
-    format_text,
-    read_text,
-    replace_file,
-)
-from classiques_libres_tools.lib.errors import CleanError, DraftBuilderError
+from classiques_libres_tools.lib.batch import discover_files, write_changed
+from classiques_libres_tools.lib.cleaner import format_text, read_text
+from classiques_libres_tools.lib.errors import DraftBuilderError
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -52,20 +47,13 @@ class Clean(Command):
         Reads every file, then formats every file, then writes only the changed
         ones, so a read or format error never leaves a file rewritten.
         """
-        found = discover([Path(target) for target in args.targets])
-        for path in found.missing:
-            logger.error(_("error.target-missing").format(path=path))
-        if found.missing:
-            sys.exit(1)
-        for path in found.skipped:
-            logger.warning(_("warning.unsupported").format(path=path))
-        if not found.files:
-            logger.warning(_("warning.no-files"))
+        files = discover_files(args.targets, _)
+        if not files:
             return
 
         try:
             read = []
-            for path in found.files:
+            for path in files:
                 logger.debug(_("debug.file").format(path=path))
                 read.append((path, *read_text(path)))
             outputs = [
@@ -76,19 +64,5 @@ class Clean(Command):
             logger.error(str(error))
             sys.exit(1)
 
-        rewritten: list[Path] = []
-        try:
-            for path, encoded, data in outputs:
-                if encoded != data:
-                    replace_file(path, encoded)
-                    rewritten.append(path)
-        except CleanError as error:
-            logger.error(str(error))
-            if rewritten:
-                paths = ", ".join(str(path) for path in rewritten)
-                logger.warning(_("warning.rewritten").format(paths=paths))
-            else:
-                logger.warning(_("warning.none-rewritten"))
-            sys.exit(1)
-        for path in rewritten:
+        for path in write_changed(outputs, _, "clean"):
             logger.info(_("info.file-cleaned").format(path=path))

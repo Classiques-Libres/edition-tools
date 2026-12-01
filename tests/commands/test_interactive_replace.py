@@ -24,7 +24,7 @@ from classiques_libres_tools import cli
 from classiques_libres_tools.commands import interactive_replace as module
 from classiques_libres_tools.commands.command import CMD_REGISTRY
 from classiques_libres_tools.commands.interactive_replace import InteractiveReplace
-from classiques_libres_tools.lib import cleaner, interactive_replacer
+from classiques_libres_tools.lib import batch, cleaner, interactive_replacer
 
 RunCli = Callable[..., CompletedProcess[str]]
 
@@ -34,7 +34,7 @@ PROMPT = "[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? "
 INVALID = "please answer y, n, a, r or q."
 OLD_NS = 1_000_000_000_000_000_000
 BOM = b"\xef\xbb\xbf"
-LOGGERS = (module.logger.name, interactive_replacer.logger.name)
+LOGGERS = (module.logger.name, interactive_replacer.logger.name, batch.logger.name)
 
 
 @dataclass

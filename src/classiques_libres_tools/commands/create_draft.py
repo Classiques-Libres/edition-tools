@@ -5,13 +5,14 @@
 """Create-draft Command."""
 
 import logging
-import sys
 from argparse import ArgumentParser, ArgumentTypeError, Namespace
+from functools import partial
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from classiques_libres_tools.commands.command import Command, register_command
 from classiques_libres_tools.i18n import I18n
+from classiques_libres_tools.lib.batch import fail
 from classiques_libres_tools.lib.draft_builder import build_draft, resolve_source
 from classiques_libres_tools.lib.errors import DraftBuilderError
 from classiques_libres_tools.lib.language_tag import is_valid_language_tag
@@ -25,6 +26,7 @@ from classiques_libres_tools.lib.wikibooks_importer import is_wikibooks_host
 
 # Configure logging
 logger = logging.getLogger(__name__)
+_fail = partial(fail, logger=logger)
 # Configure i18n translations
 t = I18n("create-draft", None)
 _ = t.gettranslation
@@ -48,12 +50,6 @@ def _bounded(max_len: int, key: str):
         return value
 
     return convert
-
-
-def _fail(message: str) -> None:
-    """Log ``message`` as an error and exit with status 1."""
-    logger.error(message)
-    sys.exit(1)
 
 
 def _resolve_license(value: str | None, source_url: str | None) -> str:

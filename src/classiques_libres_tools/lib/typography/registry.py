@@ -11,7 +11,7 @@ One Rule_Set per language serves both ``typogrify`` (on Block_Texts) and
 import logging
 from collections.abc import Callable
 
-from classiques_libres_tools.lib.language_tag import primary_subtag
+from classiques_libres_tools.lib.language_tag import primary_subtag, registry_key
 from classiques_libres_tools.lib.typography import english, french
 from classiques_libres_tools.lib.typography.tracked import TrackedText
 
@@ -22,21 +22,13 @@ RuleSet = Callable[..., bool]
 
 _REGISTRY: dict[str, RuleSet] = {"fr": french.typogrify, "en": english.typogrify}
 
-_XML_WHITESPACE = " \t\r\n"
-
 
 def rule_key(language_tag: str | None) -> str | None:
     """Return the registry key for the tag's primary subtag (case-insensitive).
 
     Returns None for a missing or blank tag, or when no Rule_Set is registered.
     """
-    if language_tag is None:
-        return None
-    tag = language_tag.strip(_XML_WHITESPACE)
-    if not tag:
-        return None
-    key = primary_subtag(tag)
-    return key if key in _REGISTRY else None
+    return registry_key(language_tag, _REGISTRY)
 
 
 def rules_for(key: str) -> RuleSet:

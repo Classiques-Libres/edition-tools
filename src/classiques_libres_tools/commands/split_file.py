@@ -9,13 +9,14 @@ Adapted from ``se split-file`` of Standard Ebooks tools
 """
 
 import logging
-import sys
 from argparse import ArgumentParser, Namespace
+from functools import partial
 from importlib.resources import files
 from pathlib import Path
 
 from classiques_libres_tools.commands.command import Command, register_command
 from classiques_libres_tools.i18n import I18n
+from classiques_libres_tools.lib.batch import fail
 from classiques_libres_tools.lib.chapter_splitter import (
     SPLIT_MARKER,
     detect_language,
@@ -29,17 +30,12 @@ from classiques_libres_tools.lib.language_tag import is_valid_language_tag
 
 # Configure logging
 logger = logging.getLogger(__name__)
+_fail = partial(fail, logger=logger)
 # Configure i18n translations
 t = I18n("split-file", None)
 _ = t.gettranslation
 
 BOM = "\ufeff"
-
-
-def _fail(message: str) -> None:
-    """Log ``message`` as an error and exit with status 1."""
-    logger.error(message)
-    sys.exit(1)
 
 
 def _source_errors() -> tuple[str, str, str]:

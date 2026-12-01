@@ -17,8 +17,8 @@ from lxml import etree
 
 from classiques_libres_tools.commands.command import Command, register_command
 from classiques_libres_tools.i18n import I18n
+from classiques_libres_tools.lib.batch import discover_files
 from classiques_libres_tools.lib.cleaner import (
-    discover,
     format_tree,
     parse_markup,
     read_text,
@@ -116,22 +116,15 @@ class BuildTitle(Command):
         parser = args.build_title_parser
         if args.no_newline and not args.stdout:
             parser.error(_("error.no-newline-without-stdout"))
-        found = discover([Path(target) for target in args.targets], SUFFIXES)
-        for path in found.missing:
-            logger.error(_("error.target-missing").format(path=path))
-        if found.missing:
-            sys.exit(1)
-        for path in found.skipped:
-            logger.warning(_("warning.unsupported").format(path=path))
-        if not found.files:
-            logger.warning(_("warning.no-files"))
+        files = discover_files(args.targets, _, SUFFIXES)
+        if not files:
             return
-        if args.stdout and len(found.files) > 1:
+        if args.stdout and len(files) > 1:
             parser.error(_("error.stdout-multiple-files"))
         outputs: list[tuple[Path, bytes]] = []
         rewritten: list[Path] = []
         try:
-            for path in found.files:
+            for path in files:
                 logger.debug(_("debug.file").format(path=path))
                 title, encoded, _data = _process(path, stdout=args.stdout)
                 if args.stdout:

@@ -112,6 +112,36 @@ def _normalize(text: str, lang: str) -> str:
     return _XML_WHITESPACE.sub(" ", text).strip(" ")
 
 
+def _from_root_section(section: etree._Element, lang: str) -> str | None:
+    """Return the title found in the root section (hgroup, then heading), if any."""
+    hgroups = (h for h in section.iter() if _name(h) == "hgroup")
+    hgroup = next((h for h in hgroups if _is_title_hgroup(h)), None)
+    if hgroup is not None:
+        return _title_from_hgroup(hgroup, lang)
+    heading = next((h for h in section.iter() if _name(h) in _HEADINGS), None)
+    if heading is None:
+        return None
+    work = copy.deepcopy(heading)
+    _strip_noterefs(work)
+    return _text(work)
+
+
+def _from_only_child(body: etree._Element, strings: dict[str, str], lang: str) -> str:
+    """Return the title from the deepest section that is an only child, or ""."""
+    only_children = [
+        s
+        for s in body.iter()
+        if _name(s) in _SECTIONS and len(_children(s.getparent())) == 1
+    ]
+    if not only_children:
+        return ""
+    tokens = _tokens(only_children[-1])
+    if "z3998:frontispiece" in tokens:
+        return strings["title-frontispiece"]
+    token = next((t for t in tokens if ":" not in t), None)
+    return _title_for_token(token, strings, lang) if token is not None else ""
+
+
 def _deduce(root: etree._Element, strings: dict[str, str], lang: str) -> str:
     """Apply the ordered title rules and return the raw, unnormalized title."""
     body = next((c for c in root if _name(c) == "body"), None)
@@ -119,34 +149,14 @@ def _deduce(root: etree._Element, strings: dict[str, str], lang: str) -> str:
         return ""
     if any("titlepage" in _tokens(s) for s in body.iter() if _name(s) in _SECTIONS):
         return strings["title-titlepage"]
-
     root_section = next(
         (c for c in _children(body) if _name(c) in _SECTIONS | {"nav"}), None
     )
     if root_section is not None:
-        hgroups = (h for h in root_section.iter() if _name(h) == "hgroup")
-        hgroup = next((h for h in hgroups if _is_title_hgroup(h)), None)
-        if hgroup is not None:
-            return _title_from_hgroup(hgroup, lang)
-        heading = next((h for h in root_section.iter() if _name(h) in _HEADINGS), None)
-        if heading is not None:
-            work = copy.deepcopy(heading)
-            _strip_noterefs(work)
-            return _text(work)
-
-    only_children = [
-        s
-        for s in body.iter()
-        if _name(s) in _SECTIONS and len(_children(s.getparent())) == 1
-    ]
-    if only_children:
-        tokens = _tokens(only_children[-1])
-        if "z3998:frontispiece" in tokens:
-            return strings["title-frontispiece"]
-        token = next((t for t in tokens if ":" not in t), None)
-        if token is not None:
-            return _title_for_token(token, strings, lang)
-    return ""
+        title = _from_root_section(root_section, lang)
+        if title is not None:
+            return title
+    return _from_only_child(body, strings, lang)
 
 
 def deduce_title(root: etree._Element, strings: dict[str, str], lang: str) -> str:

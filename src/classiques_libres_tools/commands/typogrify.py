@@ -15,15 +15,9 @@ from pathlib import Path
 
 from classiques_libres_tools.commands.command import Command, register_command
 from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib.cleaner import (
-    discover,
-    format_tree,
-    parse_markup,
-    read_text,
-    replace_file,
-)
+from classiques_libres_tools.lib.batch import discover_files, write_changed
+from classiques_libres_tools.lib.cleaner import format_tree, parse_markup, read_text
 from classiques_libres_tools.lib.errors import (
-    CleanError,
     DraftBuilderError,
     TypogrifyError,
 )
@@ -89,19 +83,12 @@ class Typogrify(Command):
         Processes every file in memory first, then writes only the changed
         ones, so an error never leaves a file rewritten.
         """
-        found = discover([Path(target) for target in args.targets], SUFFIXES)
-        for path in found.missing:
-            logger.error(_("error.target-missing").format(path=path))
-        if found.missing:
-            sys.exit(1)
-        for path in found.skipped:
-            logger.warning(_("warning.unsupported").format(path=path))
-        if not found.files:
-            logger.warning(_("warning.no-files"))
+        files = discover_files(args.targets, _, SUFFIXES)
+        if not files:
             return
         outputs: list[tuple[Path, bytes, bytes]] = []
         try:
-            for path in found.files:
+            for path in files:
                 logger.debug(_("debug.file").format(path=path))
                 result = _process(path, quotes=not args.no_quotes)
                 if result is not None:
@@ -109,20 +96,7 @@ class Typogrify(Command):
         except DraftBuilderError as error:
             logger.error(str(error))
             sys.exit(1)
-        rewritten: list[Path] = []
-        try:
-            for path, encoded, data in outputs:
-                if encoded != data:
-                    replace_file(path, encoded, ns=NS)
-                    rewritten.append(path)
-        except CleanError as error:
-            logger.error(str(error))
-            if rewritten:
-                paths = ", ".join(str(path) for path in rewritten)
-                logger.warning(_("warning.rewritten").format(paths=paths))
-            else:
-                logger.warning(_("warning.none-rewritten"))
-            sys.exit(1)
+        rewritten = write_changed(outputs, _, NS)
         for path in rewritten:
             logger.info(_("info.file-typogrified").format(path=path))
         if not rewritten:

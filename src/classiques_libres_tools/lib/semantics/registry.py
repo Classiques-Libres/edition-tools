@@ -11,7 +11,7 @@ get no rule (Req 3.2).
 
 from collections.abc import Callable
 
-from classiques_libres_tools.lib.language_tag import primary_subtag
+from classiques_libres_tools.lib.language_tag import registry_key
 from classiques_libres_tools.lib.semantics import Edit, english, french
 from classiques_libres_tools.lib.typography.tracked import TrackedText
 
@@ -19,7 +19,6 @@ RuleSet = tuple[Callable[[TrackedText], list[Edit]], ...]
 """Ordered rule steps, each returning the Edits it proposes for a Block_Text."""
 
 _REGISTRY: dict[str, RuleSet] = {"fr": french.RULES, "en": english.RULES}
-_XML_WHITESPACE = " \t\r\n"
 
 
 def rule_key(language_tag: str | None) -> str | None:
@@ -27,13 +26,7 @@ def rule_key(language_tag: str | None) -> str | None:
 
     Returns None for a missing or blank tag, or when no Rule_Set is registered.
     """
-    if language_tag is None:
-        return None
-    tag = language_tag.strip(_XML_WHITESPACE)
-    if not tag:
-        return None
-    key = primary_subtag(tag)
-    return key if key in _REGISTRY else None
+    return registry_key(language_tag, _REGISTRY)
 
 
 def rule_set(key: str) -> RuleSet:
