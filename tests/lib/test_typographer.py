@@ -11,16 +11,17 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
+from classiques_libres_tools.i18n import MISSING_TRANSLATION
+from classiques_libres_tools.lib import typographer
 from classiques_libres_tools.lib.typographer import (
-    _Block,
-    _collect,
     _write_back,
+    collect_block,
+    root_language,
     typogrify_tree,
 )
 from classiques_libres_tools.lib.typography.tracked import (
     SUP_CLOSE,
     SUP_OPEN,
-    TrackedText,
 )
 
 XHTML = "http://www.w3.org/1999/xhtml"
@@ -34,9 +35,8 @@ def _paragraph(markup: str) -> etree._Element:
 
 def _apply(element: etree._Element, pattern: re.Pattern[str], repl: str) -> bool:
     """Collect ``element``, apply one French substitution, write back."""
-    block = _Block()
-    _collect(element, "fr", block)
-    text = TrackedText.from_parts(block.parts)
+    block = collect_block(element, "fr")
+    text = block.text
     text.active = "fr"
     text.sub(pattern, repl, one_node=True)
     return _write_back(block, text)
@@ -234,3 +234,65 @@ def test_tree_nfc_only_difference_returns_false():
     changed, body = _doc("<p>Cafe\u0301 noir.</p>")
     assert not changed
     assert body[0].text == "Cafe\u0301 noir."
+
+
+def test_collect_block_exposes_nodes_and_text():
+    """``collect_block`` tracks every text/tail node, a ``br`` as its sentinel."""
+    p = _paragraph("a <i>b</i>c<br/>d")
+    block = collect_block(p, "fr")
+    assert [kind for _, kind in block.nodes] == ["text", "text", "tail", "tail"]
+    assert block.originals == ["a ", "b", "c", "d"]
+    assert block.text.text == "a bc\x01d"
+    assert {meta.lang for meta in block.text.meta if meta.owner >= 0} == {"fr"}
+
+
+def test_root_language_resolves_warnings_in_given_namespace(
+    caplog: pytest.LogCaptureFixture,
+):
+    """The warning key is looked up in ``ns``, ``typogrify`` by default."""
+    root = etree.fromstring(f'<html xmlns="{XHTML}"/>')
+    with caplog.at_level(logging.WARNING):
+        assert root_language(root, Path("t.xhtml")) is None
+        assert root_language(root, Path("t.xhtml"), ns="no-such-ns") is None
+    first, second = (r.getMessage() for r in caplog.records)
+    assert "t.xhtml" in first
+    assert second == MISSING_TRANSLATION
+
+
+def test_collect_block_sentinels_url_and_tails():
+    r"""``code`` is ``\x00``, ``br`` is ``\x01``, a URL_Token has no language."""
+    p = _paragraph('a <i lang="en">b</i> c<code>x</code>d<br/>e https://x.org f')
+    block = collect_block(p, "fr")
+    assert block.originals == ["a ", "b", " c", "d", "e https://x.org f"]
+    assert [kind for _, kind in block.nodes] == ["text", "text", "tail", "tail", "tail"]
+    text = block.text
+    assert text.text == "a b c\x00d\x01e https://x.org f"
+    by_char = list(zip(text.text, text.meta, strict=True))
+    sentinels = [(c, m.owner, m.lang) for c, m in by_char if c in "\x00\x01"]
+    assert sentinels == [("\x00", -1, None), ("\x01", -1, None)]
+    assert by_char[2][1].lang == "en"  # Inline ``i`` keeps its own language.
+    assert by_char[3][1].lang == "fr"  # Its tail takes the parent's language.
+    url_start = text.text.index("https")
+    url = by_char[url_start : url_start + len("https://x.org")]
+    assert all(m.lang is None and m.owner == 4 for _, m in url)
+    assert by_char[-1][1].lang == "fr"
+
+
+def test_root_language_semanticate_namespace(monkeypatch: pytest.MonkeyPatch):
+    """With ``ns="semanticate"`` both warning keys are looked up there."""
+    calls: list[tuple[str, str]] = []
+
+    def record(key: str, ns: str) -> str:
+        """Record the lookup and return a formattable message."""
+        calls.append((key, ns))
+        return key
+
+    monkeypatch.setattr(typographer, "_", record)
+    empty = etree.fromstring(f'<html xmlns="{XHTML}"/>')
+    conflict = etree.fromstring(f'<html xmlns="{XHTML}" xml:lang="fr" lang="en"/>')
+    assert root_language(empty, Path("t.xhtml"), ns="semanticate") is None
+    assert root_language(conflict, Path("t.xhtml"), ns="semanticate") == "fr"
+    assert calls == [
+        ("warning.no-language", "semanticate"),
+        ("warning.language-conflict", "semanticate"),
+    ]

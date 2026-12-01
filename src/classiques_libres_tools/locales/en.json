@@ -94,7 +94,27 @@
         "warning.interrupted": "interrupted: the current file was saved with the decisions already made."
     },
     "semanticate": {
-        "description": "Add semantics to Ebook."
+        "description": "Add semantics to Ebook.",
+        "targets.help": "one or more .xhtml files or directories to semanticate (directories are searched recursively).",
+        "error.target-missing": "the target does not exist: {path}.",
+        "warning.unsupported": "unsupported file skipped: {path}.",
+        "warning.no-files": "no file to semanticate was found.",
+        "debug.file": "semanticating {path}",
+        "debug.skip-ignored": "skipping {path} (imprint, copyright page, table of contents or list of illustrations).",
+        "error.read": "cannot read {path}: {reason}.",
+        "error.invalid-utf8": "{path} is not valid UTF-8 (first invalid byte at offset {offset}).",
+        "error.parse": "{path}, line {line}: the file is not well-formed XML: {reason}.",
+        "error.entity": "{path}: unsupported entity reference {entity}.",
+        "error.duplicate-attribute": "{path}, line {line}: duplicate attribute {name} once lower-cased.",
+        "error.write": "cannot write {path}: {reason}.",
+        "warning.no-language": "{path} has no language (no xml:lang or lang attribute): file left unchanged.",
+        "warning.language-conflict": "{path}: the root element has xml:lang=\"{xml_lang}\" and lang=\"{lang}\"; using xml:lang.",
+        "warning.no-body": "{path} has no XHTML body element: file left unchanged.",
+        "error.epub-prefix": "{path}: the epub prefix is bound to {namespace} instead of http://www.idpf.org/2007/ops.",
+        "warning.rewritten": "files already rewritten: {paths}.",
+        "warning.none-rewritten": "no file was rewritten.",
+        "info.file-semanticated": "file semanticated: {path}",
+        "info.no-change": "no file needed changes."
     },
     "split-file": {
         "description": "Split an HTML file in several files (chapters).",

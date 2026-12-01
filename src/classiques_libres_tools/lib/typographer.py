@@ -42,17 +42,17 @@ _XML_WHITESPACE = " \t\r\n"
 NodeKind = Literal["text", "tail"]
 
 
-def _localname(element: etree._Element) -> str:
+def localname(element: etree._Element) -> str:
     """Return the local name of an element, ignoring its namespace."""
     return etree.QName(element).localname
 
 
-def _is_protected(element: etree._Element) -> bool:
+def is_protected(element: etree._Element) -> bool:
     """Tell whether an element is a Protected_Element root."""
-    return _localname(element) in PROTECTED
+    return localname(element) in PROTECTED
 
 
-def _language(element: etree._Element, inherited: str | None) -> str | None:
+def language(element: etree._Element, inherited: str | None) -> str | None:
     """Return the Element_Language: own ``xml:lang``, else own ``lang``, else inherited.
 
     An empty or blank value is kept as is; ``registry.rule_key`` maps it to None,
@@ -64,19 +64,21 @@ def _language(element: etree._Element, inherited: str | None) -> str | None:
     return inherited if value is None else value
 
 
-def _root_language(root: etree._Element, path: Path) -> str | None:
+def root_language(
+    root: etree._Element, path: Path, *, ns: str = "typogrify"
+) -> str | None:
     """Return the root's Element_Language, or None (after a warning) if it has none.
 
     Logs ``warning.no-language`` when neither attribute holds a non-blank value
     (Req 2.3), and ``warning.language-conflict`` when both are set with different
-    primary subtags; ``xml:lang`` wins (Req 2.4).
+    primary subtags; ``xml:lang`` wins (Req 2.4). Both keys resolve in ``ns``.
     """
     xml_lang = root.get(_XML_LANG)
     lang = root.get("lang")
     xml_blank = xml_lang is None or not xml_lang.strip(_XML_WHITESPACE)
     lang_blank = lang is None or not lang.strip(_XML_WHITESPACE)
     if xml_blank and lang_blank:
-        logger.warning(_("warning.no-language").format(path=path))
+        logger.warning(_("warning.no-language", ns).format(path=path))
         return None
     if (
         not xml_blank
@@ -85,11 +87,11 @@ def _root_language(root: etree._Element, path: Path) -> str | None:
         != primary_subtag(lang.strip(_XML_WHITESPACE))
     ):
         logger.warning(
-            _("warning.language-conflict").format(
+            _("warning.language-conflict", ns).format(
                 path=path, xml_lang=xml_lang, lang=lang
             )
         )
-    return _language(root, None)
+    return language(root, None)
 
 
 def _nfc(value: str | None) -> str:
@@ -133,13 +135,43 @@ def _collect(element: etree._Element, lang: str | None, block: _Block) -> None:
     for child in element:
         if not isinstance(child.tag, str):
             pass  # Comment or processing instruction: only its tail is text.
-        elif _is_protected(child):
+        elif is_protected(child):
             block.parts.append((PROTECTED_SENTINEL, -1, None))
-        elif _localname(child) == "br":
+        elif localname(child) == "br":
             block.parts.append((BR_SENTINEL, -1, None))
         else:
-            _collect(child, _language(child, lang), block)
+            _collect(child, language(child, lang), block)
         block.add(child, "tail", key)
+
+
+@dataclass
+class Block:
+    """A collected Block_Text, shared by ``typogrify`` and ``semanticate``.
+
+    Attributes:
+        nodes: ``(element, "text" | "tail")`` per owner index.
+        originals: Original value (before NFC) of each node, by owner index.
+        text: The tracked characters (owner, language key, ``sup`` per character).
+    """
+
+    nodes: list[tuple[etree._Element, NodeKind]]
+    originals: list[str | None]
+    text: TrackedText
+
+
+def collect_block(element: etree._Element, lang: str | None) -> Block:
+    """Collect the Block_Text rooted at a Mixed_Content_Element.
+
+    Args:
+        element: The Mixed_Content_Element.
+        lang: Its Element_Language (a tail takes the language of its parent).
+
+    Returns:
+        The Block with its nodes, original values and ``TrackedText``.
+    """
+    block = _Block()
+    _collect(element, lang, block)
+    return Block(block.nodes, block.originals, TrackedText.from_parts(block.parts))
 
 
 def _runs(chars: list[tuple[str, bool]]) -> list[tuple[str, bool]]:
@@ -153,7 +185,7 @@ def _runs(chars: list[tuple[str, bool]]) -> list[tuple[str, bool]]:
     return runs
 
 
-def _write_back(block: _Block, text: TrackedText) -> bool:
+def _write_back(block: _Block | Block, text: TrackedText) -> bool:
     """Write the tracked characters back to the text and tail nodes.
 
     Characters are grouped by owner; each node's characters are split into runs
@@ -210,11 +242,10 @@ def _process_block(
     Returns:
         True if any text node changed or a ``sup`` element was inserted.
     """
-    block = _Block()
-    _collect(element, lang, block)
-    text = TrackedText.from_parts(block.parts)
+    block = collect_block(element, lang)
+    text = block.text
     keys = sorted({meta.lang for meta in text.meta if meta.lang is not None})
-    paragraph = _localname(element) == "p"
+    paragraph = localname(element) == "p"
     for key in keys:
         text.active = key
         odd = rules_for(key)(text, quotes=quotes, elements=True, paragraph=paragraph)
@@ -237,9 +268,9 @@ def _walk(
     Returns:
         True if any node changed.
     """
-    if _is_protected(element):
+    if is_protected(element):
         return False
-    lang = _language(element, inherited)
+    lang = language(element, inherited)
     if is_mixed(element):
         return _process_block(element, lang, path=path, quotes=quotes)
     changed = False
@@ -263,11 +294,11 @@ def _typogrify_alts(root: etree._Element, *, quotes: bool) -> bool:
     for img in root.iter("{*}img"):
         alt = img.get("alt")
         chain = [img, *img.iterancestors()]
-        if alt is None or any(_is_protected(e) for e in chain):
+        if alt is None or any(is_protected(e) for e in chain):
             continue
         lang = None
         for element in reversed(chain):
-            lang = _language(element, lang)
+            lang = language(element, lang)
         key = rule_key(lang)
         if key is None:
             continue
@@ -291,7 +322,7 @@ def typogrify_tree(tree: etree._ElementTree, *, path: Path, quotes: bool) -> boo
         True if any node changed.
     """
     root = tree.getroot()
-    lang = _root_language(root, path)
+    lang = root_language(root, path)
     if lang is None:
         return False
     changed = _walk(root, None, path=path, quotes=quotes)

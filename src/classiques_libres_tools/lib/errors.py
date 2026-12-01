@@ -31,3 +31,7 @@ class TypogrifyError(DraftBuilderError):
 
 class InteractiveReplaceError(DraftBuilderError):
     """Raised by interactive-replace; message is the translated, user-facing text."""
+
+
+class SemanticateError(DraftBuilderError):
+    """Raised by semanticate; message is the translated, user-facing text."""

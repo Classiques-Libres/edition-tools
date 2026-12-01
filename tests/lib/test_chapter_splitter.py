@@ -314,9 +314,14 @@ def test_to_roman_known_values(number, numeral):
     assert to_roman(number) == numeral
 
 
-@pytest.mark.parametrize("number", [0, 4000])
+def test_to_roman_accepts_4999():
+    """The cap is the upstream Roman_Numeral limit, 4999."""
+    assert to_roman(4999) == "MMMMCMXCIX"
+
+
+@pytest.mark.parametrize("number", [0, 5000])
 def test_to_roman_out_of_range_raises_naming_number(number):
-    """Numbers outside 1..3999 raise, naming the number."""
+    """Numbers outside 1..4999 raise, naming the number."""
     with pytest.raises(SplitFileError, match=str(number)):
         to_roman(number)
 

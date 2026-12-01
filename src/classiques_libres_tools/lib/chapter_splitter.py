@@ -123,12 +123,13 @@ _ROMAN = (
     (4, "IV"),
     (1, "I"),
 )
-_MAX_NUMBER = 3999
+_MAX_NUMBER = 4999  # upstream Roman_Numeral limit (semanticate)
+_MAX_CHAPTER = 3999  # split-file's chapter range, named in its error message
 
 
-def _check_number(number: int) -> None:
-    """Raise ``SplitFileError`` if ``number`` is outside 1..3999."""
-    if not 1 <= number <= _MAX_NUMBER:
+def _check_number(number: int, maximum: int = _MAX_CHAPTER) -> None:
+    """Raise ``SplitFileError`` if ``number`` is outside 1..``maximum``."""
+    if not 1 <= number <= maximum:
         raise SplitFileError(_("error.number-out-of-range").format(number=number))
 
 
@@ -136,15 +137,15 @@ def to_roman(number: int) -> str:
     """Return the upper-case subtractive Roman numeral of ``number``.
 
     Args:
-        number: An integer from 1 to 3999.
+        number: An integer from 1 to 4999.
 
     Returns:
         The Roman numeral, e.g. ``IV`` for 4 or ``MCMXCIV`` for 1994.
 
     Raises:
-        SplitFileError: If ``number`` is outside 1..3999.
+        SplitFileError: If ``number`` is outside 1..4999.
     """
-    _check_number(number)
+    _check_number(number, _MAX_NUMBER)
     numeral = []
     for value, letters in _ROMAN:
         count, number = divmod(number, value)
