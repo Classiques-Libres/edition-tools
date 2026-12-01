@@ -199,13 +199,13 @@ def write_metadata_files(epub_dir: Path, metadata: DraftMetadata) -> None:
 def write_body(
     epub_dir: Path, metadata: DraftMetadata, body_xhtml: str | None = None
 ) -> None:
-    """Write ``text/body.xhtml``, empty or holding the given body content.
+    """Write ``text/body.xhtml``, a stub section or the given body content.
 
     Args:
         epub_dir: The ``src/epub`` directory.
         metadata: Supplies the language and title.
         body_xhtml: Well-formed XHTML (no namespace declaration needed) to place
-            inside ``<body>``, or ``None`` for an empty body.
+            inside ``<body>``, or ``None`` to keep the template's stub section.
 
     Raises:
         lxml.etree.XMLSyntaxError: If ``body_xhtml`` is not well-formed.
@@ -215,6 +215,8 @@ def write_body(
     if body_xhtml:
         wrapper = parse_xml(f'<body xmlns="{XHTML_NS}">{body_xhtml}</body>'.encode())
         body = root.find(f"{{{XHTML_NS}}}body")
+        for stub in list(body):
+            body.remove(stub)  # drop the template's stub section
         body.text = wrapper.text
         body.extend(list(wrapper))
     text_dir = epub_dir / "text"

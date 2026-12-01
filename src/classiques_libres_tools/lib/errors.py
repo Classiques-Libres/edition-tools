@@ -35,3 +35,7 @@ class InteractiveReplaceError(DraftBuilderError):
 
 class SemanticateError(DraftBuilderError):
     """Raised by semanticate; message is the translated, user-facing text."""
+
+
+class BuildError(DraftBuilderError):
+    """Raised by the build generators and Project loader; message is user-facing."""

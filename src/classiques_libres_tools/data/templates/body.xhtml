@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholders: {{LANGUAGE}} (root xml:lang and lang), {{TITLE}} (title element). Body is intentionally empty. -->
+<!-- Placeholders: {{LANGUAGE}} (root xml:lang and lang), {{TITLE}} (title element and heading). The section is a stub to replace; it gives build-toc a heading. -->
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="{{LANGUAGE}}" lang="{{LANGUAGE}}">
 	<head>
 		<title>{{TITLE}}</title>
 		<link href="../css/core.css" rel="stylesheet" type="text/css"/>
 	</head>
-	<body epub:type="bodymatter"/>
+	<body epub:type="bodymatter">
+		<section id="body" epub:type="chapter">
+			<h2 epub:type="title">{{TITLE}}</h2>
+		</section>
+	</body>
 </html>

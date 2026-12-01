@@ -41,8 +41,10 @@ def test_no_source_url_never_fetches_and_body_is_empty(
     root = etree.parse(project / "src" / "epub" / "text" / "body.xhtml").getroot()
     body = root.find(f"{{{XHTML_NS}}}body")
     assert body is not None
-    assert len(body) == 0
-    assert not (body.text or "").strip()
+    # Only the template's stub section (a heading for build-toc), no content.
+    (section,) = body
+    assert [c.tag for c in section] == [f"{{{XHTML_NS}}}h2"]
+    assert not any(p.tag.endswith("}p") for p in body.iter())
 
 
 def test_missing_output_dir_raises_and_leaves_nothing(tmp_path: Path) -> None:

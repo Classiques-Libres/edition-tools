@@ -36,8 +36,8 @@ Optional elements to REMOVE when absent: ids translator, translator-role, illust
 	<spine>
 		<itemref idref="titlepage.xhtml"/>
 		<itemref idref="body.xhtml"/>
-		<itemref idref="colophon.xhtml"/>
 		<itemref idref="imprint.xhtml"/>
+		<itemref idref="colophon.xhtml"/>
 		<itemref idref="uncopyright.xhtml"/>
 	</spine>
 </package>

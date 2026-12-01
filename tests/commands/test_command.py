@@ -113,7 +113,7 @@ def check_parser_identity(name: str, cls: type[Command]) -> None:
 def check_main_returns_none(name: str, cls: type[Command]) -> None:
     """Calling main with the empty-argument Namespace returns None."""
     command = cls()
-    if name in {
+    if name.startswith("build-") or name in {
         "clean",
         "interactive-replace",
         "semanticate",
