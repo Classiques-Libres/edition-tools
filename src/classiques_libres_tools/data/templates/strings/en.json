@@ -1,4 +1,5 @@
 {
+  "classiques-libres-logo": "Classiques Libres Logo",
   "colophon-title": "Colophon",
   "colophon-heading": "Colophon",
   "colophon-author-before": "by ",
@@ -14,8 +15,7 @@
   "titlepage-illustrator-before": "illustrated by ",
   "imprint-title": "Imprint",
   "imprint-heading": "Imprint",
-  "imprint-text-before": "This ebook is published by ",
-  "imprint-text-after": ".",
+  "imprint-text": "This ebook is published by <b>Classiques Libres</b>.",
   "uncopyright-title": "Uncopyright",
   "uncopyright-heading": "Public Domain",
   "uncopyright-notice-before": "This work is in the public domain. This digital edition is released under the ",

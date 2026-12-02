@@ -738,7 +738,7 @@
     "records": [
      [
       "INFO",
-      "no file needed changes."
+      "file built: <tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/content.opf"
      ]
     ]
    },
@@ -836,11 +836,11 @@
   "files": {
    "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/mimetype": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b",
    "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/META-INF/container.xml": "f592a9e370836e90de654534994b41d9216b6b1f046432d4d68bebce9eb6c5a2",
-   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/content.opf": "63c94f1585c5773449f301e74282e10b9242ae6dd70fb81aba30a1ca722a1972",
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/content.opf": "f7e0cdcd396781809224506c4f60f39e0d1cad323ba7afad8a10f1593e3a4969",
    "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/css/core.css": "d726d8c1191e7b72c0c47c9698651ee4c6a0e6222d836e7e73b9ff4a40750c8a",
    "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/body.xhtml": "732738e2c1934e093ef09c2fe9dedc5256b7ded2abf2ffa6a1fd4e3f312e2ff4",
-   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/colophon.xhtml": "3c8998d91eb6d8a512ccd0374cb4754e3e65ef060e3b7e1f01a6dd822c942e21",
-   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/imprint.xhtml": "ca558fe6a2b9372e4f26b9d3c1b29d9ae1b3469c1616fd622a739d95544c752e",
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/colophon.xhtml": "801f08230c6b21a6af2be0a38724582590141dc7debd61ecac540cb9dd281fc7",
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/imprint.xhtml": "46deb425319d9364219d65f991610a3b007d54c4fc6866248f8b0656fa3c59db",
    "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/titlepage.xhtml": "f4d9cd6f05b7f7ac798d9bbb860e94a1d46d875a354973a5894cc935a669b203",
    "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/uncopyright.xhtml": "3a4db29d465cb8292598c4e99c961117e6f78cdbaf4977825685c9de25efd054",
    "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/toc.xhtml": "8b47c8d136595033d8b4e360baebf2cb4a8cf01d654106274442448e8a750b15"
@@ -962,6 +962,10 @@
      ],
      [
       "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
       "No template strings for language 'de'; using English."
      ],
      [
@@ -1047,8 +1051,8 @@
    "a_t/src/epub/content.opf": "9c5d6bdfac8b02f0aa1bf4746929cd5e3f2401b2e7ed44d27c79e510361ab090",
    "a_t/src/epub/css/core.css": "d726d8c1191e7b72c0c47c9698651ee4c6a0e6222d836e7e73b9ff4a40750c8a",
    "a_t/src/epub/text/body.xhtml": "084ece6d38da733a64ef75d0ac3eb243b4bda7edd87331a685fc9c70f3dc027a",
-   "a_t/src/epub/text/colophon.xhtml": "f8a7582fdc3876e47ef0823e5ccd223e131ce7f4b0e3800f019a1a9eef8ef008",
-   "a_t/src/epub/text/imprint.xhtml": "4a0840c5d32fc45a0ad8658ff6930e85dfff5428c4fdef8689540a89e3204d43",
+   "a_t/src/epub/text/colophon.xhtml": "be508422f806965fda820180bdc9a35e8cd10be04d3ce31f70429fe07049d107",
+   "a_t/src/epub/text/imprint.xhtml": "b510634e13aaf4499f99f3af89733c695041f8ff423c8724657e476db189c53b",
    "a_t/src/epub/text/titlepage.xhtml": "9e5b8c8e8336c8ab7c07f1fdeebb38a7ab5a309b84a765b7dbe792a6b3fbe355",
    "a_t/src/epub/text/uncopyright.xhtml": "8215fa6bba04c82a9bea553bef77fb14b4d0b71c311a7a923f0114e4342a9541",
    "a_t/src/epub/toc.xhtml": "c5e465baf109b52bb31c69f35144e9bedabfdf34c766756723e137c0ef384424"
@@ -1116,7 +1120,7 @@
     "records": [
      [
       "INFO",
-      "no file needed changes."
+      "file built: <tmp>/victor-hugo_les-miserables-roman/src/epub/content.opf"
      ]
     ]
    },
@@ -1217,7 +1221,7 @@
      "<tmp>/victor-hugo_les-miserables-roman"
     ],
     "exit": 0,
-    "stdout": "<manifest xmlns=\"http://www.idpf.org/2007/opf\">\n\t<item href=\"css/core.css\" id=\"core.css\" media-type=\"text/css\"/>\n\t<item href=\"text/body.xhtml\" id=\"body.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/colophon.xhtml\" id=\"colophon.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/imprint.xhtml\" id=\"imprint.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/titlepage.xhtml\" id=\"titlepage.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/uncopyright.xhtml\" id=\"uncopyright.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"toc.xhtml\" id=\"toc.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>\n</manifest>\n",
+    "stdout": "<manifest xmlns=\"http://www.idpf.org/2007/opf\">\n\t<item href=\"css/core.css\" id=\"core.css\" media-type=\"text/css\"/>\n\t<item href=\"text/body.xhtml\" id=\"body.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/colophon.xhtml\" id=\"colophon.xhtml\" media-type=\"application/xhtml+xml\" properties=\"svg\"/>\n\t<item href=\"text/imprint.xhtml\" id=\"imprint.xhtml\" media-type=\"application/xhtml+xml\" properties=\"svg\"/>\n\t<item href=\"text/titlepage.xhtml\" id=\"titlepage.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/uncopyright.xhtml\" id=\"uncopyright.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"toc.xhtml\" id=\"toc.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>\n</manifest>\n",
     "stderr": "",
     "records": []
    },
@@ -1247,11 +1251,11 @@
   "files": {
    "victor-hugo_les-miserables-roman/mimetype": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b",
    "victor-hugo_les-miserables-roman/src/META-INF/container.xml": "f592a9e370836e90de654534994b41d9216b6b1f046432d4d68bebce9eb6c5a2",
-   "victor-hugo_les-miserables-roman/src/epub/content.opf": "7a984ea1efb0a1a9c9fea4c2004469e33e9eb5625a818c05af3ac58c001bb988",
+   "victor-hugo_les-miserables-roman/src/epub/content.opf": "9e25ac8e042c844558c248c44559d5e8dd8a8e7cdab7eb8d368363286bd94613",
    "victor-hugo_les-miserables-roman/src/epub/css/core.css": "d726d8c1191e7b72c0c47c9698651ee4c6a0e6222d836e7e73b9ff4a40750c8a",
    "victor-hugo_les-miserables-roman/src/epub/text/body.xhtml": "c58a381a6230036393ff89cd6e8828fb48b84a72f3d332e73a2b29aaee83eca9",
-   "victor-hugo_les-miserables-roman/src/epub/text/colophon.xhtml": "745f53efef1acbcc0b2fcaaab1e47584f6afae0411822b0bd15ac6569f8f3e18",
-   "victor-hugo_les-miserables-roman/src/epub/text/imprint.xhtml": "884e8d922c8b72d3797495502378fe5b324a724a9ae8bf3e2e2a2fc0f776d572",
+   "victor-hugo_les-miserables-roman/src/epub/text/colophon.xhtml": "3af612aaf2e0a210cebb1dedd2bfbac9ed05da282d10eb87f4e7595e369f11a5",
+   "victor-hugo_les-miserables-roman/src/epub/text/imprint.xhtml": "9aa0224970265469dba142c231dd2d485723cae6778c1536ff33848b0358152d",
    "victor-hugo_les-miserables-roman/src/epub/text/titlepage.xhtml": "ae47c0afabfa5a4f17463c0f14ca6a1ae53867fbdf728a7da0d1d7682f55b0ff",
    "victor-hugo_les-miserables-roman/src/epub/text/uncopyright.xhtml": "7b3271832ffa2cb19cf7c6161fc6a0f6aa7e90734e18abe0bbb72c118b812a58",
    "victor-hugo_les-miserables-roman/src/epub/toc.xhtml": "6a76455741f5970bbb78372a9c28affa56dd47cc595f38ecbed3e5cd7ed41912"

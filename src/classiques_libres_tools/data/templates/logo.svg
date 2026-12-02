@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (C) 2026 Classiques Libres.
+SPDX-License-Identifier: CC-BY-SA-4.0
+-->
+<svg id="bookicon" width="320" height="320" viewBox="0 0 320 320"
+  version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <title>Classiques Libres Logo.</title>
+  <desc>The logo portrays an open book and above it a quill that morphs into a bird taking flight.</desc>
+  <g id="logo" fill="black">
+    <path id="book" d="M34 197c50 0 115 24 123 64v29c-22-29-114-48-151-36ZM286 197c-50 0-115 24-123 64v29c22-29 114-48 151-36Z"/>
+    <path id="bird" d="M156 247c-13-26-10-41 0-48s21-13 28-33c-7 3-17 6-24 7 24-11 29-15 35-35-7 3-15 6-21 8 21-14 23-17 27-30s10-18 29-18 35-5 47-23 14-16 24-20c-5 0-11-1-15-3s-12-4-24 11c-12-15-19-18-37-22s-22-5-32-11c6 20 16 24 29 29-7 0-7 0-14-1 8 14 15 17 31 20-36 15-55 35-66 47s-19 25-26 39-19 43 9 83ZM135 213c-8-31 7-52 11-60s19-27 26-34 22-21 35-36c-34 8-59 23-75 49s-10 59 3 81Z"/>
+  </g>
+</svg>

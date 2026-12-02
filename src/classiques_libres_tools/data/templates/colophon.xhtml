@@ -14,7 +14,10 @@ Convention: a sentence embedding a value is split into -before/-after keys aroun
 	</head>
 	<body epub:type="backmatter">
 		<section id="colophon" epub:type="colophon">
-			<h2 epub:type="title">{{T:colophon-heading}}</h2>
+			<header>
+				<h2 epub:type="title">{{T:colophon-heading}}</h2>
+				<img src="../images/logo.svg" alt="{{T:classiques-libres-logo}}" epub:type="image z3998:publisher-logo"/>
+			</header>
 			<p><i epub:type="se:name.publication.book" id="title">{{TITLE}}</i><br/>
 			{{T:colophon-author-before}}<b epub:type="z3998:author" id="author">{{AUTHOR}}</b>{{T:colophon-author-after}}</p>
 			<p id="translator">{{T:colophon-translator-before}}<b id="translator-name">{{TRANSLATOR}}</b>{{T:colophon-translator-after}}</p>
