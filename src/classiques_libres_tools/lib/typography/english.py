@@ -7,6 +7,7 @@
 import re
 
 from classiques_libres_tools.lib.typography.tracked import TrackedText
+from classiques_libres_tools.lib.xhtml import XML_WS
 
 SUBTITLE_SEPARATOR = ": "
 """Separator between a title and its subtitle (build-title, build-toc)."""
@@ -18,7 +19,8 @@ _OPEN_DOUBLE = re.compile(r'(?:^|(?<=[\s(\[]))"')
 _OPEN_SINGLE = re.compile(r"(?:^|(?<=[\s(\[]))'")
 _DOUBLE = re.compile('"')
 _SINGLE = re.compile("'")
-_DASH = re.compile(r"--|(?<=\w) - (?=\w)")
+# Runs of spaces around the hyphen: the formatter collapses them between passes.
+_DASH = re.compile(rf"--|(?<=\w){XML_WS.pattern}-{XML_WS.pattern}(?=\w)")
 _ELLIPSIS = re.compile(r"\.\.\.| \. \. \. ")
 _BEFORE_AMP = re.compile(r" &")
 

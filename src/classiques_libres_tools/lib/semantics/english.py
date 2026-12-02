@@ -22,7 +22,7 @@ from classiques_libres_tools.lib.semantics import (
     is_upper,
     metric_measurements,
 )
-from classiques_libres_tools.lib.typography.tracked import TrackedText
+from classiques_libres_tools.lib.typography.tracked import TrackedText, starts_url_token
 
 _NAME_TITLE = ("z3998:name-title",)
 _INITIALISM = ("z3998:initialism",)
@@ -74,11 +74,17 @@ def _wrap(
     rewrite: str | None = None,
     xml_lang: str | None = None,
 ) -> list[Edit]:
-    """Abbr_Wrap (or rewrite) every accepted match of ``pattern`` in ``text``."""
+    """Abbr_Wrap (or rewrite) every accepted match of ``pattern`` in ``text``.
+
+    A ``rewrite`` with a space is skipped when its last word, glued to what follows
+    the match, would start a new URL_Token (``Ph.D.http://`` -> ``D.http://``).
+    """
+    tail = rewrite.rsplit(" ", 1)[1] if rewrite and " " in rewrite else None
     return [
         Edit(m.start(), m.end(), (Piece(rewrite or m[0], "abbr", epub_type, xml_lang),))
         for m in pattern.finditer(text)
         if _accepted(text, m.start(), m.end())
+        and not (tail and starts_url_token(tail + text[m.end() :]))
     ]
 
 

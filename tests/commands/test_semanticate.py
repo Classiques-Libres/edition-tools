@@ -402,7 +402,8 @@ def test_info_line_per_rewritten_file(
         f"file semanticated: {c}",
     ]
     assert b.read_bytes() == PLAIN
-    assert stat.S_IMODE(a.stat().st_mode) == 0o640
+    if os.name != "nt":  # Windows only keeps the read-only bit (0o666/0o444)
+        assert stat.S_IMODE(a.stat().st_mode) == 0o640
     assert sorted(tmp_path.resolve().iterdir()) == [a, b, c]
     text = a.read_text(encoding="utf-8")
     assert text == cleaner.format_markup(text, path=a)

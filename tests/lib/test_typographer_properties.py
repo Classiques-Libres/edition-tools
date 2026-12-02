@@ -160,6 +160,25 @@ def test_idempotence_property(document: str) -> None:
 @pytest.mark.parametrize(
     "block",
     [
+        '<p><i xml:lang="en">1er - etc...http://a.b/c</i></p>',
+        '<p><i xml:lang="en">1er -  1er</i></p>',
+        '<p><img src="i.png" alt=" - -:"/></p>',
+    ],
+)
+def test_idempotence_examples(block: str) -> None:
+    """Shrunk Hypothesis failures stay fixed.
+
+    A dash joined to a URL, a hyphen between two spaces, two incises sharing one
+    space.
+    """
+    for quotes in (True, False):
+        first = typogrify_markup(french_document(block), quotes=quotes)
+        assert typogrify_markup(first, quotes=quotes) == first
+
+
+@pytest.mark.parametrize(
+    "block",
+    [
         "<p>a<br/>:</p>",
         "<p>a<br/>; b</p>",
         "<blockquote>a<br/>- b</blockquote>",
@@ -194,7 +213,7 @@ PROTECTED_MARK = "\x00"
 BR_MARK = "\x01"
 """Stand-in for a ``br`` element in a model Block_Text."""
 _SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://")
-_NON_WHITESPACE_RUN = re.compile(r"[^\s\x00\x01]+")
+_NON_WHITESPACE_RUN = re.compile(r"[^\s\x00\x01\u2013\u2014]+")
 
 
 def _is_letter(char: str) -> bool:

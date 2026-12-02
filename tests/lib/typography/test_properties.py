@@ -51,7 +51,9 @@ def test_no_quotes_mode_keeps_quotes(lang: str, source: str) -> None:
 # reference for Property 7.
 _OLD_OPEN_DOUBLE = re.compile(r'(^|[\s(\[])"')
 _OLD_OPEN_SINGLE = re.compile(r"(^|[\s(\[])'")
-_OLD_DASH = re.compile(r"--|(?<=\w) - (?=\w)")
+# Deliberate change since: whitespace runs around the hyphen, because `clean`'s
+# formatter collapses them and a second pass would then see " - " (idempotence).
+_OLD_DASH = re.compile(r"--|(?<=\w)[ \t\r\n]+-[ \t\r\n]+(?=\w)")
 _OLD_ELLIPSIS = re.compile(r"\.\.\.| \. \. \. ")
 _OLD_BEFORE_AMP = re.compile(r" &")
 

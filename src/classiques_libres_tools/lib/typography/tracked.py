@@ -27,9 +27,17 @@ SUP_CLOSE = "\x03"
 
 # Tokens also end at NBSP/NNBSP and other Unicode spaces: the rules insert them
 # (e.g. "- http://" becomes an em dash plus NBSP), and a URL must stay a
-# URL_Token on the next pass (idempotence).
-_TOKEN = re.compile(r"[^\s\x00\x01]+")
+# URL_Token on the next pass (idempotence). They also end at en/em dashes: the
+# dash rules join "a - http://x" into "a—http://x", which must not change the
+# token the URL starts.
+_TOKEN = re.compile(r"[^\s\x00\x01\u2013\u2014]+")
 _URL_SHAPE = re.compile(r"\A[A-Za-z][A-Za-z0-9+.-]*://|\Awww\.|[^\W_]@[^\W_]")
+
+
+def starts_url_token(text: str, start: int = 0) -> bool:
+    """Return True if the token beginning at ``text[start]`` is a URL_Token."""
+    token = _TOKEN.match(text, start)
+    return bool(token and _URL_SHAPE.search(token.group()))
 
 
 class Meta(NamedTuple):

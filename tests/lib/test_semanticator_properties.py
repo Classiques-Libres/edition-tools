@@ -345,7 +345,7 @@ def test_english_text_invariant_property(markup: str) -> None:
 P4_ID = "data-p4"
 """Test-only attribute naming each input element, so inserted ones have none."""
 
-URL_TOKEN = re.compile(r"[^\s\x00\x01]+")
+URL_TOKEN = re.compile(r"[^\s\x00\x01\u2013\u2014]+")
 URL_SHAPE = re.compile(r"\A[A-Za-z][A-Za-z0-9+.-]*://|\Awww\.|[^\W_]@[^\W_]")
 """URL_Token split and shape, as defined in the typogrify-command spec."""
 
@@ -449,6 +449,19 @@ def test_protected_url_foreign_unchanged_property(markup: str) -> None:
     body_after = tree.find(f"{{{XHTML_NAMESPACE}}}body")
     assert _url_tokens(body_after) == [_nfc(u) for u in _url_tokens(body_before)]
     _check_unchanged(body_before, after, language(before.getroot(), None))
+
+
+def test_rewrite_does_not_create_url_token() -> None:
+    """``Ph.D.`` glued to a URL is not split into ``Ph. D.http://`` (shrunk failure)."""
+    markup = (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="fr">\n'
+        "<head><title>t</title></head>\n<body>\n"
+        '<p><i xml:lang="en">:Ph.D.</i>http://a.b/M.</p>\n</body>\n</html>\n'
+    )
+    tree = parse_markup(markup, path=XHTML, ns=NS)
+    semanticate_tree(tree, path=XHTML)
+    assert "Ph. D." not in etree.tostring(tree, encoding="unicode")
 
 
 EPUB_TYPE = f"{{{OPS}}}type"

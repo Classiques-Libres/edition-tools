@@ -305,7 +305,9 @@ def _typogrify_alts(root: etree._Element, *, quotes: bool) -> bool:
         key = rule_key(lang)
         if key is None:
             continue
-        text = TrackedText.from_string(_nfc(alt), key)
+        # The formatter strips attribute values: the rules see what it will keep,
+        # so a second pass reads the same text (idempotence).
+        text = TrackedText.from_string(_nfc(alt).strip(" \t\r\n"), key)
         rules_for(key)(text, quotes=quotes, elements=False)
         if text.text != _nfc(alt):
             img.set("alt", text.text)
