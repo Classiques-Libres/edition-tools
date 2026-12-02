@@ -76,9 +76,10 @@ _DIALOGUE = re.compile(
 )
 # A dash after "«" or before ";!?:»" counts as spaced on that side, because steps
 # 17 to 21 insert a Space_Run there; a second pass would otherwise see a new incise.
-# A whole Space_Run right after "\x01" is not a left space: the formatter writes a
-# line break after "br", which a second pass must not read as an incise.
-_LEFT = rf"(?:(?<![\x01 \t\r\n\u00a0\u202f\u2009]){SR}|(?<=«))"
+# A whole Space_Run right after "\x01" or at the start of the text is not a left
+# space: the formatter writes a line break after "br" and strips a block's leading
+# whitespace, so a second pass would not read the same incise.
+_LEFT = rf"(?:(?<=[^\x01 \t\r\n\u00a0\u202f\u2009]){SR}|(?<=«))"
 _RIGHT = rf"(?:{SR}|(?=[;!?:»]))"
 _INCISE = re.compile(
     rf"(?:{_LEFT}|(?<={L}))(?:---|--)(?:{_RIGHT}|(?={L}))"

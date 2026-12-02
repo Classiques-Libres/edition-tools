@@ -163,6 +163,7 @@ def test_idempotence_property(document: str) -> None:
         '<p><i xml:lang="en">1er - etc...http://a.b/c</i></p>',
         '<p><i xml:lang="en">1er -  1er</i></p>',
         '<p><img src="i.png" alt=" - -:"/></p>',
+        "<blockquote> - -:</blockquote>",
     ],
 )
 def test_idempotence_examples(block: str) -> None:
