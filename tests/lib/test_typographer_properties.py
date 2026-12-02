@@ -194,7 +194,7 @@ PROTECTED_MARK = "\x00"
 BR_MARK = "\x01"
 """Stand-in for a ``br`` element in a model Block_Text."""
 _SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://")
-_NON_WHITESPACE_RUN = re.compile(r"[^ \t\r\n\x00\x01]+")
+_NON_WHITESPACE_RUN = re.compile(r"[^\s\x00\x01]+")
 
 
 def _is_letter(char: str) -> bool:

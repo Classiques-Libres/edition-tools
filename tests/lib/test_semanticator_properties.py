@@ -345,7 +345,7 @@ def test_english_text_invariant_property(markup: str) -> None:
 P4_ID = "data-p4"
 """Test-only attribute naming each input element, so inserted ones have none."""
 
-URL_TOKEN = re.compile("[^ \t\r\n\x00\x01]+")
+URL_TOKEN = re.compile(r"[^\s\x00\x01]+")
 URL_SHAPE = re.compile(r"\A[A-Za-z][A-Za-z0-9+.-]*://|\Awww\.|[^\W_]@[^\W_]")
 """URL_Token split and shape, as defined in the typogrify-command spec."""
 

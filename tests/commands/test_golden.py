@@ -25,8 +25,10 @@ import errno
 import hashlib
 import io
 import json
+import locale
 import logging
 import os
+import re
 import sys
 import uuid
 from collections.abc import Callable
@@ -35,9 +37,17 @@ from pathlib import Path
 
 import pytest
 
-from classiques_libres_tools import cli
 from classiques_libres_tools.lib import metadata_writer
 from classiques_libres_tools.version import get_version_string
+
+# ``cli`` builds its ``I18n`` at import time: pin English whatever the machine
+# locale (the golden record is English), as ``conftest`` does for the commands.
+_real_getlocale = locale.getlocale
+locale.getlocale = lambda *_a, **_k: ("en_US", "UTF-8")
+try:
+    from classiques_libres_tools import cli
+finally:
+    locale.getlocale = _real_getlocale
 
 GOLDEN = Path(__file__).with_name("golden.json")
 WRITE = os.environ.get("CLT_WRITE_GOLDEN") == "1"
@@ -54,6 +64,15 @@ def _xhtml(body: str, lang: str | None = "fr", head: str = "<title>T</title>") -
         f"{DECL}<html {XHTML_NS} {EPUB_NS}{attrs}>\n<head>{head}</head>\n"
         f"<body>{body}</body>\n</html>\n"
     )
+
+
+def _mask_columns(run: dict) -> str:
+    """Return ``run`` as JSON without lxml's ``column N``.
+
+    The column counts the generated entity doctype, whose length depends on the
+    Python version's ``html5`` table.
+    """
+    return re.sub(r"column \d+", "column N", json.dumps(run, sort_keys=True))
 
 
 class Ctx:
@@ -127,9 +146,10 @@ class Ctx:
 
     def norm(self, text: str) -> str:
         """Replace the scenario directory and the version with placeholders."""
-        return text.replace(str(self.tmp), "<tmp>").replace(
-            get_version_string(), "<version>"
-        )
+        text = text.replace(str(self.tmp), "<tmp>")
+        # Windows separators after the placeholder become POSIX ones.
+        text = re.sub(r"<tmp>[^\s'\"]*", lambda m: m.group().replace("\\", "/"), text)
+        return text.replace(get_version_string(), "<version>")
 
     def files(self) -> dict[str, str]:
         """Return the sha256 of every file under the scenario directory."""
@@ -923,5 +943,5 @@ def test_golden(
     expected = golden[name]
     assert len(result["runs"]) == len(expected["runs"])
     for got, want in zip(result["runs"], expected["runs"], strict=True):
-        assert got == want, want["argv"]
+        assert _mask_columns(got) == _mask_columns(want), want["argv"]
     assert result["files"] == expected["files"]
