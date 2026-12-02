@@ -246,6 +246,14 @@ def write_body(
     _write_markup(text_dir / "body.xhtml", root)
 
 
+def write_logo(epub_dir: Path) -> None:
+    """Write ``images/logo.svg``, the publisher logo the colophon and imprint show."""
+    path = epub_dir / "images" / "logo.svg"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = format_markup(_load("logo.svg").decode("utf-8"), path=path)
+    path.write_bytes(text.encode("utf-8"))
+
+
 def write_mimetype(directory: Path) -> None:
     """Write the ``mimetype`` file (no trailing newline) into ``directory``."""
     (directory / "mimetype").write_bytes(b"application/epub+zip")

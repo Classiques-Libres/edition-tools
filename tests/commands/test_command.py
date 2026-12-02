@@ -122,8 +122,10 @@ def check_main_returns_none(name: str, cls: type[Command]) -> None:
     """Calling main with the empty-argument Namespace returns None."""
     command = cls()
     if name.startswith("build-") or name in {
+        "build",
         "clean",
         "interactive-replace",
+        "lint",
         "semanticate",
         "split-file",
         "typogrify",

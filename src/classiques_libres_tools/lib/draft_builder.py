@@ -19,7 +19,8 @@ from xml.sax.saxutils import escape
 from lxml import etree
 
 from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib.errors import DraftBuilderError
+from classiques_libres_tools.lib.cleaner import format_tree
+from classiques_libres_tools.lib.errors import BuildError, DraftBuilderError
 from classiques_libres_tools.lib.gutenberg_importer import (
     ImportResult,
     select_importer,
@@ -29,6 +30,7 @@ from classiques_libres_tools.lib.metadata_writer import (
     DraftMetadata,
     write_body,
     write_container,
+    write_logo,
     write_metadata_files,
     write_mimetype,
 )
@@ -82,6 +84,23 @@ def _build(tmp: Path, metadata: DraftMetadata, body: str | None) -> None:
         body = _typographify(body, metadata.language_tag)
     write_body(epub_dir, metadata, body)
     write_mimetype(tmp)
+    write_logo(epub_dir)
+    _regenerate_toc(tmp)
+
+
+def _regenerate_toc(project_dir: Path) -> None:
+    """Make the Toc_File the ``build-toc`` output, so a fresh draft lints clean.
+
+    A body whose headings give no ToC entry keeps the template's ToC.
+    """
+    from classiques_libres_tools.commands import build_toc
+
+    try:
+        written = build_toc._build(project_dir, stdout=False)
+    except BuildError:
+        return
+    path, tree = written
+    path.write_bytes(format_tree(tree, path=path, ns="create-draft").encode("utf-8"))
 
 
 def _swap_in(tmp: Path, project_dir: Path, force: bool) -> None:
