@@ -10,16 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from classiques_libres_tools.lib import cleaner
-from classiques_libres_tools.lib.cleaner import (
-    discover,
-    format_markup,
-    format_text,
-    read_text,
-    replace_file,
-)
+from classiques_libres_tools.lib import cleaner, files
+from classiques_libres_tools.lib.cleaner import format_markup, format_text
 from classiques_libres_tools.lib.css_formatter import format_css
 from classiques_libres_tools.lib.errors import CleanError
+from classiques_libres_tools.lib.files import discover, read_text, replace_file
 
 
 def test_discover_walks_prunes_dedupes_and_sorts(tmp_path: Path) -> None:
@@ -153,8 +148,14 @@ def test_replace_file_os_replace_failure(
         """Fail like a refused rename."""
         raise OSError(5, "Input/output error")
 
-    monkeypatch.setattr(cleaner.os, "replace", fail)
+    monkeypatch.setattr(files.os, "replace", fail)
     with pytest.raises(CleanError, match="Input/output error"):
         replace_file(target, b"new")
     assert target.read_bytes() == b"\xef\xbb\xbfold\r\n"
     assert [p.name for p in tmp_path.iterdir()] == ["a.xhtml"]
+
+
+def test_cleaner_no_longer_exposes_file_helpers() -> None:
+    """File I/O lives in ``lib/files.py`` only, with no re-export from ``cleaner``."""
+    for name in ("discover", "Discovery", "read_text", "replace_file"):
+        assert not hasattr(cleaner, name), name

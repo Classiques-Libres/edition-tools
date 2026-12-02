@@ -8,6 +8,11 @@ import re
 
 from classiques_libres_tools.lib.typography.tracked import TrackedText
 
+SUBTITLE_SEPARATOR = ": "
+"""Separator between a title and its subtitle (build-title, build-toc)."""
+TITLE_CASE = True
+"""Token-derived titles capitalize every word (build-title)."""
+
 # Lookbehind, not a group: the preceding character may belong to another language.
 _OPEN_DOUBLE = re.compile(r'(?:^|(?<=[\s(\[]))"')
 _OPEN_SINGLE = re.compile(r"(?:^|(?<=[\s(\[]))'")

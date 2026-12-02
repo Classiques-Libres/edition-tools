@@ -17,7 +17,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
 
-from classiques_libres_tools.commands.command import Command, register_command
+from classiques_libres_tools.commands.command import (
+    Command,
+    exit_on_error,
+    register_command,
+)
 from classiques_libres_tools.i18n import I18n
 from classiques_libres_tools.lib.batch import discover_files
 from classiques_libres_tools.lib.errors import InteractiveReplaceError
@@ -139,7 +143,7 @@ class InteractiveReplace(Command):
         self.stdin = stdin
         self.stdout = stdout
 
-    def build_parser(self: Command, parser: ArgumentParser) -> ArgumentParser:
+    def build_parser(self, parser: ArgumentParser) -> ArgumentParser:
         """Builds the ArgumentParser for the Command."""
         parser.add_argument("regex", help=_("regex.help"))
         parser.add_argument("replace", help=_("replace.help"))
@@ -159,11 +163,11 @@ class InteractiveReplace(Command):
         parser.parse_known_args = parser.parse_known_intermixed_args
         return parser
 
-    def get_description(self: Command) -> str:
+    def get_description(self) -> str:
         """Returns a description of the Command."""
         return _("description")
 
-    def main(self: Command, args: Namespace) -> None:
+    def main(self, args: Namespace) -> None:
         """Entry point for the Command.
 
         Prompts for each Match file by file and writes each file right after
@@ -177,7 +181,8 @@ class InteractiveReplace(Command):
             logger.error(str(error))
             sys.exit(1)
 
-        files = discover_files(args.targets, _, SUFFIXES)
+        with exit_on_error(logger):
+            files = discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
         if not files:
             return
 

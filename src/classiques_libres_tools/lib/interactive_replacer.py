@@ -17,8 +17,8 @@ from pathlib import Path
 from typing import TextIO
 
 from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib.cleaner import read_text, replace_file
 from classiques_libres_tools.lib.errors import CleanError, InteractiveReplaceError
+from classiques_libres_tools.lib.files import read_text, replace_file
 
 NS = "interactive-replace"
 ANSWERS = ("y", "n", "a", "r", "q")

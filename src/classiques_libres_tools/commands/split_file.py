@@ -14,9 +14,13 @@ from functools import partial
 from importlib.resources import files
 from pathlib import Path
 
-from classiques_libres_tools.commands.command import Command, register_command
+from classiques_libres_tools.commands.command import (
+    Command,
+    exit_on_error,
+    fail,
+    register_command,
+)
 from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib.batch import fail
 from classiques_libres_tools.lib.chapter_splitter import (
     SPLIT_MARKER,
     detect_language,
@@ -25,7 +29,6 @@ from classiques_libres_tools.lib.chapter_splitter import (
     split_into_chapters,
     write_chapters,
 )
-from classiques_libres_tools.lib.errors import DraftBuilderError
 from classiques_libres_tools.lib.language_tag import is_valid_language_tag
 
 # Configure logging
@@ -85,10 +88,7 @@ def _read_text(path: Path, messages: tuple[str, str, str]) -> str:
 class SplitFile(Command):
     """Split-file Command."""
 
-    def __init__(self):
-        """Constructor."""
-
-    def build_parser(self: Command, parser: ArgumentParser) -> ArgumentParser:
+    def build_parser(self, parser: ArgumentParser) -> ArgumentParser:
         """Builds the ArgumentParser for the Command."""
         parser.add_argument("filename", help=_("filename.help"))
         parser.add_argument(
@@ -111,11 +111,11 @@ class SplitFile(Command):
         parser.add_argument("--force", action="store_true", help=_("force.help"))
         return parser
 
-    def get_description(self: Command) -> str:
+    def get_description(self) -> str:
         """Returns a description of the Command."""
         return _("description")
 
-    def main(self: Command, args: Namespace) -> None:
+    def main(self, args: Namespace) -> None:
         """Entry point for the Command."""
         start_at = args.start_at
         if not (start_at.isascii() and start_at.isdigit() and int(start_at) >= 1):
@@ -147,7 +147,7 @@ class SplitFile(Command):
             if language is None:
                 _fail(_("error.language-required").format(path=source))
 
-        try:
+        with exit_on_error(logger):
             if SPLIT_MARKER not in text:
                 logger.warning(_("warning.no-marker").format(path=source))
             segments = split_into_chapters(text, source=str(source))
@@ -159,7 +159,5 @@ class SplitFile(Command):
             written = write_chapters(
                 args.output_dir, rendered, force=args.force, source=source
             )
-        except DraftBuilderError as error:
-            _fail(str(error))
         for path in written:
             logger.info(_("info.file-written").format(path=path))

@@ -17,14 +17,12 @@ from lxml import etree
 from classiques_libres_tools.i18n import I18n
 from classiques_libres_tools.lib.errors import BuildError
 from classiques_libres_tools.lib.natural_order import natural_key
+from classiques_libres_tools.lib.xhtml import OPF_NAMESPACE, XHTML_NAMESPACE, epub_types
 
 logger = logging.getLogger(__name__)
 t = I18n("build-manifest", None)
 _ = t.gettranslation
 
-OPF_NAMESPACE = "http://www.idpf.org/2007/opf"
-_XHTML_NS = "http://www.w3.org/1999/xhtml"
-_EPUB_TYPE = "{http://www.idpf.org/2007/ops}type"
 _MATHML_NS = "http://www.w3.org/1998/Math/MathML"
 _SEARCH_KEY_MAP = "application/vnd.epub.search-key-map+xml"
 
@@ -50,11 +48,6 @@ _MEDIA_TYPES = {
 _PROPERTY_ORDER = ("cover-image", "glossary", "mathml", "svg", "nav", "search-key-map")
 
 
-def _tokens(element: etree._Element) -> list[str]:
-    """Return the ``epub:type`` tokens of an element."""
-    return element.get(_EPUB_TYPE, "").split()
-
-
 def _xhtml_properties(tree: etree._ElementTree) -> set[str]:
     """Return the properties found by inspecting an XHTML tree (Req 6.7 to 6.10)."""
     found: set[str] = set()
@@ -64,10 +57,10 @@ def _xhtml_properties(tree: etree._ElementTree) -> set[str]:
     for element in root.iter():
         if not isinstance(element.tag, str):
             continue
-        if etree.QName(element).namespace != _XHTML_NS:
+        if etree.QName(element).namespace != XHTML_NAMESPACE:
             continue
         local = etree.QName(element).localname
-        tokens = _tokens(element)
+        tokens = epub_types(element)
         if local == "nav" and "toc" in tokens:
             found.add("nav")
         if local == "img" and element.get("src", "").endswith(".svg"):
@@ -76,7 +69,7 @@ def _xhtml_properties(tree: etree._ElementTree) -> set[str]:
             "glossary" in tokens
             and not any(
                 isinstance(e.tag, str)
-                and etree.QName(e).namespace == _XHTML_NS
+                and etree.QName(e).namespace == XHTML_NAMESPACE
                 and etree.QName(e).localname == "nav"
                 for e in element.iterancestors()
             )

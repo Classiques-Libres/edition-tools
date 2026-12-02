@@ -9,14 +9,16 @@ Adapted from ``se clean`` of Standard Ebooks tools
 """
 
 import logging
-import sys
 from argparse import ArgumentParser, Namespace
 
-from classiques_libres_tools.commands.command import Command, register_command
+from classiques_libres_tools.commands.command import (
+    Command,
+    exit_on_error,
+    register_command,
+)
 from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib.batch import discover_files, write_changed
-from classiques_libres_tools.lib.cleaner import format_text, read_text
-from classiques_libres_tools.lib.errors import DraftBuilderError
+from classiques_libres_tools.lib.batch import discover_files, read_files, write_changed
+from classiques_libres_tools.lib.cleaner import format_text
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -29,40 +31,31 @@ _ = t.gettranslation
 class Clean(Command):
     """Clean Command."""
 
-    def __init__(self):
-        """Constructor."""
-
-    def build_parser(self: Command, parser: ArgumentParser) -> ArgumentParser:
+    def build_parser(self, parser: ArgumentParser) -> ArgumentParser:
         """Builds the ArgumentParser for the Command."""
         parser.add_argument("targets", nargs="+", help=_("targets.help"))
         return parser
 
-    def get_description(self: Command) -> str:
+    def get_description(self) -> str:
         """Returns a description of the Command."""
         return _("description")
 
-    def main(self: Command, args: Namespace) -> None:
+    def main(self, args: Namespace) -> None:
         """Entry point for the Command.
 
         Reads every file, then formats every file, then writes only the changed
         ones, so a read or format error never leaves a file rewritten.
         """
-        files = discover_files(args.targets, _)
-        if not files:
-            return
-
-        try:
-            read = []
-            for path in files:
-                logger.debug(_("debug.file").format(path=path))
-                read.append((path, *read_text(path)))
+        with exit_on_error(logger):
+            files = discover_files(args.targets, ns="clean")
+            if not files:
+                return
+            # list() first: every file is read before any is formatted.
+            read = list(read_files(files, ns="clean", log=logger))
             outputs = [
                 (path, format_text(path, text).encode("utf-8"), data)
                 for path, text, data in read
             ]
-        except DraftBuilderError as error:
-            logger.error(str(error))
-            sys.exit(1)
-
-        for path in write_changed(outputs, _, "clean"):
+            rewritten = write_changed(outputs, ns="clean")
+        for path in rewritten:
             logger.info(_("info.file-cleaned").format(path=path))

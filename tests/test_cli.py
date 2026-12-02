@@ -180,6 +180,19 @@ class TestEntryPoint:
         assert proc.returncode == 0
         assert get_version_string() in proc.stdout
 
+    @pytest.mark.skipif(
+        sys.platform == "win32", reason="LC_ALL does not drive the Windows locale"
+    )
+    def test_version_with_unset_locale(self, run_cli: RunCli) -> None:
+        """-V under the C locale exits 0 and prints the version (bug 1.1).
+
+        **Validates: Requirements 2.1**
+        """
+        proc = run_cli("-V", env={"LC_ALL": "C", "LANG": "C"})
+        assert proc.returncode == 0, proc.stderr
+        assert "Traceback" not in proc.stderr
+        assert get_version_string() in proc.stdout
+
     def test_command_help(self, run_cli: RunCli) -> None:
         """`clean -h` exits 0 with usage text that mentions clean."""
         proc = run_checked(run_cli, "clean", "-h")

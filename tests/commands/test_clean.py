@@ -21,12 +21,17 @@ from classiques_libres_tools.commands import clean as module
 from classiques_libres_tools.commands.clean import Clean
 from classiques_libres_tools.commands.command import CMD_REGISTRY
 from classiques_libres_tools.i18n import LOCALES, I18n
-from classiques_libres_tools.lib import cleaner, css_formatter
+from classiques_libres_tools.lib import batch, cleaner, css_formatter
+from classiques_libres_tools.lib import files as file_io
 
 RunCli = Callable[..., CompletedProcess[str]]
 
 SRC = Path(module.__file__)
-LIB_SRCS = (Path(cleaner.__file__), Path(css_formatter.__file__))
+LIB_SRCS = (
+    Path(cleaner.__file__),
+    Path(css_formatter.__file__),
+    Path(file_io.__file__),
+)
 LOCALES_DIR = SRC.parent.parent / "locales"
 MESSY = b"p{color:red}"
 CLEAN = b"p {\n\tcolor: red;\n}\n"
@@ -256,7 +261,7 @@ def test_write_failure_on_second_file(
             raise OSError(28, "No space left on device")
         original(src, dst)
 
-    monkeypatch.setattr(cleaner.os, "replace", replace)
+    monkeypatch.setattr(file_io.os, "replace", replace)
     errors = _fails([str(tmp_path)], caplog)
     assert len(errors) == 1
     assert str(b) in errors[0]
@@ -286,7 +291,7 @@ def test_fr_messages(
     tmp_path: Path, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """With a ``fr`` locale, command and library messages use ``fr.json``."""
-    for translator in (module.t, cleaner.t):
+    for translator in (module.t, batch.t, cleaner.t, file_io.t):
         monkeypatch.setattr(translator, "_lang", "fr")
     fr = _locale("fr")
     missing = tmp_path / "nope"

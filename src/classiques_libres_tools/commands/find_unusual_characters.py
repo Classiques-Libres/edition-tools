@@ -21,19 +21,16 @@ _ = t.gettranslation
 class FindUnusualCharacter(Command):
     """Find-unusual-character Command."""
 
-    def __init__(self):
-        """Constructor."""
-
-    def build_parser(self: Command, parser: ArgumentParser) -> ArgumentParser:
+    def build_parser(self, parser: ArgumentParser) -> ArgumentParser:
         """Builds the ArgumentParser for the Command."""
         parser.add_argument("-t", help="SUB1: t arg consuming option")
         parser.add_argument("-u", help="SUB1: u narg=* arg", nargs="*")
         return parser
 
-    def get_description(self: Command) -> str:
+    def get_description(self) -> str:
         """Returns a description of the Command."""
         return _("description")
 
-    def main(self: Command, args: Namespace) -> None:
+    def main(self, args: Namespace) -> None:
         """Entry point for the Command."""
         print(args)

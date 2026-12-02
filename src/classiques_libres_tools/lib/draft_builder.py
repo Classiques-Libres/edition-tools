@@ -18,6 +18,7 @@ from xml.sax.saxutils import escape
 
 from lxml import etree
 
+from classiques_libres_tools.i18n import I18n
 from classiques_libres_tools.lib.errors import DraftBuilderError
 from classiques_libres_tools.lib.gutenberg_importer import (
     ImportResult,
@@ -36,6 +37,8 @@ from classiques_libres_tools.lib.typography.registry import apply_typography
 from classiques_libres_tools.lib.xml_writer import parse_xml
 
 logger = logging.getLogger(__name__)
+t = I18n("create-draft", None)
+_ = t.gettranslation
 
 
 def resolve_source(source_url: str) -> ImportResult:
@@ -133,7 +136,7 @@ def build_draft(
     except ValueError as e:
         raise DraftBuilderError(str(e)) from e
     if project_dir.exists() and not force:
-        raise DraftBuilderError(f"Project directory already exists: {project_dir}")
+        raise DraftBuilderError(_("error.dir-exists").format(path=project_dir))
 
     tmp: Path | None = None
     try:
@@ -154,7 +157,7 @@ def build_draft(
             path = output_dir
         _cleanup(tmp)
         raise DraftBuilderError(
-            f"Cannot create draft at {path}: {e.strerror or e}"
+            _("error.output-dir").format(path=path, reason=e.strerror or e)
         ) from e
     except Exception:
         _cleanup(tmp)

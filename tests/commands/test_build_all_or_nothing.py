@@ -17,7 +17,7 @@ from classiques_libres_tools.commands.build_manifest import BuildManifest
 from classiques_libres_tools.commands.build_spine import BuildSpine
 from classiques_libres_tools.commands.build_title import BuildTitle
 from classiques_libres_tools.commands.build_toc import BuildToc
-from classiques_libres_tools.lib import cleaner
+from classiques_libres_tools.lib import files
 
 CONTAINER = (
     '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
@@ -138,7 +138,7 @@ def test_write_failure(name: str, count: int, data: st.DataObject) -> None:
     file after it are as before the run. See the task report for Requirement 3.9.
     """
     fail_at = data.draw(st.integers(0, count - 1))
-    real_replace = cleaner.os.replace
+    real_replace = files.os.replace
     calls = 0
 
     def replace(src: str, dst: str | Path) -> None:
@@ -152,7 +152,7 @@ def test_write_failure(name: str, count: int, data: st.DataObject) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         _roots(Path(tmp), count)
         before = _snapshot(Path(tmp))
-        with mock.patch.object(cleaner.os, "replace", replace):
+        with mock.patch.object(files.os, "replace", replace):
             assert _run(name, _argv(name, Path(tmp), count)) == 1
         after = _snapshot(Path(tmp))
         assert after.keys() == before.keys()  # no temporary file left behind

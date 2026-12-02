@@ -11,7 +11,6 @@ matter follows the ``data-parent`` hierarchy.
 """
 
 import logging
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -21,15 +20,11 @@ from lxml import etree
 from classiques_libres_tools.i18n import I18n
 from classiques_libres_tools.lib.errors import BuildError
 from classiques_libres_tools.lib.natural_order import natural_key
-from classiques_libres_tools.lib.opf_project import OPF_NAMESPACE
+from classiques_libres_tools.lib.xhtml import OPF_NAMESPACE, XHTML_NAMESPACE, epub_types
 
 logger = logging.getLogger(__name__)
 t = I18n("build-spine", None)
 _ = t.gettranslation
-
-_XHTML = "http://www.w3.org/1999/xhtml"
-_EPUB_TYPE = "{http://www.idpf.org/2007/ops}type"
-_WHITESPACE = re.compile(r"[ \t\r\n]+")
 
 FRONT_KINDS = (
     "titlepage",
@@ -70,20 +65,20 @@ class SpineFile:
 
 def _tokens(element: etree._Element) -> set[str]:
     """Return the Epub_Type tokens of an element."""
-    return set(_WHITESPACE.split(element.get(_EPUB_TYPE, ""))) - {""}
+    return set(epub_types(element))
 
 
-def _scan(path: Path, tree: etree._ElementTree) -> SpineFile | None:
+def scan(path: Path, tree: etree._ElementTree) -> SpineFile | None:
     """Classify a file; return None when it is a ToC file (Req 8.1, 8.2, 9.1)."""
     root = tree.getroot()
-    body = root.find(f"{{{_XHTML}}}body")
+    body = root.find(f"{{{XHTML_NAMESPACE}}}body")
     if body is None:
         return SpineFile(path, "body", frozenset(), None, None)
-    if any("toc" in _tokens(nav) for nav in body.iter(f"{{{_XHTML}}}nav")):
+    if any("toc" in _tokens(nav) for nav in body.iter(f"{{{XHTML_NAMESPACE}}}nav")):
         return None
     kinds: set[str] = set()
     for tag in ("section", "article"):
-        for element in body.iter(f"{{{_XHTML}}}{tag}"):
+        for element in body.iter(f"{{{XHTML_NAMESPACE}}}{tag}"):
             kinds |= _tokens(element)
     tokens = set().union(*(_tokens(child) for child in root))
     matter: Matter = (
@@ -191,7 +186,7 @@ def generate_spine(files: list[tuple[Path, etree._ElementTree]]) -> etree._Eleme
                 )
             )
         seen[path.name] = path
-    scanned = [s for path, tree in files if (s := _scan(path, tree)) is not None]
+    scanned = [s for path, tree in files if (s := scan(path, tree)) is not None]
     groups: dict[str, list[SpineFile]] = {"front": [], "back": [], "body": []}
     for file in scanned:
         groups[file.matter].append(file)

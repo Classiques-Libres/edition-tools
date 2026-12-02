@@ -25,7 +25,10 @@ BR_SENTINEL = "\x01"
 SUP_OPEN = "\x02"
 SUP_CLOSE = "\x03"
 
-_TOKEN = re.compile(r"[^ \t\r\n\x00\x01]+")
+# Tokens also end at NBSP/NNBSP and other Unicode spaces: the rules insert them
+# (e.g. "- http://" becomes an em dash plus NBSP), and a URL must stay a
+# URL_Token on the next pass (idempotence).
+_TOKEN = re.compile(r"[^\s\x00\x01]+")
 _URL_SHAPE = re.compile(r"\A[A-Za-z][A-Za-z0-9+.-]*://|\Awww\.|[^\W_]@[^\W_]")
 
 

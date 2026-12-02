@@ -17,6 +17,11 @@ from collections.abc import Callable
 
 from classiques_libres_tools.lib.typography.tracked import TrackedText
 
+SUBTITLE_SEPARATOR = "\u00a0: "
+"""Separator between a title and its subtitle (build-title, build-toc)."""
+TITLE_CASE = False
+"""Token-derived titles capitalize the first letter only (build-title)."""
+
 SR = r"[ \t\r\n\u00a0\u202f\u2009]+"
 """Space_Run: XML_Whitespace, NBSP, NNBSP and thin space."""
 L = r"[^\W\d_]"

@@ -24,10 +24,10 @@ from classiques_libres_tools.commands.build_toc import (
     _replace_ol,
     _toc_list,
 )
-from classiques_libres_tools.lib import cleaner
+from classiques_libres_tools.lib import cleaner, files
 from classiques_libres_tools.lib.opf_project import OPF_NAMESPACE
-from classiques_libres_tools.lib.semanticator import _fix_epub_namespace
 from classiques_libres_tools.lib.toc_generator import Landmark, TocItem
+from classiques_libres_tools.lib.xhtml import fix_epub_namespace
 
 RunCli = Callable[..., CompletedProcess[str]]
 
@@ -328,7 +328,7 @@ def test_write_failure(
         """Always fail."""
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(cleaner.os, "replace", replace)
+    monkeypatch.setattr(files.os, "replace", replace)
     assert _run([str(tmp_path)], caplog) == 1
     assert _messages(caplog, "ERROR") == [
         f"cannot write {_toc(tmp_path)}: No space left on device."
@@ -397,7 +397,7 @@ def _splice(tree: etree._ElementTree, levels, marks) -> None:
     navs = list(tree.getroot().iter(_NAV))[:2]
     _replace_ol(navs[0], _toc_list(items))
     _replace_ol(navs[1], _landmark_list(landmarks))
-    _fix_epub_namespace(tree)
+    fix_epub_namespace(tree)
 
 
 def _stripped(tree: etree._ElementTree) -> bytes:

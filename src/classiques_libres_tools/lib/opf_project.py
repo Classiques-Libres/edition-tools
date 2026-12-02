@@ -11,7 +11,6 @@ of a run. Used by ``build-manifest``, ``build-spine`` and ``build-toc``.
 
 import logging
 import os
-import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,23 +19,19 @@ from urllib.parse import unquote
 from lxml import etree
 
 from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib.cleaner import (
-    format_tree,
-    parse_markup,
-    read_text,
-    replace_file,
-)
+from classiques_libres_tools.lib import batch
+from classiques_libres_tools.lib.cleaner import format_tree, parse_markup
 from classiques_libres_tools.lib.errors import BuildError, CleanError
+from classiques_libres_tools.lib.files import read_text
+from classiques_libres_tools.lib.xhtml import OPF_NAMESPACE, split_tokens
 
 logger = logging.getLogger(__name__)
 t = I18n("build-manifest", None)
 _ = t.gettranslation
 
-OPF_NAMESPACE = "http://www.idpf.org/2007/opf"
 CONTAINER_NAMESPACE = "urn:oasis:names:tc:opendocument:xmlns:container"
 
 _OPF = f"{{{OPF_NAMESPACE}}}"
-_XML_WS = re.compile(r"[ \t\r\n]+")
 
 
 @dataclass(frozen=True)
@@ -222,7 +217,7 @@ def toc_path(project: Project, *, ns: str) -> Path:
         BuildError: If no ``item`` has that property.
     """
     for item in project.metadata_tree.getroot().iterfind(f"{_OPF}manifest/{_OPF}item"):
-        if "nav" in _XML_WS.split(item.get("properties", "")):
+        if "nav" in split_tokens(item.get("properties", "")):
             return _item_path(project, item)
     raise BuildError(_("error.no-nav-item", ns).format(path=project.metadata_path))
 
@@ -299,21 +294,12 @@ def write_changed(
         CleanError: If a tree cannot be formatted or a file cannot be written;
             on a write failure a warning lists the files already rewritten.
     """
-    outputs = []
-    for path, tree in queued:
-        encoded = format_tree(tree, path=path, ns=ns).encode("utf-8")
-        if encoded != read_text(path, ns=ns)[1]:
-            outputs.append((path, encoded))
-    rewritten: list[Path] = []
-    try:
-        for path, encoded in outputs:
-            replace_file(path, encoded, ns=ns)
-            rewritten.append(path)
-    except CleanError:
-        if rewritten:
-            paths = ", ".join(str(path) for path in rewritten)
-            logger.warning(_("warning.rewritten", ns).format(paths=paths))
-        else:
-            logger.warning(_("warning.none-rewritten", ns))
-        raise
-    return rewritten
+    outputs = [
+        (
+            path,
+            format_tree(tree, path=path, ns=ns).encode("utf-8"),
+            read_text(path, ns=ns)[1],
+        )
+        for path, tree in queued
+    ]
+    return batch.write_changed(outputs, ns=ns, log_error=False, log=logger)

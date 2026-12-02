@@ -11,7 +11,9 @@ per element from the nearest declared ``xml:lang`` or ``lang``.
 
 import logging
 import unicodedata
-from dataclasses import dataclass, field
+from collections.abc import Callable
+from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Literal
 
@@ -26,6 +28,7 @@ from classiques_libres_tools.lib.typography.tracked import (
     PROTECTED_SENTINEL,
     TrackedText,
 )
+from classiques_libres_tools.lib.xhtml import XML_LANG, localname
 
 logger = logging.getLogger(__name__)
 t = I18n("typogrify", None)
@@ -36,15 +39,9 @@ PROTECTED = frozenset(
 )
 """Local names of Protected_Elements (any namespace)."""
 
-_XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 _XML_WHITESPACE = " \t\r\n"
 
 NodeKind = Literal["text", "tail"]
-
-
-def localname(element: etree._Element) -> str:
-    """Return the local name of an element, ignoring its namespace."""
-    return etree.QName(element).localname
 
 
 def is_protected(element: etree._Element) -> bool:
@@ -58,7 +55,7 @@ def language(element: etree._Element, inherited: str | None) -> str | None:
     An empty or blank value is kept as is; ``registry.rule_key`` maps it to None,
     so the element's text is left unchanged (Req 3.2).
     """
-    value = element.get(_XML_LANG)
+    value = element.get(XML_LANG)
     if value is None:
         value = element.get("lang")
     return inherited if value is None else value
@@ -73,7 +70,7 @@ def root_language(
     (Req 2.3), and ``warning.language-conflict`` when both are set with different
     primary subtags; ``xml:lang`` wins (Req 2.4). Both keys resolve in ``ns``.
     """
-    xml_lang = root.get(_XML_LANG)
+    xml_lang = root.get(XML_LANG)
     lang = root.get("lang")
     xml_blank = xml_lang is None or not xml_lang.strip(_XML_WHITESPACE)
     lang_blank = lang is None or not lang.strip(_XML_WHITESPACE)
@@ -99,49 +96,39 @@ def _nfc(value: str | None) -> str:
     return unicodedata.normalize("NFC", value) if value else ""
 
 
-@dataclass
-class _Block:
-    """One collected Block_Text.
-
-    Attributes:
-        nodes: ``(element, "text" | "tail")`` per owner index.
-        originals: Original value (before NFC) of each node, by owner index.
-        parts: ``(string, owner, lang key)`` parts, sentinels included.
-    """
-
-    nodes: list[tuple[etree._Element, NodeKind]] = field(default_factory=list)
-    originals: list[str | None] = field(default_factory=list)
-    parts: list[tuple[str, int, str | None]] = field(default_factory=list)
-
-    def add(self, element: etree._Element, kind: NodeKind, key: str | None) -> None:
-        """Record a text or tail node and its NFC characters."""
-        value = element.text if kind == "text" else element.tail
-        owner = len(self.nodes)
-        self.nodes.append((element, kind))
-        self.originals.append(value)
-        self.parts.append((_nfc(value), owner, key))
+Part = tuple[str, int, str | None]
+"""``(string, owner, lang key)``; sentinels have owner -1."""
 
 
-def _collect(element: etree._Element, lang: str | None, block: _Block) -> None:
-    r"""Append the text and tail nodes below ``element`` to ``block``, in order.
+def _collect(
+    element: etree._Element,
+    lang: str | None,
+    nodes: list[tuple[etree._Element, NodeKind]],
+    parts: list[Part],
+) -> None:
+    r"""Append the text and tail nodes below ``element`` to ``nodes``/``parts``.
 
-    Protected_Elements become ``\x00`` and ``br`` becomes ``\x01`` (Req 3.9);
-    comments and processing instructions contribute only their tails. Child
-    elements (inline, or block-level under a refined Mixed_Content_Element) are
-    collected with their own language; a tail takes the language of ``element``.
+    Each node is one part, owner = its index in ``nodes``. Protected_Elements
+    become ``\x00`` and ``br`` becomes ``\x01`` (Req 3.9), right before that
+    child's tail; comments and processing instructions contribute only their
+    tails. Child elements (inline, or block-level under a refined
+    Mixed_Content_Element) are collected with their own language; a tail takes
+    the language of ``element``.
     """
     key = rule_key(lang)
-    block.add(element, "text", key)
+    parts.append((_nfc(element.text), len(nodes), key))
+    nodes.append((element, "text"))
     for child in element:
         if not isinstance(child.tag, str):
             pass  # Comment or processing instruction: only its tail is text.
         elif is_protected(child):
-            block.parts.append((PROTECTED_SENTINEL, -1, None))
+            parts.append((PROTECTED_SENTINEL, -1, None))
         elif localname(child) == "br":
-            block.parts.append((BR_SENTINEL, -1, None))
+            parts.append((BR_SENTINEL, -1, None))
         else:
-            _collect(child, language(child, lang), block)
-        block.add(child, "tail", key)
+            _collect(child, language(child, lang), nodes, parts)
+        parts.append((_nfc(child.tail), len(nodes), key))
+        nodes.append((child, "tail"))
 
 
 @dataclass
@@ -151,11 +138,14 @@ class Block:
     Attributes:
         nodes: ``(element, "text" | "tail")`` per owner index.
         originals: Original value (before NFC) of each node, by owner index.
+        spans: ``(start, end)`` of each owner's characters in ``text.text`` as
+            collected (before any rule rewrites it), by owner index.
         text: The tracked characters (owner, language key, ``sup`` per character).
     """
 
     nodes: list[tuple[etree._Element, NodeKind]]
     originals: list[str | None]
+    spans: list[tuple[int, int]]
     text: TrackedText
 
 
@@ -167,11 +157,19 @@ def collect_block(element: etree._Element, lang: str | None) -> Block:
         lang: Its Element_Language (a tail takes the language of its parent).
 
     Returns:
-        The Block with its nodes, original values and ``TrackedText``.
+        The Block with its nodes, original values, spans and ``TrackedText``.
     """
-    block = _Block()
-    _collect(element, lang, block)
-    return Block(block.nodes, block.originals, TrackedText.from_parts(block.parts))
+    nodes: list[tuple[etree._Element, NodeKind]] = []
+    parts: list[Part] = []
+    _collect(element, lang, nodes, parts)
+    spans: list[tuple[int, int]] = []
+    offset = 0
+    for string, owner, _key in parts:
+        if owner >= 0:  # owners appear once each, in index order
+            spans.append((offset, offset + len(string)))
+        offset += len(string)
+    originals = [e.text if kind == "text" else e.tail for e, kind in nodes]
+    return Block(nodes, originals, spans, TrackedText.from_parts(parts))
 
 
 def _runs(chars: list[tuple[str, bool]]) -> list[tuple[str, bool]]:
@@ -185,7 +183,7 @@ def _runs(chars: list[tuple[str, bool]]) -> list[tuple[str, bool]]:
     return runs
 
 
-def _write_back(block: _Block | Block, text: TrackedText) -> bool:
+def _write_back(block: Block, text: TrackedText) -> bool:
     """Write the tracked characters back to the text and tail nodes.
 
     Characters are grouped by owner; each node's characters are split into runs
@@ -257,26 +255,31 @@ def _process_block(
     return _write_back(block, text)
 
 
-def _walk(
-    element: etree._Element, inherited: str | None, *, path: Path, quotes: bool
+def walk_blocks(
+    element: etree._Element,
+    inherited: str | None,
+    action: Callable[[etree._Element, str | None], bool],
+    *,
+    skip: Callable[[etree._Element], bool] = is_protected,
 ) -> bool:
-    """Find the Block_Text roots below ``element`` and process them.
+    """Find the Block_Text roots below ``element`` and run ``action`` on each.
 
-    Protected_Elements are skipped with their descendants (Req 3.3); comments and
-    processing instructions are ignored.
+    Elements for which ``skip`` is true are skipped with their descendants
+    (Protected_Elements by default, Req 3.3); comments and processing
+    instructions are ignored. A Block_Text root is the topmost
+    Mixed_Content_Element; ``action(root, lang)`` gets its Element_Language.
 
     Returns:
-        True if any node changed.
+        True if any action reported a change.
     """
-    if is_protected(element):
+    if skip(element):
         return False
     lang = language(element, inherited)
     if is_mixed(element):
-        return _process_block(element, lang, path=path, quotes=quotes)
+        return action(element, lang)
     changed = False
-    for child in element:
-        if isinstance(child.tag, str):
-            changed |= _walk(child, lang, path=path, quotes=quotes)
+    for child in element.iterchildren(etree.Element):
+        changed |= walk_blocks(child, lang, action, skip=skip)
     return changed
 
 
@@ -325,5 +328,5 @@ def typogrify_tree(tree: etree._ElementTree, *, path: Path, quotes: bool) -> boo
     lang = root_language(root, path)
     if lang is None:
         return False
-    changed = _walk(root, None, path=path, quotes=quotes)
+    changed = walk_blocks(root, None, partial(_process_block, path=path, quotes=quotes))
     return _typogrify_alts(root, quotes=quotes) | changed

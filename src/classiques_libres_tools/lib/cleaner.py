@@ -10,12 +10,8 @@ Adapted from ``se clean`` of Standard Ebooks tools
 """
 
 import logging
-import os
 import re
-import stat
-import tempfile
 import unicodedata
-from dataclasses import dataclass
 from html.entities import html5
 from pathlib import Path
 from urllib.parse import quote
@@ -25,12 +21,18 @@ from lxml import etree
 from classiques_libres_tools.i18n import I18n
 from classiques_libres_tools.lib.css_formatter import format_css
 from classiques_libres_tools.lib.errors import CleanError
+from classiques_libres_tools.lib.xhtml import (
+    EPUB_TYPE,
+    XHTML_NAMESPACE,
+    XML_NAMESPACE,
+    XML_WS,
+    split_tokens,
+)
 
 logger = logging.getLogger(__name__)
 t = I18n("clean", None)
 _ = t.gettranslation
 
-_XML_WS = re.compile(r"[ \t\r\n]+")
 _STRAY_PERCENT = re.compile(r"%(?![0-9A-Fa-f]{2})")
 _HREF_SAFE = ":/?#[]@!$&'()*+,;=%-._~"
 
@@ -73,6 +75,10 @@ _XML_DECLARATION = re.compile(r"\A<\?xml(?=[ \t\r\n?]).*?\?>", re.DOTALL)
 # it (the generated subset replaces it), so their references fail as undefined.
 _PROLOG_END = re.compile(r"<(?![!?])")
 _DOCTYPE = re.compile(r"<!DOCTYPE\b(?:[^\[>]|\[[^\]]*\])*>")
+# Named_Ref: an "&" that is neither a character reference nor one of the five
+# predefined entities. Conservative: a match anywhere (comment, CDATA, "&amp"
+# without ";") only costs the slower parse with the generated doctype.
+_NAMED_REF = re.compile(r"&(?!#|(?:amp|lt|gt|quot|apos);)")
 
 
 def _blank(match: re.Match[str]) -> str:
@@ -87,12 +93,14 @@ def _blank(match: re.Match[str]) -> str:
     return re.sub(r"[^\r\n]", "", match.group())
 
 
-def _prepare(text: str, *, xhtml: bool) -> str:
+def _prepare(text: str, *, xhtml: bool, doctype: str) -> str:
     """Remove the XML declaration and, for XHTML, swap the doctype.
 
     Args:
         text: The file content.
         xhtml: Whether the file is an ``.xhtml`` file.
+        doctype: The one-line doctype prepended to an ``.xhtml`` file
+            (``_XHTML_DOCTYPE``, or ``""`` when no named reference needs it).
 
     Returns:
         The text to parse, with the line numbers of ``text``.
@@ -102,7 +110,7 @@ def _prepare(text: str, *, xhtml: bool) -> str:
         return text
     end = _PROLOG_END.search(text)
     cut = end.start() if end else len(text)
-    return _XHTML_DOCTYPE + _DOCTYPE.sub(_blank, text[:cut], count=1) + text[cut:]
+    return doctype + _DOCTYPE.sub(_blank, text[:cut], count=1) + text[cut:]
 
 
 def parse_markup(text: str, *, path: Path, ns: str = "clean") -> etree._ElementTree:
@@ -127,9 +135,21 @@ def parse_markup(text: str, *, path: Path, ns: str = "clean") -> etree._ElementT
         no_network=True,
         remove_blank_text=False,
     )
-    source = _prepare(text, xhtml=path.suffix.lower() == ".xhtml")
+    xhtml = path.suffix.lower() == ".xhtml"
+    # Without a Named_Ref the generated doctype (only <!ENTITY> declarations)
+    # changes nothing but the cost; any failure re-runs the exact full parse, so
+    # errors are always those of the doctype path.
+    fast = xhtml and _NAMED_REF.search(text) is None
     try:
-        root = etree.fromstring(source.encode("utf-8"), parser)
+        try:
+            doctype = "" if fast else _XHTML_DOCTYPE
+            source = _prepare(text, xhtml=xhtml, doctype=doctype)
+            root = etree.fromstring(source.encode("utf-8"), parser)
+        except etree.XMLSyntaxError:
+            if not fast:
+                raise
+            source = _prepare(text, xhtml=xhtml, doctype=_XHTML_DOCTYPE)
+            root = etree.fromstring(source.encode("utf-8"), parser)
     except etree.XMLSyntaxError as error:
         raise CleanError(
             _("error.parse", ns).format(path=path, line=error.lineno, reason=error.msg)
@@ -139,20 +159,6 @@ def parse_markup(text: str, *, path: Path, ns: str = "clean") -> etree._ElementT
     if entity is not None:
         raise CleanError(_("error.entity", ns).format(path=path, entity=entity.text))
     return tree
-
-
-def _tokens(value: str) -> list[str]:
-    """Split an attribute value on runs of XML_Whitespace.
-
-    Not ``str.split()``: it would also split on U+00A0 and other Unicode spaces.
-
-    Args:
-        value: The attribute value.
-
-    Returns:
-        The non-empty tokens, in source order.
-    """
-    return [token for token in _XML_WS.split(value) if token]
 
 
 def _sort_class(value: str) -> str:
@@ -167,7 +173,7 @@ def _sort_class(value: str) -> str:
     Returns:
         The sorted tokens joined by single spaces (empty if there is no token).
     """
-    tokens = sorted(_tokens(value), key=lambda s: (s.casefold(), s))
+    tokens = sorted(split_tokens(value), key=lambda s: (s.casefold(), s))
     return " ".join(
         [s for s in tokens if s != "eoc"] + [s for s in tokens if s == "eoc"]
     )
@@ -185,7 +191,9 @@ def _sort_epub_type(value: str) -> str:
     Returns:
         The sorted tokens joined by single spaces.
     """
-    return " ".join(sorted(_tokens(value), key=lambda s: (":" in s, s.casefold(), s)))
+    return " ".join(
+        sorted(split_tokens(value), key=lambda s: (":" in s, s.casefold(), s))
+    )
 
 
 def _encode_href(value: str) -> str:
@@ -204,8 +212,6 @@ def _encode_href(value: str) -> str:
     return quote(_STRAY_PERCENT.sub("%25", value), safe=_HREF_SAFE)
 
 
-_XHTML_NS = "http://www.w3.org/1999/xhtml"
-_EPUB_TYPE = "{http://www.idpf.org/2007/ops}type"
 _ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
 
 
@@ -248,7 +254,7 @@ def _normalize_attributes(
     Raises:
         CleanError: If lower-casing makes two attribute names equal.
     """
-    lower = xhtml and etree.QName(element).namespace == _XHTML_NS
+    lower = xhtml and etree.QName(element).namespace == XHTML_NAMESPACE
     if lower:
         element.tag = _lower_local(element.tag)
     attributes: dict[str, str] = {}
@@ -267,7 +273,7 @@ def _normalize_attributes(
             value = _encode_href(value)
         if xhtml and name == "class":
             value = _sort_class(value)
-        elif xhtml and name == _EPUB_TYPE:
+        elif xhtml and name == EPUB_TYPE:
             value = _sort_epub_type(value)
         attributes[name] = value
     # Rebuilt, so renamed attributes keep their source order.
@@ -310,9 +316,8 @@ def _normalize(tree: etree._ElementTree, *, path: Path, ns: str = "clean") -> No
 
 
 TAB = "\t"
-_XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
 _SVG_NS = "http://www.w3.org/2000/svg"
-_XML_SPACE = f"{{{_XML_NAMESPACE}}}space"
+_XML_SPACE = f"{{{XML_NAMESPACE}}}space"
 _DECLARATION = '<?xml version="1.0" encoding="utf-8"?>\n'
 _TEXT_ESCAPES = str.maketrans({"&": "&amp;", "<": "&lt;", "\r": "&#13;"})
 _ATTRIBUTE_ESCAPES = str.maketrans(
@@ -364,7 +369,7 @@ def _has_text(value: str | None) -> bool:
     Returns:
         ``True`` if ``value`` is not empty, not ``None`` and not only XML_Whitespace.
     """
-    return bool(value) and _XML_WS.fullmatch(value) is None
+    return bool(value) and XML_WS.fullmatch(value) is None
 
 
 def _is_element(node: etree._Element) -> bool:
@@ -470,7 +475,7 @@ def _start_tag(element: etree._Element, *, xhtml: bool) -> str:
             declaration = f"xmlns:{prefix}" if prefix else "xmlns"
             parts.append(f'{declaration}="{_escape_attribute(uri)}"')
     prefixes = {uri: prefix for prefix, uri in element.nsmap.items() if prefix}
-    prefixes[_XML_NAMESPACE] = "xml"
+    prefixes[XML_NAMESPACE] = "xml"
     items = [(etree.QName(key), value) for key, value in element.attrib.items()]
     if xhtml:
         items.sort(key=lambda item: (item[0].namespace or "", item[0].localname))
@@ -547,14 +552,14 @@ def _inline_tokens(
     else:
         tokens.append(["element", start + ">"])
         if element.text:
-            tokens.append(["text", _XML_WS.sub(" ", element.text)])
+            tokens.append(["text", XML_WS.sub(" ", element.text)])
         for child in element:
             if _is_element(child):
                 _inline_tokens(child, tokens, breaks, xhtml=xhtml)
             else:
                 tokens.append(["other", _other(child)])
             if child.tail:
-                tokens.append(["text", _XML_WS.sub(" ", child.tail)])
+                tokens.append(["text", XML_WS.sub(" ", child.tail)])
         tokens.append(["end", f"</{_name(element)}>"])
     if _is_br(element):
         breaks.append((first, len(tokens) - 1))
@@ -729,91 +734,6 @@ def format_markup(text: str, *, path: Path) -> str:
     return format_tree(parse_markup(text, path=path), path=path)
 
 
-SUPPORTED_SUFFIXES = frozenset({".xhtml", ".svg", ".opf", ".ncx", ".xml", ".css"})
-
-
-@dataclass(frozen=True)
-class Discovery:
-    """The outcome of target discovery.
-
-    Attributes:
-        files: Supported_Files to process, resolved, unique and ascending.
-        missing: Targets that do not exist, as given.
-        skipped: File Targets that are not Supported_Files, as given.
-    """
-
-    files: list[Path]
-    missing: list[Path]
-    skipped: list[Path]
-
-
-def discover(
-    targets: list[Path], suffixes: frozenset[str] = SUPPORTED_SUFFIXES
-) -> Discovery:
-    """Find the Supported_Files named by the Targets (Requirements 1.4 to 1.9).
-
-    Directories are walked recursively, skipping subdirectories whose name starts
-    with ``.`` (the Target itself is never skipped). Any other existing Target,
-    including a broken symbolic link, is a file Target.
-
-    Args:
-        targets: The Targets, as given on the command line.
-        suffixes: The lower-case suffixes of the files to keep.
-
-    Returns:
-        The files to process, the missing Targets and the skipped file Targets.
-    """
-    files: set[Path] = set()
-    missing: list[Path] = []
-    skipped: list[Path] = []
-    for target in targets:
-        if not os.path.lexists(target):
-            missing.append(target)
-        elif target.is_dir():
-            for root, dirnames, filenames in os.walk(target):
-                dirnames[:] = [name for name in dirnames if not name.startswith(".")]
-                files.update(
-                    (Path(root) / name).resolve()
-                    for name in filenames
-                    if Path(name).suffix.lower() in suffixes
-                )
-        elif target.suffix.lower() in suffixes:
-            files.add(target.resolve())
-        else:
-            skipped.append(target)
-    return Discovery(files=sorted(files), missing=missing, skipped=skipped)
-
-
-def read_text(path: Path, *, ns: str = "clean") -> tuple[str, bytes]:
-    """Read a Supported_File as strict UTF-8 (Requirement 2).
-
-    Line endings are kept as stored; one leading byte order mark is removed.
-
-    Args:
-        path: The file.
-        ns: The locale namespace of the error messages.
-
-    Returns:
-        The decoded text and the raw bytes on disk.
-
-    Raises:
-        CleanError: If the file cannot be read or is not valid UTF-8.
-    """
-    try:
-        data = path.read_bytes()
-    except OSError as error:
-        raise CleanError(
-            _("error.read", ns).format(path=path, reason=error.strerror or str(error))
-        ) from error
-    try:
-        text = data.decode("utf-8")
-    except UnicodeDecodeError as error:
-        raise CleanError(
-            _("error.invalid-utf8", ns).format(path=path, offset=error.start)
-        ) from error
-    return text.removeprefix("\ufeff"), data
-
-
 def format_text(path: Path, text: str) -> str:
     """Format a Supported_File's text according to its suffix.
 
@@ -830,37 +750,3 @@ def format_text(path: Path, text: str) -> str:
     if path.suffix.lower() == ".css":
         return format_css(text, path=path)
     return format_markup(text, path=path)
-
-
-def replace_file(path: Path, data: bytes, *, ns: str = "clean") -> None:
-    """Replace a file's content atomically, keeping its permission bits.
-
-    The data is written to a temporary file in the same directory, which then
-    replaces the file (Requirements 7.4, 7.5).
-
-    Args:
-        path: The file to replace.
-        data: The new content.
-        ns: The locale namespace of the error messages.
-
-    Raises:
-        CleanError: If the file cannot be written; the file is then unchanged.
-    """
-    # ponytail: a process killed between mkstemp and os.replace leaves the
-    # ".<name>.*.tmp" file behind; every failure the process survives removes it.
-    tmp: str | None = None
-    try:
-        mode = stat.S_IMODE(path.stat().st_mode)
-        fd, tmp = tempfile.mkstemp(
-            dir=path.parent, prefix=f".{path.name}.", suffix=".tmp"
-        )
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(data)
-        os.chmod(tmp, mode)
-        os.replace(tmp, path)
-    except OSError as error:
-        if tmp is not None:
-            Path(tmp).unlink(missing_ok=True)
-        raise CleanError(
-            _("error.write", ns).format(path=path, reason=error.strerror or str(error))
-        ) from error

@@ -33,9 +33,9 @@ import unicodedata
 from typing import NamedTuple
 
 from classiques_libres_tools.lib.chapter_splitter import to_roman
-from classiques_libres_tools.lib.typographer import localname
 from classiques_libres_tools.lib.typography.french import LD, SR, L
 from classiques_libres_tools.lib.typography.tracked import TrackedText
+from classiques_libres_tools.lib.xhtml import localname
 
 __all__ = [
     "BLOCKING_FOLLOW",

@@ -4,7 +4,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Property tests for ``lib.draft_builder`` (no network)."""
 
+import dataclasses
 import tempfile
+from html import escape
 from pathlib import Path
 
 import pytest
@@ -12,10 +14,13 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.lib import draft_builder
+from classiques_libres_tools.lib import draft_builder, metadata_writer
+from classiques_libres_tools.lib.cleaner import format_text
+from classiques_libres_tools.lib.css_formatter import format_css
 from classiques_libres_tools.lib.draft_builder import build_draft
 from classiques_libres_tools.lib.errors import DraftBuilderError
 from classiques_libres_tools.lib.gutenberg_importer import ImportResult
+from classiques_libres_tools.lib.licenses import SUPPORTED_LICENSES
 from classiques_libres_tools.lib.metadata_writer import DraftMetadata
 from classiques_libres_tools.lib.slug import author_slug, slugify
 from classiques_libres_tools.lib.xml_writer import parse_xml
@@ -242,3 +247,119 @@ def test_property_17_source_verbatim(md: DraftMetadata, num: int, query: str) ->
         opf = parse_xml((project / "src/epub/content.opf").read_bytes())
         sources = [e.text for e in opf.xpath("//d:source", namespaces=DC)]
         assert sources == [url]
+
+
+_GENERATED_FILES = (
+    "src/META-INF/container.xml",
+    "src/epub/content.opf",
+    "src/epub/toc.xhtml",
+    "src/epub/css/core.css",
+    "src/epub/text/body.xhtml",
+    "src/epub/text/titlepage.xhtml",
+    "src/epub/text/colophon.xhtml",
+    "src/epub/text/imprint.xhtml",
+    "src/epub/text/uncopyright.xhtml",
+)
+_PARAGRAPH = st.builds(
+    str.format,
+    st.sampled_from(["<p>{}</p>", "<p><i>{}</i></p>"]),
+    _NAME.map(escape),
+)
+_IMPORTED_BODY = st.none() | st.lists(_PARAGRAPH, min_size=1, max_size=3).map("".join)
+
+
+# Feature: robustness-defects-fix, Property 1: draft output is a clean fixed point
+@_SETTINGS
+@given(
+    md=_META,
+    license_id=st.sampled_from(SUPPORTED_LICENSES),
+    body=_IMPORTED_BODY,
+    num=st.integers(1, 9999999),
+)
+def test_draft_files_are_clean_fixed_points(
+    md: DraftMetadata, license_id: str, body: str | None, num: int
+) -> None:
+    """Every Generated_File is already in ``clean``'s formatted output.
+
+    **Validates: Requirements 2.3**
+    """
+    md = dataclasses.replace(md, license=license_id)
+    url = f"https://www.gutenberg.org/ebooks/{num}" if body else None
+    imported = ImportResult(body_xhtml=body, source_url=url) if body else None
+    with tempfile.TemporaryDirectory() as d:
+        project = build_draft(
+            md, Path(d), source_url=url, force=False, imported=imported
+        )
+        unformatted = []
+        for rel in _GENERATED_FILES:
+            path = project / rel
+            text = path.read_text(encoding="utf-8")
+            if format_text(path, text) != text:
+                unformatted.append(rel)
+        assert unformatted == []
+
+
+def _old_raw_xml(root: etree._Element) -> str:
+    """Serialize ``root`` like the original ``xml_writer.write_xml_file``.
+
+    Test-local copy of the pre-fix writer (declaration, LF only, final newline),
+    so the oracle survives the writer's removal.
+    """
+    data = etree.tostring(root, xml_declaration=True, encoding="utf-8")
+    data = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    if not data.endswith(b"\n"):
+        data += b"\n"
+    return data.decode("utf-8")
+
+
+# Feature: robustness-defects-fix, Property 2: draft content is preserved
+@_SETTINGS
+@given(
+    md=_META,
+    license_id=st.sampled_from(SUPPORTED_LICENSES),
+    body=_IMPORTED_BODY,
+    num=st.integers(1, 9999999),
+)
+def test_draft_content_preserved(
+    md: DraftMetadata, license_id: str, body: str | None, num: int
+) -> None:
+    """Each file formats to the same text as the original raw serialization.
+
+    The markup writer of ``metadata_writer`` (``write_xml_file`` before the
+    fix, ``_write_markup`` after) is wrapped to keep the old raw output of the
+    very tree it writes, so ``IDENTIFIER`` and ``MODIFIED`` match by
+    construction.
+
+    **Validates: Requirements 3.5, 3.6, 3.7**
+    """
+    md = dataclasses.replace(md, license=license_id)
+    url = f"https://www.gutenberg.org/ebooks/{num}" if body else None
+    imported = ImportResult(body_xhtml=body, source_url=url) if body else None
+    name = (
+        "_write_markup"
+        if hasattr(metadata_writer, "_write_markup")
+        else "write_xml_file"
+    )
+    real_writer = getattr(metadata_writer, name)
+    old_raw: dict[str, str] = {}
+
+    def recording(path: Path, root: etree._Element) -> None:
+        """Remember the old serialization of ``root``, then write it for real."""
+        old_raw[path.name] = _old_raw_xml(root)
+        real_writer(path, root)
+
+    with tempfile.TemporaryDirectory() as d, pytest.MonkeyPatch.context() as mp:
+        mp.setattr(metadata_writer, name, recording)
+        project = build_draft(
+            md, Path(d), source_url=url, force=False, imported=imported
+        )
+        assert sorted(_files(project)) == sorted([*_GENERATED_FILES, "mimetype"])
+        for rel in _GENERATED_FILES:
+            path = project / rel
+            text = path.read_text(encoding="utf-8")
+            if path.suffix == ".css":
+                template = metadata_writer._load("core.css").decode("utf-8")
+                assert format_text(path, text) == format_css(template, path=path)
+            else:
+                expected = format_text(path, old_raw[path.name])
+                assert format_text(path, text) == expected, rel

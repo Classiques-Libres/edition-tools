@@ -15,19 +15,28 @@ from pathlib import Path
 
 from lxml import etree
 
-from classiques_libres_tools.commands.command import Command, register_command
-from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib.batch import discover_files
-from classiques_libres_tools.lib.cleaner import (
-    format_tree,
-    parse_markup,
-    read_text,
-    replace_file,
+from classiques_libres_tools.commands.command import (
+    Command,
+    exit_on_error,
+    register_command,
 )
-from classiques_libres_tools.lib.errors import BuildError, DraftBuilderError
+from classiques_libres_tools.i18n import I18n
+from classiques_libres_tools.lib.batch import (
+    discover_files,
+    log_rewritten,
+    read_files,
+    write_changed,
+)
+from classiques_libres_tools.lib.cleaner import format_tree, parse_markup
+from classiques_libres_tools.lib.errors import (
+    BuildError,
+    DraftBuilderError,
+    ReportedError,
+)
 from classiques_libres_tools.lib.language_tag import primary_subtag
 from classiques_libres_tools.lib.template_strings import load_strings
 from classiques_libres_tools.lib.title_generator import deduce_title
+from classiques_libres_tools.lib.xhtml import XML_LANG
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -38,7 +47,6 @@ t = I18n(NS, None)
 _ = t.gettranslation
 
 SUFFIXES = frozenset({".xhtml"})
-_XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
 
 def _title_elements(root: etree._Element) -> list[etree._Element]:
@@ -46,51 +54,51 @@ def _title_elements(root: etree._Element) -> list[etree._Element]:
     return root.xpath("*[local-name()='head']/*[local-name()='title']")  # type: ignore[return-value]
 
 
-def _process(path: Path, *, stdout: bool) -> tuple[str, bytes | None, bytes]:
+def _process(
+    path: Path, text: str, data: bytes, *, stdout: bool
+) -> tuple[str, bytes | None]:
     """Deduce the title of one file and compute its new content in memory.
 
     Args:
         path: The ``.xhtml`` file.
+        text: Its decoded text.
+        data: Its bytes on disk.
         stdout: Whether the title is only printed (the file is not rewritten).
 
     Returns:
-        ``(title, new bytes or None if unchanged, bytes on disk)``.
+        ``(title, new bytes or None if unchanged)``.
 
     Raises:
-        DraftBuilderError: The file cannot be read, parsed, or has no title source.
+        DraftBuilderError: The file cannot be parsed, or has no title source.
     """
-    text, data = read_text(path, ns=NS)
     tree = parse_markup(text, path=path, ns=NS)
     root = tree.getroot()
-    lang = primary_subtag(root.get(_XML_LANG) or root.get("lang") or "")
+    lang = primary_subtag(root.get(XML_LANG) or root.get("lang") or "")
     try:
         title = deduce_title(root, load_strings(lang), lang)
     except BuildError as error:
-        raise BuildError(f"{path}: {error}") from error
+        raise BuildError(_("error.in-file").format(path=path, reason=error)) from error
     if not title:
         logger.warning(_("warning.title-not-found").format(path=path))
-        return title, None, data
+        return title, None
     elements = _title_elements(root)
     if not elements:
         logger.warning(_("warning.no-title-element").format(path=path))
     if stdout or not elements:
-        return title, None, data
+        return title, None
     for element in elements:
         for child in list(element):
             element.remove(child)
         element.text = title
     output = format_tree(tree, path=path, ns=NS).encode("utf-8")
-    return title, (output if output != data else None), data
+    return title, (output if output != data else None)
 
 
 @register_command("build-title")
 class BuildTitle(Command):
     """Build-title Command."""
 
-    def __init__(self):
-        """Constructor."""
-
-    def build_parser(self: Command, parser: ArgumentParser) -> ArgumentParser:
+    def build_parser(self, parser: ArgumentParser) -> ArgumentParser:
         """Builds the ArgumentParser for the Command."""
         parser.add_argument("targets", nargs="+", help=_("targets.help"))
         parser.add_argument(
@@ -100,49 +108,47 @@ class BuildTitle(Command):
             "-n", "--no-newline", action="store_true", help=_("no-newline.help")
         )
         # Lets main() raise usage errors (exit 2) through the parser.
-        parser.set_defaults(build_title_parser=parser)
+        parser.set_defaults(command_parser=parser)
         return parser
 
-    def get_description(self: Command) -> str:
+    def get_description(self) -> str:
         """Returns a description of the Command."""
         return _("description")
 
-    def main(self: Command, args: Namespace) -> None:
+    def main(self, args: Namespace) -> None:
         """Entry point for the Command.
 
         Computes every file in memory first, then writes only the changed
         ones, so an error never leaves a file rewritten.
         """
-        parser = args.build_title_parser
+        parser = args.command_parser
         if args.no_newline and not args.stdout:
             parser.error(_("error.no-newline-without-stdout"))
-        files = discover_files(args.targets, _, SUFFIXES)
+        with exit_on_error(logger):
+            files = discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
         if not files:
             return
         if args.stdout and len(files) > 1:
             parser.error(_("error.stdout-multiple-files"))
-        outputs: list[tuple[Path, bytes]] = []
-        rewritten: list[Path] = []
-        try:
-            for path in files:
-                logger.debug(_("debug.file").format(path=path))
-                title, encoded, _data = _process(path, stdout=args.stdout)
-                if args.stdout:
-                    sys.stdout.write(title + ("" if args.no_newline else "\n"))
-                elif encoded is not None:
-                    outputs.append((path, encoded))
-            for path, encoded in outputs:
-                replace_file(path, encoded, ns=NS)
-                rewritten.append(path)
-        except DraftBuilderError as error:
-            logger.error(str(error))
-            if outputs:
-                if rewritten:
-                    paths = ", ".join(str(path) for path in rewritten)
-                    logger.warning(_("warning.rewritten").format(paths=paths))
-                else:
-                    logger.warning(_("warning.none-rewritten"))
-            sys.exit(1)
+        outputs: list[tuple[Path, bytes, bytes]] = []
+        with exit_on_error(logger):
+            try:
+                for path, text, data in read_files(files, ns=NS, log=logger):
+                    title, encoded = _process(path, text, data, stdout=args.stdout)
+                    if args.stdout:
+                        sys.stdout.write(title + ("" if args.no_newline else "\n"))
+                    elif encoded is not None:
+                        outputs.append((path, encoded, data))
+            except DraftBuilderError as error:
+                if not outputs:
+                    raise
+                # ponytail: historical quirk kept by code-quality-refactor; a compute
+                # error after a changed file also logs warning.none-rewritten. Fix in
+                # its own bugfix.
+                logger.error(str(error))
+                log_rewritten([], ns=NS, log=logger)
+                raise ReportedError from error
+            rewritten = write_changed(outputs, ns=NS, log=logger)
         for path in rewritten:
             logger.info(_("info.file-built").format(path=path))
         if not rewritten and not args.stdout:

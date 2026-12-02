@@ -22,13 +22,12 @@ from classiques_libres_tools.lib.cleaner import (
     _encode_href,
     _sort_class,
     _sort_epub_type,
-    _tokens,
-    discover,
     format_markup,
     parse_markup,
-    read_text,
 )
 from classiques_libres_tools.lib.errors import CleanError
+from classiques_libres_tools.lib.files import discover, read_text
+from classiques_libres_tools.lib.xhtml import split_tokens as _tokens
 
 XHTML = Path("chapter.xhtml")
 

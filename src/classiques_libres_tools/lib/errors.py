@@ -9,6 +9,10 @@ class DraftBuilderError(Exception):
     """Raised on any unrecoverable draft-building failure; message is user-facing."""
 
 
+class ReportedError(DraftBuilderError):
+    """Raised after the messages were logged; the command exits 1 silently."""
+
+
 class ImporterError(DraftBuilderError):
     """Raised by the HTTP client and the Gutenberg/Wikibooks importers."""
 
@@ -23,10 +27,6 @@ class SplitFileError(DraftBuilderError):
 
 class CleanError(DraftBuilderError):
     """Raised by the cleaner; message is the translated, user-facing text."""
-
-
-class TypogrifyError(DraftBuilderError):
-    """Raised by typogrify; message is the translated, user-facing text."""
 
 
 class InteractiveReplaceError(DraftBuilderError):

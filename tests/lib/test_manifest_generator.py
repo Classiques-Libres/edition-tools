@@ -17,11 +17,9 @@ from lxml import etree
 
 from classiques_libres_tools.lib.cleaner import format_tree, parse_markup
 from classiques_libres_tools.lib.errors import BuildError
-from classiques_libres_tools.lib.manifest_generator import (
-    OPF_NAMESPACE,
-    generate_manifest,
-)
+from classiques_libres_tools.lib.manifest_generator import generate_manifest
 from classiques_libres_tools.lib.opf_project import replace_or_insert
+from classiques_libres_tools.lib.xhtml import OPF_NAMESPACE
 
 ROOT = Path("/book/epub")
 _NS = {"o": OPF_NAMESPACE}

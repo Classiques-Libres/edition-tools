@@ -10,6 +10,7 @@ One Rule_Set per language serves both ``typogrify`` (on Block_Texts) and
 
 import logging
 from collections.abc import Callable
+from types import ModuleType
 
 from classiques_libres_tools.lib.language_tag import primary_subtag, registry_key
 from classiques_libres_tools.lib.typography import english, french
@@ -20,7 +21,9 @@ logger = logging.getLogger(__name__)
 RuleSet = Callable[..., bool]
 """``(text, *, quotes, elements, paragraph) -> odd_quotes``."""
 
-_REGISTRY: dict[str, RuleSet] = {"fr": french.typogrify, "en": english.typogrify}
+_REGISTRY: dict[str, ModuleType] = {"fr": french, "en": english}
+"""Language modules, each exposing ``typogrify``, ``SUBTITLE_SEPARATOR`` and
+``TITLE_CASE``."""
 
 
 def rule_key(language_tag: str | None) -> str | None:
@@ -33,7 +36,26 @@ def rule_key(language_tag: str | None) -> str | None:
 
 def rules_for(key: str) -> RuleSet:
     """Return the Rule_Set registered under ``key`` (a value from :func:`rule_key`)."""
-    return _REGISTRY[key]
+    return _REGISTRY[key].typogrify
+
+
+def subtitle_separator(subtag: str) -> str:
+    """Return the separator between a title and its subtitle; ``": "`` by default.
+
+    Exact lookup on the primary subtag (no case folding), like the former
+    ``lang == "fr"`` rule of build-title and build-toc.
+    """
+    module = _REGISTRY.get(subtag)
+    return module.SUBTITLE_SEPARATOR if module else ": "
+
+
+def title_case(subtag: str) -> bool:
+    """Tell whether token-derived titles use title case; False by default.
+
+    Exact lookup on the primary subtag, like the former ``lang == "en"`` rule.
+    """
+    module = _REGISTRY.get(subtag)
+    return module.TITLE_CASE if module else False
 
 
 def apply_typography(language_tag: str, text: str) -> str:

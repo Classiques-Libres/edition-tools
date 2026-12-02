@@ -8,33 +8,29 @@ Adapted from ``generate_title`` of Standard Ebooks tools (``se/formatting.py``).
 """
 
 import copy
-import re
 
 from lxml import etree
 
+from classiques_libres_tools.i18n import I18n
 from classiques_libres_tools.lib.errors import BuildError
+from classiques_libres_tools.lib.typography.registry import (
+    subtitle_separator,
+    title_case,
+)
+from classiques_libres_tools.lib.xhtml import (
+    XML_WS,
+    children,
+    epub_types,
+    localname,
+    strip_noterefs,
+)
 
-_EPUB_TYPE = "{http://www.idpf.org/2007/ops}type"
+t = I18n("build-title", None)
+_ = t.gettranslation
+
 _SECTIONS = {"section", "article"}
 _HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 _DIVISIONS = {"part", "division", "volume"}
-_XML_WHITESPACE = re.compile(r"[ \t\r\n]+")
-
-
-def _name(element: etree._Element) -> str:
-    """Return the local name of an element, or "" for comments and PIs."""
-    tag = element.tag
-    return etree.QName(tag).localname if isinstance(tag, str) else ""
-
-
-def _tokens(element: etree._Element) -> list[str]:
-    """Return the ``epub:type`` tokens of an element."""
-    return (element.get(_EPUB_TYPE) or "").split()
-
-
-def _children(element: etree._Element) -> list[etree._Element]:
-    """Return the element children (no comments or PIs) of an element."""
-    return [c for c in element if isinstance(c.tag, str)]
 
 
 def _text(element: etree._Element) -> str:
@@ -42,29 +38,14 @@ def _text(element: etree._Element) -> str:
     return str(element.xpath("string()"))
 
 
-def _strip_noterefs(element: etree._Element) -> None:
-    """Remove every ``noteref`` descendant, keeping the text that follows it."""
-    for note in [e for e in element.iterdescendants() if "noteref" in _tokens(e)]:
-        parent = note.getparent()
-        if parent is None:
-            continue
-        if note.tail:
-            previous = note.getprevious()
-            if previous is not None:
-                previous.tail = (previous.tail or "") + note.tail
-            else:
-                parent.text = (parent.text or "") + note.tail
-        parent.remove(note)
-
-
 def _is_title_hgroup(hgroup: etree._Element) -> bool:
     """Tell whether no ancestor of an hgroup already carries a heading (Req 4.2)."""
     for ancestor in hgroup.iterancestors():
-        for kid in _children(ancestor):
-            if _name(kid) in _HEADINGS:
+        for kid in children(ancestor):
+            if localname(kid) in _HEADINGS:
                 return False
-            if _name(kid) == "header" and not any(
-                _name(k) == "hgroup" for k in _children(kid)
+            if localname(kid) == "header" and not any(
+                localname(k) == "hgroup" for k in children(kid)
             ):
                 return False
     return True
@@ -72,24 +53,26 @@ def _is_title_hgroup(hgroup: etree._Element) -> bool:
 
 def _title_from_hgroup(hgroup: etree._Element, lang: str) -> str:
     """Build the title of a Title_Hgroup (Req 4.3 to 4.8)."""
-    section = next((a for a in hgroup.iterancestors() if _name(a) in _SECTIONS), None)
+    section = next(
+        (a for a in hgroup.iterancestors() if localname(a) in _SECTIONS), None
+    )
     if section is None:
-        raise BuildError("title: the hgroup has no ancestor section or article")
+        raise BuildError(_("error.hgroup-no-section"))
     work = copy.deepcopy(hgroup)
-    _strip_noterefs(work)
-    kids = _children(work)
+    strip_noterefs(work)
+    kids = children(work)
     if not kids:
-        raise BuildError("title: no title found in the hgroup")
-    tokens = set(_tokens(section))
+        raise BuildError(_("error.hgroup-empty"))
+    tokens = set(epub_types(section))
     if not tokens & _DIVISIONS and (
-        "halftitlepage" in tokens or "title" in _tokens(kids[0])
+        "halftitlepage" in tokens or "title" in epub_types(kids[0])
     ):
-        kids = [k for k in kids if "subtitle" not in _tokens(k)]
+        kids = [k for k in kids if "subtitle" not in epub_types(k)]
     if not kids:
         return ""
     title = _text(kids[0])
     if len(kids) > 1:
-        title += ("\u00a0: " if lang == "fr" else ": ") + _text(kids[1])
+        title += subtitle_separator(lang) + _text(kids[1])
     return title
 
 
@@ -99,7 +82,7 @@ def _title_for_token(token: str, strings: dict[str, str], lang: str) -> str:
     if key in strings:
         return strings[key]
     words = token.replace("-", " ")
-    if lang == "en":
+    if title_case(lang):
         return " ".join(w[:1].upper() + w[1:] for w in words.split(" "))
     return words[:1].upper() + words[1:]
 
@@ -109,20 +92,20 @@ def _normalize(text: str, lang: str) -> str:
     text = text.replace("\u2060", "")
     if lang != "fr":
         text = text.replace("\u00a0", " ")
-    return _XML_WHITESPACE.sub(" ", text).strip(" ")
+    return XML_WS.sub(" ", text).strip(" ")
 
 
 def _from_root_section(section: etree._Element, lang: str) -> str | None:
     """Return the title found in the root section (hgroup, then heading), if any."""
-    hgroups = (h for h in section.iter() if _name(h) == "hgroup")
+    hgroups = (h for h in section.iter() if localname(h) == "hgroup")
     hgroup = next((h for h in hgroups if _is_title_hgroup(h)), None)
     if hgroup is not None:
         return _title_from_hgroup(hgroup, lang)
-    heading = next((h for h in section.iter() if _name(h) in _HEADINGS), None)
+    heading = next((h for h in section.iter() if localname(h) in _HEADINGS), None)
     if heading is None:
         return None
     work = copy.deepcopy(heading)
-    _strip_noterefs(work)
+    strip_noterefs(work)
     return _text(work)
 
 
@@ -131,11 +114,11 @@ def _from_only_child(body: etree._Element, strings: dict[str, str], lang: str) -
     only_children = [
         s
         for s in body.iter()
-        if _name(s) in _SECTIONS and len(_children(s.getparent())) == 1
+        if localname(s) in _SECTIONS and len(children(s.getparent())) == 1
     ]
     if not only_children:
         return ""
-    tokens = _tokens(only_children[-1])
+    tokens = epub_types(only_children[-1])
     if "z3998:frontispiece" in tokens:
         return strings["title-frontispiece"]
     token = next((t for t in tokens if ":" not in t), None)
@@ -144,13 +127,15 @@ def _from_only_child(body: etree._Element, strings: dict[str, str], lang: str) -
 
 def _deduce(root: etree._Element, strings: dict[str, str], lang: str) -> str:
     """Apply the ordered title rules and return the raw, unnormalized title."""
-    body = next((c for c in root if _name(c) == "body"), None)
+    body = next((c for c in root if localname(c) == "body"), None)
     if body is None:
         return ""
-    if any("titlepage" in _tokens(s) for s in body.iter() if _name(s) in _SECTIONS):
+    if any(
+        "titlepage" in epub_types(s) for s in body.iter() if localname(s) in _SECTIONS
+    ):
         return strings["title-titlepage"]
     root_section = next(
-        (c for c in _children(body) if _name(c) in _SECTIONS | {"nav"}), None
+        (c for c in children(body) if localname(c) in _SECTIONS | {"nav"}), None
     )
     if root_section is not None:
         title = _from_root_section(root_section, lang)

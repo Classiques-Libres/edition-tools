@@ -17,6 +17,7 @@ from pathlib import Path
 
 from classiques_libres_tools.i18n import I18n
 from classiques_libres_tools.lib.errors import CleanError
+from classiques_libres_tools.lib.xhtml import XML_WS
 
 logger = logging.getLogger(__name__)
 t = I18n("clean", None)
@@ -174,7 +175,6 @@ def parse_css(text: str, *, path: Path | str = "") -> list[Item]:
 
 
 _TAB = "\t"
-_WS_RUN = re.compile(r"[ \t\r\n]+")
 # Applied to collapsed text, so the only XML_Whitespace left is single spaces.
 _IMPORTANT = re.compile(r"(?<!\\)! ?important$", re.IGNORECASE)
 
@@ -208,7 +208,7 @@ def _collapse(text: str, *, lower: bool = False) -> str:
     """
     out = []
     for chunk, atomic in _spans(text):
-        plain = chunk if atomic else _WS_RUN.sub(" ", chunk)
+        plain = chunk if atomic else XML_WS.sub(" ", chunk)
         out.append(plain.lower() if lower and not atomic else plain)
     # The first and last spans are plain: strip them only, so an escaped space stays.
     out[0] = out[0].lstrip(" ")

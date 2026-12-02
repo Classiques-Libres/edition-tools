@@ -22,6 +22,7 @@ from classiques_libres_tools.commands import semanticate as module
 from classiques_libres_tools.commands.command import CMD_REGISTRY
 from classiques_libres_tools.commands.semanticate import Semanticate
 from classiques_libres_tools.lib import cleaner, semanticator
+from classiques_libres_tools.lib import files as file_io
 
 RunCli = Callable[..., CompletedProcess[str]]
 
@@ -423,7 +424,7 @@ def test_write_failure_on_second_file(
             raise OSError(28, "No space left on device")
         original(src, dst)
 
-    monkeypatch.setattr(cleaner.os, "replace", replace)
+    monkeypatch.setattr(file_io.os, "replace", replace)
     errors = _fails([str(tmp_path)], caplog)
     assert errors == [f"cannot write {b}: No space left on device."]
     assert _messages(caplog, "WARNING") == [f"files already rewritten: {a}."]
@@ -443,7 +444,7 @@ def test_write_failure_on_first_file(
         """Always fail."""
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(cleaner.os, "replace", replace)
+    monkeypatch.setattr(file_io.os, "replace", replace)
     assert len(_fails([str(tmp_path)], caplog)) == 1
     assert _messages(caplog, "WARNING") == ["no file was rewritten."]
     _assert_unchanged(files)

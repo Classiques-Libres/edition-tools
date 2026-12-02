@@ -33,10 +33,10 @@ def build_parser() -> ArgumentParser:
     group.add_argument("-q", "--quiet", help=_("quiet.help"), action="store_true")
     sub_parsers = parser.add_subparsers(help="Commands", dest="command")
     sorted_cmds = dict(sorted(registry.CMD_REGISTRY.items()))
-    for command, cls in sorted_cmds.items():
-        desc: str = cls().get_description()
-        cmd_parser = sub_parsers.add_parser(command, help=desc)
-        cls().build_parser(cmd_parser)
+    for name, cls in sorted_cmds.items():
+        command = cls()
+        cmd_parser = sub_parsers.add_parser(name, help=command.get_description())
+        command.build_parser(cmd_parser)
     return parser
 
 

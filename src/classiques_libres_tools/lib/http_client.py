@@ -9,12 +9,38 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit, urlunsplit
 
+from classiques_libres_tools.i18n import I18n
 from classiques_libres_tools.lib.errors import ImporterError, UnsupportedSourceError
 from classiques_libres_tools.version import get_version_string
 
 logger = logging.getLogger(__name__)
+t = I18n("create-draft", None)
+_ = t.gettranslation
 
 USER_AGENT = f"classiques-libres-tools/{get_version_string()}"
+
+
+class _HttpsOnlyRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Redirect handler that refuses any redirect to a non-https URL."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        """Refuse non-https targets before they are requested, else follow.
+
+        Raises:
+            urllib.error.HTTPError: If ``newurl`` is not an https URL.
+        """
+        if urlsplit(newurl).scheme.lower() != "https":
+            raise urllib.error.HTTPError(
+                req.full_url,
+                code,
+                f"redirect to non-https URL {newurl} refused",
+                headers,
+                fp,
+            )
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_HttpsOnlyRedirectHandler)
 
 
 def fetch(url: str, *, timeout: float = 30.0) -> bytes:
@@ -36,13 +62,15 @@ def fetch(url: str, *, timeout: float = 30.0) -> bytes:
     parts = urlsplit(url)
     scheme = parts.scheme.lower()
     if scheme not in ("http", "https"):
-        raise UnsupportedSourceError(f"Unsupported URL scheme: {url!r}")
+        raise UnsupportedSourceError(_("error.unsupported-scheme").format(url=url))
     if scheme == "http":
         url = urlunsplit(parts._replace(scheme="https"))
     logger.debug("Fetching %s", url)
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with _OPENER.open(request, timeout=timeout) as response:
+            # ponytail: no response size cap; a hostile server could exhaust
+            # memory. Upgrade: read(MAX + 1) and raise ImporterError past MAX.
             return response.read()
     except (OSError, ValueError) as e:  # URLError, HTTPError, timeout are OSError
-        raise ImporterError(f"Failed to fetch {url}: {e}") from e
+        raise ImporterError(_("error.network").format(url=url, reason=e)) from e

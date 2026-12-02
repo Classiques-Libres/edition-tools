@@ -9,17 +9,21 @@ Adapted from ``se semanticate`` of Standard Ebooks tools
 """
 
 import logging
-import sys
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
 
-from classiques_libres_tools.commands.command import Command, register_command
+from lxml import etree
+
+from classiques_libres_tools.commands.command import (
+    Command,
+    exit_on_error,
+    register_command,
+)
 from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib.batch import discover_files, write_changed
-from classiques_libres_tools.lib.cleaner import format_tree, parse_markup, read_text
-from classiques_libres_tools.lib.errors import (
-    DraftBuilderError,
-    SemanticateError,
+from classiques_libres_tools.lib.batch import (
+    discover_files,
+    transform_files,
+    write_changed,
 )
 from classiques_libres_tools.lib.semanticator import is_ignored, semanticate_tree
 
@@ -34,70 +38,46 @@ _ = t.gettranslation
 SUFFIXES = frozenset({".xhtml"})
 
 
-def _process(path: Path) -> tuple[bytes, bytes] | None:
-    """Read, parse, semanticate and format one file in memory.
-
-    Args:
-        path: The ``.xhtml`` file.
+def _semanticate(tree: etree._ElementTree, path: Path) -> bool:
+    """Semanticate one parsed file in place; an Ignored_File is left unchanged.
 
     Returns:
-        ``(new bytes, bytes on disk)`` if the file changed, else ``None``
-        (also for an Ignored_File, which is left unwritten).
+        Whether the tree changed.
 
     Raises:
-        DraftBuilderError: The file cannot be read, parsed, semanticated or
-            formatted.
+        SemanticateError: The ``epub`` prefix is bound to another namespace.
     """
-    text, data = read_text(path, ns=NS)
-    tree = parse_markup(text, path=path, ns=NS)
     if is_ignored(tree):
         logger.debug(_("debug.skip-ignored").format(path=path))
-        return None
-    if not semanticate_tree(tree, path=path):
-        return None
-    try:
-        output = format_tree(tree, path=path, ns=NS)
-    except DraftBuilderError as error:
-        raise SemanticateError(str(error)) from error
-    return output.encode("utf-8"), data
+        return False
+    return semanticate_tree(tree, path=path)
 
 
 @register_command("semanticate")
 class Semanticate(Command):
     """Semanticate Command."""
 
-    def __init__(self):
-        """Constructor."""
-
-    def build_parser(self: Command, parser: ArgumentParser) -> ArgumentParser:
+    def build_parser(self, parser: ArgumentParser) -> ArgumentParser:
         """Builds the ArgumentParser for the Command."""
         parser.add_argument("targets", nargs="+", help=_("targets.help"))
         return parser
 
-    def get_description(self: Command) -> str:
+    def get_description(self) -> str:
         """Returns a description of the Command."""
         return _("description")
 
-    def main(self: Command, args: Namespace) -> None:
+    def main(self, args: Namespace) -> None:
         """Entry point for the Command.
 
         Processes every file in memory first, then writes only the changed
         ones, so an error never leaves a file rewritten.
         """
-        files = discover_files(args.targets, _, SUFFIXES)
-        if not files:
-            return
-        outputs: list[tuple[Path, bytes, bytes]] = []
-        try:
-            for path in files:
-                logger.debug(_("debug.file").format(path=path))
-                result = _process(path)
-                if result is not None:
-                    outputs.append((path, *result))
-        except DraftBuilderError as error:
-            logger.error(str(error))
-            sys.exit(1)
-        rewritten = write_changed(outputs, _, NS)
+        with exit_on_error(logger):
+            files = discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
+            if not files:
+                return
+            outputs = transform_files(files, _semanticate, ns=NS, log=logger)
+            rewritten = write_changed(outputs, ns=NS)
         for path in rewritten:
             logger.info(_("info.file-semanticated").format(path=path))
         if not rewritten:

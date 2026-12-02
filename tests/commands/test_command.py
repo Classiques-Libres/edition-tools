@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Tests for the command registry and the per-command contract."""
 
+import logging
 from argparse import ArgumentParser
 from collections.abc import Callable
 from pathlib import Path
@@ -14,9 +15,16 @@ from classiques_libres_tools.commands import command as command_module
 from classiques_libres_tools.commands.command import (
     CMD_REGISTRY,
     Command,
+    exit_on_error,
+    fail,
     register_command,
 )
 from classiques_libres_tools.i18n import MISSING_TRANSLATION
+from classiques_libres_tools.lib.errors import (
+    BuildError,
+    DraftBuilderError,
+    ReportedError,
+)
 
 EXPECTED_NAMES = [
     "clean",
@@ -159,3 +167,54 @@ def test_registry_not_empty() -> None:
     """An empty registry fails instead of silently parametrizing to nothing."""
     if not CMD_REGISTRY:
         pytest.fail("CMD_REGISTRY is empty")
+
+
+LOGGER = logging.getLogger("classiques_libres_tools.commands.test_helpers")
+
+
+def _records(caplog: pytest.LogCaptureFixture) -> list[tuple[str, str, str]]:
+    """Return ``(logger name, level, message)`` of every captured record."""
+    return [(r.name, r.levelname, r.getMessage()) for r in caplog.records]
+
+
+def test_reported_error_is_a_draft_builder_error() -> None:
+    """ReportedError is caught by every existing ``except DraftBuilderError``."""
+    assert issubclass(ReportedError, DraftBuilderError)
+
+
+def test_exit_on_error_reported_exits_silently(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A ReportedError exits 1 without logging anything."""
+    with pytest.raises(SystemExit) as exc, exit_on_error(LOGGER):
+        raise ReportedError
+    assert exc.value.code == 1
+    assert caplog.records == []
+
+
+def test_exit_on_error_logs_other_errors_once(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Another DraftBuilderError is logged once on the given logger, then exit 1."""
+    with pytest.raises(SystemExit) as exc, exit_on_error(LOGGER):
+        raise BuildError("broken")
+    assert exc.value.code == 1
+    assert _records(caplog) == [(LOGGER.name, "ERROR", "broken")]
+
+
+def test_exit_on_error_passes_through_other_exits() -> None:
+    """Without an error the block runs; a SystemExit inside passes unchanged."""
+    with exit_on_error(LOGGER):
+        ran = True
+    assert ran
+    with pytest.raises(SystemExit) as exc, exit_on_error(LOGGER):
+        raise SystemExit(2)
+    assert exc.value.code == 2
+
+
+def test_fail_logs_on_given_logger(caplog: pytest.LogCaptureFixture) -> None:
+    """``fail`` logs the message as an error on ``logger`` and exits 1."""
+    with pytest.raises(SystemExit) as exc:
+        fail("bad value", logger=LOGGER)
+    assert exc.value.code == 1
+    assert _records(caplog) == [(LOGGER.name, "ERROR", "bad value")]

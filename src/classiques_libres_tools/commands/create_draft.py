@@ -10,11 +10,14 @@ from functools import partial
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from classiques_libres_tools.commands.command import Command, register_command
+from classiques_libres_tools.commands.command import (
+    Command,
+    exit_on_error,
+    fail,
+    register_command,
+)
 from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib.batch import fail
 from classiques_libres_tools.lib.draft_builder import build_draft, resolve_source
-from classiques_libres_tools.lib.errors import DraftBuilderError
 from classiques_libres_tools.lib.language_tag import is_valid_language_tag
 from classiques_libres_tools.lib.licenses import (
     DEFAULT_LICENSE,
@@ -84,10 +87,7 @@ def _resolve_license(value: str | None, source_url: str | None) -> str:
 class CreateDraft(Command):
     """Create-draft Command."""
 
-    def __init__(self):
-        """Constructor."""
-
-    def build_parser(self: Command, parser: ArgumentParser) -> ArgumentParser:
+    def build_parser(self, parser: ArgumentParser) -> ArgumentParser:
         """Builds the ArgumentParser for the Command."""
         parser.add_argument(
             "--author",
@@ -112,11 +112,11 @@ class CreateDraft(Command):
         parser.add_argument("--force", action="store_true", help=_("force.help"))
         return parser
 
-    def get_description(self: Command) -> str:
+    def get_description(self) -> str:
         """Returns a description of the Command."""
         return _("description")
 
-    def main(self: Command, args: Namespace) -> None:
+    def main(self, args: Namespace) -> None:
         """Entry point for the Command."""
         authors = [a for a in (args.author or []) if a]
         title = args.title or ""
@@ -139,7 +139,7 @@ class CreateDraft(Command):
             )
             if not ok
         ]
-        try:
+        with exit_on_error(logger):
             imported = None
             if missing and source_url and "--language" not in missing:
                 imported = resolve_source(source_url)
@@ -178,6 +178,4 @@ class CreateDraft(Command):
                 force=args.force,
                 imported=imported,
             )
-        except DraftBuilderError as err:
-            _fail(str(err))
         logger.info(_("info.draft-created").format(path=path))

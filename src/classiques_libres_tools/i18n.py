@@ -11,7 +11,7 @@ import locale
 DEFAULT_LOCAL: str = "en"
 LOCALES_PACKAGE: str = "classiques_libres_tools.locales"
 MISSING_TRANSLATION: str = "/!\\ Missing Translation"
-LOCALES: dict[str, json] = {}
+LOCALES: dict[str, dict] = {}
 
 
 class I18n:
@@ -27,8 +27,9 @@ class I18n:
         self.geti18n(self._lang)
 
     def getlocale(self) -> str:
-        """Gets the 2 letter country code from the locale."""
-        return locale.getlocale()[0][:2]
+        """Gets the 2 letter language code from the locale, or the default."""
+        language = locale.getlocale()[0]
+        return language[:2] if language else DEFAULT_LOCAL
 
     def gettranslationslocale(self: I18n, lang: str | None = None) -> str:
         """Gets the 2 letter country code that will be used."""
@@ -41,41 +42,28 @@ class I18n:
         else:
             return DEFAULT_LOCAL
 
-    def geti18n(self: I18n, lang: str | None = None) -> json:
+    def geti18n(self: I18n, lang: str | None = None) -> dict:
         """Get JSON i18n from locales."""
         if lang is None:
             lang = self._lang if self._lang is not None else self.getlocale()
         if lang in LOCALES:
             return LOCALES[lang]
-        if not importlib.resources.is_resource(
-            "classiques_libres_tools.locales", f"{lang}.json"
-        ):
+        if not importlib.resources.is_resource(LOCALES_PACKAGE, f"{lang}.json"):
             lang = DEFAULT_LOCAL
-        with importlib.resources.open_text(
-            "classiques_libres_tools.locales", f"{lang}.json"
-        ) as file:
+        with importlib.resources.open_text(LOCALES_PACKAGE, f"{lang}.json") as file:
             LOCALES[lang] = json.load(file)
             return LOCALES[lang]
 
     def gettranslation(
         self, key: str, ns: str | None = None, lang: str | None = None
     ) -> str:
-        """Get translation."""
-        if ns is None and self._ns is None:
+        """Get translation, falling back to the default locale, then a marker."""
+        ns = self._ns if ns is None else ns
+        # The default locale is only loaded when the first lookup misses.
+        for candidate in (lang, DEFAULT_LOCAL):
             try:
-                return self.geti18n(lang)[key]
+                table = self.geti18n(candidate)
+                return table[key] if ns is None else table[ns][key]
             except KeyError:
-                try:
-                    return self.geti18n(DEFAULT_LOCAL)[key]
-                except KeyError:
-                    return MISSING_TRANSLATION
-        else:
-            if ns is None:
-                ns = self._ns
-            try:
-                return self.geti18n(lang)[ns][key]
-            except KeyError:
-                try:
-                    return self.geti18n(DEFAULT_LOCAL)[ns][key]
-                except KeyError:
-                    return MISSING_TRANSLATION
+                pass
+        return MISSING_TRANSLATION

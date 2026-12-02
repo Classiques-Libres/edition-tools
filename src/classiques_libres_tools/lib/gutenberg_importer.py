@@ -17,6 +17,7 @@ from urllib.parse import urlsplit
 
 from lxml import etree
 
+from classiques_libres_tools.i18n import I18n
 from classiques_libres_tools.lib import http_client
 from classiques_libres_tools.lib.errors import ImporterError, UnsupportedSourceError
 from classiques_libres_tools.lib.html_cleaner import (
@@ -26,6 +27,8 @@ from classiques_libres_tools.lib.html_cleaner import (
 )
 
 logger = logging.getLogger(__name__)
+t = I18n("create-draft", None)
+_ = t.gettranslation
 
 GUTENBERG_HOST = "www.gutenberg.org"
 GUTENBERG_URL_RE = re.compile(
@@ -110,7 +113,7 @@ def import_gutenberg(url: str) -> ImportResult:
     """
     book_id = parse_gutenberg_id(url)
     if book_id is None:
-        raise UnsupportedSourceError(f"Not a Gutenberg ebook URL: {url}")
+        raise UnsupportedSourceError(_("error.not-gutenberg-url").format(url=url))
     base = f"https://{GUTENBERG_HOST}/cache/epub/{book_id}"
     body = _try_html(base, book_id)
     if not body:
@@ -118,11 +121,11 @@ def import_gutenberg(url: str) -> ImportResult:
             text = _decode(http_client.fetch(f"{base}/pg{book_id}.txt"))
         except ImporterError as e:
             raise ImporterError(
-                f"No HTML or plain-text edition available for {url}: {e}"
+                _("error.no-gutenberg-edition").format(url=url, reason=e)
             ) from e
         body = plain_text_to_xhtml_paragraphs(strip_gutenberg_banner(text)).strip()
     if not body:
-        raise ImporterError(f"Imported Gutenberg content is empty: {url}")
+        raise ImporterError(_("error.gutenberg-empty").format(url=url))
     author, title = _fetch_metadata(book_id)
     return ImportResult(body_xhtml=body, source_url=url, author=author, title=title)
 
@@ -145,12 +148,12 @@ def select_importer(url: str) -> Callable[[str], ImportResult]:
     host = (urlsplit(url.strip()).hostname or "").lower()
     if host == GUTENBERG_HOST:
         if parse_gutenberg_id(url) is None:
-            raise UnsupportedSourceError(f"Not a Gutenberg ebook URL: {url}")
+            raise UnsupportedSourceError(_("error.not-gutenberg-url").format(url=url))
         return import_gutenberg
     if wikibooks_importer.is_wikibooks_host(host):
         if wikibooks_importer.page_title(url) is None:
-            raise UnsupportedSourceError(f"Not a Wikibooks page URL: {url}")
+            raise UnsupportedSourceError(_("error.not-wikibooks-url").format(url=url))
         return wikibooks_importer.import_wikibooks
     raise UnsupportedSourceError(
-        f"Unsupported source host in {url}. Supported hosts: {supported}"
+        _("error.unsupported-source").format(url=url, hosts=supported)
     )

@@ -23,17 +23,26 @@ from urllib.parse import quote
 from lxml import etree
 
 from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib.cleaner import parse_markup, read_text
+from classiques_libres_tools.lib.cleaner import parse_markup
 from classiques_libres_tools.lib.errors import BuildError, CleanError
+from classiques_libres_tools.lib.files import read_text
 from classiques_libres_tools.lib.language_tag import primary_subtag
 from classiques_libres_tools.lib.opf_project import Project, spine_files, toc_path
 from classiques_libres_tools.lib.semantics import ROMAN
-from classiques_libres_tools.lib.spine_generator import SpineFile, _scan
-from classiques_libres_tools.lib.title_generator import (
-    _children,
-    _name,
-    _strip_noterefs,
-    _tokens,
+from classiques_libres_tools.lib.spine_generator import SpineFile, scan
+from classiques_libres_tools.lib.typography.registry import subtitle_separator
+from classiques_libres_tools.lib.xhtml import (
+    DC_NAMESPACE,
+    EPUB_TYPE,
+    OPS_NAMESPACE,
+    XHTML_NAMESPACE,
+    XML_LANG,
+    XML_WS,
+    children,
+    epub_types,
+    localname,
+    split_tokens,
+    strip_noterefs,
 )
 
 logger = logging.getLogger(__name__)
@@ -41,17 +50,11 @@ t = I18n("build-toc", None)
 _ = t.gettranslation
 
 _NS = "build-toc"
-_XHTML = "http://www.w3.org/1999/xhtml"
-_OPS = "http://www.idpf.org/2007/ops"
-_DC = "http://purl.org/dc/elements/1.1/"
-_EPUB_TYPE = f"{{{_OPS}}}type"
-_XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
-_NSMAP = {None: _XHTML, "epub": _OPS}
+_NSMAP = {None: XHTML_NAMESPACE, "epub": OPS_NAMESPACE}
 _SECTIONS = frozenset({"section", "article"})
 _HEADINGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6", "hgroup"})
 _KIDS = frozenset({"p", "h1", "h2", "h3", "h4", "h5", "h6"})
 _DIVISIONS = frozenset({"part", "division", "volume"})
-_XML_WS = re.compile(r"[ \t\r\n]+")
 
 
 @dataclass(frozen=True)
@@ -107,12 +110,12 @@ class Landmark:
 def _text_of(element: etree._Element) -> str:
     """Return the element text: no noteref, ``br`` as space, spaces collapsed."""
     work = copy.deepcopy(element)
-    _strip_noterefs(work)
-    brs = [e for e in work.iter() if _name(e) == "br"]
+    strip_noterefs(work)
+    brs = [e for e in work.iter() if localname(e) == "br"]
     for br in brs:
         br.tail = " " + (br.tail or "")
     etree.strip_tags(work, *{br.tag for br in brs})
-    return _XML_WS.sub(" ", str(work.xpath("string()"))).strip(" ")
+    return XML_WS.sub(" ", str(work.xpath("string()"))).strip(" ")
 
 
 def _roman_of(element: etree._Element, path: Path) -> str:
@@ -125,7 +128,7 @@ def _roman_of(element: etree._Element, path: Path) -> str:
 
 def _has_ordinal_label(element: etree._Element) -> bool:
     """Tell whether an element has ``se:label`` and ``z3998:ordinal`` (Req 11.6)."""
-    tokens = [tok for e in element.iterdescendants() for tok in _tokens(e)]
+    tokens = [tok for e in element.iterdescendants() for tok in epub_types(e)]
     return "se:label" in tokens and "z3998:ordinal" in tokens
 
 
@@ -138,20 +141,20 @@ def _entry_from_children(heading: etree._Element, path: Path) -> EntryText | Non
     title = subtitle = roman = lang = None
     ordinal = False
     examined = 0
-    for child in _children(heading):
-        if _name(child) not in _KIDS:
+    for child in children(heading):
+        if localname(child) not in _KIDS:
             continue
         if title and subtitle:
             break
         examined += 1
-        kid = _tokens(child)
+        kid = epub_types(child)
         if not kid:
             if not title and _has_ordinal_label(child):
                 title, ordinal = _text_of(child), True
         elif "subtitle" in kid or ("title" in kid and (title or roman or ordinal)):
             subtitle = _text_of(child)
             if roman or ordinal:
-                lang = child.get(_XML_LANG) or lang
+                lang = child.get(XML_LANG) or lang
         elif "z3998:roman" in kid:
             roman = _roman_of(child, path)
             title = title or roman
@@ -159,8 +162,8 @@ def _entry_from_children(heading: etree._Element, path: Path) -> EntryText | Non
             title, ordinal = _text_of(child), True
         elif "title" in kid:
             title = _text_of(child)
-            lang = lang or child.get(_XML_LANG)
-    if not examined and _name(heading) != "hgroup":
+            lang = lang or child.get(XML_LANG)
+    if not examined and localname(heading) != "hgroup":
         title = _text_of(heading)  # A plain heading is its own title.
     if not title:
         return None
@@ -180,7 +183,7 @@ def _entry_text(heading: etree._Element, path: Path) -> EntryText:
     Raises:
         BuildError: Invalid Roman numeral, or an empty title.
     """
-    tokens = _tokens(heading)
+    tokens = epub_types(heading)
     entry = None
     if "z3998:roman" in tokens:
         roman = _roman_of(heading, path)
@@ -208,8 +211,8 @@ def _add_subtitle(a: etree._Element, glue: str, entry: EntryText) -> None:
     """Append the separator and the subtitle, in a language span if any (11.12)."""
     _append_text(a, glue)
     if entry.lang:
-        span = etree.SubElement(a, f"{{{_XHTML}}}span")
-        span.set(_XML_LANG, entry.lang)
+        span = etree.SubElement(a, f"{{{XHTML_NAMESPACE}}}span")
+        span.set(XML_LANG, entry.lang)
         span.text = entry.subtitle
     else:
         _append_text(a, entry.subtitle or "")
@@ -227,14 +230,14 @@ def _render(
             heading, ordinal, or part/division/volume ancestor).
         epigraph: Pattern of the epigraph entry text, or None.
     """
-    a = etree.Element(f"{{{_XHTML}}}a", nsmap=_NSMAP)
+    a = etree.Element(f"{{{XHTML_NAMESPACE}}}a", nsmap=_NSMAP)
     if entry.roman and not entry.subtitle:
-        a.set(_EPUB_TYPE, "z3998:roman")
+        a.set(EPUB_TYPE, "z3998:roman")
         a.text = entry.roman
         return a
     if entry.roman:
-        span = etree.SubElement(a, f"{{{_XHTML}}}span")
-        span.set(_EPUB_TYPE, "z3998:roman")
+        span = etree.SubElement(a, f"{{{XHTML_NAMESPACE}}}span")
+        span.set(EPUB_TYPE, "z3998:roman")
         span.text = entry.roman
         _add_subtitle(a, sep, entry)
         return a
@@ -249,13 +252,13 @@ def _render(
     if match:
         word, numeral = entry.title.rsplit(" ", 1)
         a.text = word + " "
-        span = etree.SubElement(a, f"{{{_XHTML}}}span")
-        span.set(_EPUB_TYPE, "z3998:roman")
+        span = etree.SubElement(a, f"{{{XHTML_NAMESPACE}}}span")
+        span.set(EPUB_TYPE, "z3998:roman")
         span.text = numeral
     else:
         a.text = entry.title
     if entry.lang:
-        a.set(_XML_LANG, entry.lang)
+        a.set(XML_LANG, entry.lang)
     return a
 
 
@@ -293,9 +296,9 @@ def load_spine(project: Project) -> list[tuple[Path, etree._ElementTree]]:
     return result
 
 
-def _book_language(project: Project) -> str:
+def book_language(project: Project) -> str:
     """Return the primary subtag of the first non-empty ``dc:language`` (Req 10.3)."""
-    for element in project.metadata_tree.getroot().iter(f"{{{_DC}}}language"):
+    for element in project.metadata_tree.getroot().iter(f"{{{DC_NAMESPACE}}}language"):
         if text := (element.text or "").strip():
             return primary_subtag(text)
     raise BuildError(_("error.no-language").format(path=project.metadata_path))
@@ -311,7 +314,7 @@ def _check_toc_file(path: Path) -> None:
             _("error.toc-file-missing").format(path=path, reason=error)
         ) from error
     body = _body(tree.getroot())
-    if body is None or sum(_name(e) == "nav" for e in body.iter()) < 2:
+    if body is None or sum(localname(e) == "nav" for e in body.iter()) < 2:
         raise BuildError(
             _("error.toc-file-missing").format(
                 path=path, reason=_("error.toc-too-few-nav")
@@ -321,25 +324,27 @@ def _check_toc_file(path: Path) -> None:
 
 def _body(root: etree._Element) -> etree._Element | None:
     """Return the ``body`` child of the root, or None."""
-    return next((c for c in _children(root) if _name(c) == "body"), None)
+    return next((c for c in children(root) if localname(c) == "body"), None)
 
 
 def _ancestor_sections(element: etree._Element) -> list[etree._Element]:
     """Return the section and article ancestors, nearest first."""
-    return [a for a in element.iterancestors() if _name(a) in _SECTIONS]
+    return [a for a in element.iterancestors() if localname(a) in _SECTIONS]
 
 
 def _fallback_anchor(body: etree._Element) -> etree._Element | None:
     """Return the first ``p``, ``header`` or ``img`` of the body (Req 10.5, 10.6)."""
-    return next((e for e in body.iter() if _name(e) in {"p", "header", "img"}), None)
+    return next(
+        (e for e in body.iter() if localname(e) in {"p", "header", "img"}), None
+    )
 
 
 def _title_text(root: etree._Element) -> str:
     """Return the text of the Title_Element, or "" (Req 10.7)."""
-    head = next((c for c in _children(root) if _name(c) == "head"), None)
+    head = next((c for c in children(root) if localname(c) == "head"), None)
     if head is None:
         return ""
-    title = next((c for c in _children(head) if _name(c) == "title"), None)
+    title = next((c for c in children(head) if localname(c) == "title"), None)
     return _text_of(title) if title is not None else ""
 
 
@@ -348,18 +353,18 @@ def _headings(body: etree._Element) -> list[etree._Element]:
     return [
         h
         for h in body.iter()
-        if _name(h) in _HEADINGS
-        and not any(_name(a) == "hgroup" for a in h.iterancestors())
+        if localname(h) in _HEADINGS
+        and not any(localname(a) == "hgroup" for a in h.iterancestors())
     ]
 
 
 def _has_half_title(body: etree._Element) -> bool:
     """Tell whether a ``halftitlepage`` section is under ``frontmatter``."""
     return any(
-        "halftitlepage" in _tokens(s)
-        and any("frontmatter" in _tokens(a) for a in s.iterancestors())
+        "halftitlepage" in epub_types(s)
+        and any("frontmatter" in epub_types(a) for a in s.iterancestors())
         for s in body.iter()
-        if _name(s) in _SECTIONS
+        if localname(s) in _SECTIONS
     )
 
 
@@ -397,8 +402,8 @@ def _landmarks(
     work = next(
         (
             text
-            for e in project.metadata_tree.getroot().iter(f"{{{_DC}}}title")
-            if (text := _XML_WS.sub(" ", str(e.xpath("string()"))).strip())
+            for e in project.metadata_tree.getroot().iter(f"{{{DC_NAMESPACE}}}title")
+            if (text := XML_WS.sub(" ", str(e.xpath("string()"))).strip())
         ),
         "",
     )
@@ -406,11 +411,11 @@ def _landmarks(
     has_body = False
     for path, root, body, _scan_result in files:
         first = next(
-            (c for c in _children(body) if _name(c) in {*_SECTIONS, "nav"}), None
+            (c for c in children(body) if localname(c) in {*_SECTIONS, "nav"}), None
         )
         if first is None:
             raise BuildError(_("error.no-landmark-source").format(path=path))
-        tokens = (first.get(_EPUB_TYPE) or body.get(_EPUB_TYPE) or "").split()
+        tokens = split_tokens(first.get(EPUB_TYPE) or body.get(EPUB_TYPE) or "")
         if not tokens or (len(tokens) == 1 and tokens[0] in _MATTER):
             continue
         kept = [tok for tok in tokens if tok not in _MATTER]
@@ -418,7 +423,7 @@ def _landmarks(
         title = _title_text(root)
         if "titlepage" in tokens:
             result.append(Landmark("titlepage", href, strings["title-titlepage"]))
-        elif any("bodymatter" in _tokens(e) for e in body.iter()):
+        elif any("bodymatter" in epub_types(e) for e in body.iter()):
             if not has_body:
                 has_body = True
                 result.append(Landmark("bodymatter", href, work or title))
@@ -450,7 +455,7 @@ def _collect_files(
         body = _body(root)
         if body is None:
             raise BuildError(_("error.no-body").format(path=path))
-        files.append((path, root, body, _scan(path, tree)))
+        files.append((path, root, body, scan(path, tree)))
     return files
 
 
@@ -508,10 +513,10 @@ def generate_toc(
     Raises:
         BuildError: Any guard of Req 10.2, 10.3, 10.5 to 10.7, 10.9, 11.2, 11.10.
     """
-    lang = _book_language(project)
+    lang = book_language(project)
     toc = toc_path(project, ns=_NS)
     _check_toc_file(toc)
-    sep = "\u00a0: " if lang == "fr" else ": "
+    sep = subtitle_separator(lang)
     word = strings.get("toc-epigraph")
     epigraph = re.compile(rf"{re.escape(word)} [IVX]+") if word else None
 
@@ -526,9 +531,9 @@ def generate_toc(
     items: list[TocItem] = []
     levels: dict[str, int] = {}
     boost = 0
-    for path, root, body, scan in files:
-        matter = scan.matter if scan else "body"
-        kinds = scan.kinds if scan else frozenset()
+    for path, root, body, spine_file in files:
+        matter = spine_file.matter if spine_file else "body"
+        kinds = spine_file.kinds if spine_file else frozenset()
         for index, (anchor, entry, heading) in enumerate(_sources(path, root, body)):
             if "titlepage" in kinds:
                 entry = EntryText(strings["title-titlepage"])
@@ -543,7 +548,7 @@ def generate_toc(
             expanded = heading is not None and (
                 heading.get("hidden") is not None
                 or entry.ordinal
-                or bool(_DIVISIONS & set(_tokens(outer)))
+                or bool(_DIVISIONS & set(epub_types(outer)))
             )
             href = _relative_href(path, toc.parent)
             if own_id and (index > 0 or single_body):

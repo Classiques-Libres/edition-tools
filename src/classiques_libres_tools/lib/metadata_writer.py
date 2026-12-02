@@ -19,6 +19,9 @@ from pathlib import Path
 
 from lxml import etree
 
+from classiques_libres_tools.i18n import I18n
+from classiques_libres_tools.lib.cleaner import format_markup
+from classiques_libres_tools.lib.css_formatter import format_css
 from classiques_libres_tools.lib.errors import DraftBuilderError
 from classiques_libres_tools.lib.licenses import (
     DEFAULT_LICENSE,
@@ -29,11 +32,12 @@ from classiques_libres_tools.lib.licenses import (
 )
 from classiques_libres_tools.lib.template_strings import load_strings
 from classiques_libres_tools.lib.typography.registry import apply_typography
-from classiques_libres_tools.lib.xml_writer import parse_xml, write_xml_file
+from classiques_libres_tools.lib.xhtml import XHTML_NAMESPACE
+from classiques_libres_tools.lib.xml_writer import parse_xml
 
-XHTML_NS = "http://www.w3.org/1999/xhtml"
-OPF_NS = "http://www.idpf.org/2007/opf"
-XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
+t = I18n("create-draft", None)
+_ = t.gettranslation
+
 _PLACEHOLDER_RE = re.compile(r"\{\{([A-Z_]+|T:[^{}]+)\}\}")
 
 # Templates written under ``text/`` (all but toc.xhtml and content.opf).
@@ -63,6 +67,20 @@ class DraftMetadata:
 def _load(name: str) -> bytes:
     """Return the bytes of the packaged template ``name``."""
     return (files("classiques_libres_tools") / "data" / "templates" / name).read_bytes()
+
+
+def _write_markup(path: Path, root: etree._Element) -> None:
+    """Write ``root`` to ``path`` in ``clean``'s formatted output.
+
+    The tree is serialized then re-parsed by ``format_markup`` (rules chosen by
+    the ``path`` suffix), so the template's leading comment is dropped and
+    ``clean`` leaves the file unchanged.
+
+    Raises:
+        CleanError: If the markup cannot be formatted.
+    """
+    text = format_markup(etree.tostring(root, encoding="unicode"), path=path)
+    path.write_bytes(text.encode("utf-8"))
 
 
 def _parse_template(name: str) -> etree._Element:
@@ -111,7 +129,7 @@ def _fill(
         if name.startswith("T:"):
             key = name[2:]
             if key not in strings:
-                raise DraftBuilderError(f"Unresolved template string key: {key}")
+                raise DraftBuilderError(_("error.unresolved-key").format(key=key))
             return apply_typography(language_tag, strings[key])
         return values[name]
 
@@ -182,18 +200,20 @@ def write_metadata_files(epub_dir: Path, metadata: DraftMetadata) -> None:
     css_dir.mkdir(parents=True, exist_ok=True)
     values = _values(metadata)
 
-    write_xml_file(epub_dir / "content.opf", _opf_with_authors(metadata, values))
+    _write_markup(epub_dir / "content.opf", _opf_with_authors(metadata, values))
 
     toc = _render("toc.xhtml", metadata)
     _fill(toc, values, metadata)
-    write_xml_file(epub_dir / "toc.xhtml", toc)
+    _write_markup(epub_dir / "toc.xhtml", toc)
 
     for name in _TEXT_TEMPLATES:
         root = _render(f"{name}.xhtml", metadata)
         _fill(root, values, metadata)
-        write_xml_file(text_dir / f"{name}.xhtml", root)
+        _write_markup(text_dir / f"{name}.xhtml", root)
 
-    (css_dir / "core.css").write_bytes(_load("core.css").replace(b"\r\n", b"\n"))
+    css_path = css_dir / "core.css"
+    css = format_css(_load("core.css").decode("utf-8"), path=css_path)
+    css_path.write_bytes(css.encode("utf-8"))
 
 
 def write_body(
@@ -213,15 +233,17 @@ def write_body(
     root = _parse_template("body.xhtml")
     _fill(root, _values(metadata), metadata)
     if body_xhtml:
-        wrapper = parse_xml(f'<body xmlns="{XHTML_NS}">{body_xhtml}</body>'.encode())
-        body = root.find(f"{{{XHTML_NS}}}body")
+        wrapper = parse_xml(
+            f'<body xmlns="{XHTML_NAMESPACE}">{body_xhtml}</body>'.encode()
+        )
+        body = root.find(f"{{{XHTML_NAMESPACE}}}body")
         for stub in list(body):
             body.remove(stub)  # drop the template's stub section
         body.text = wrapper.text
         body.extend(list(wrapper))
     text_dir = epub_dir / "text"
     text_dir.mkdir(parents=True, exist_ok=True)
-    write_xml_file(text_dir / "body.xhtml", root)
+    _write_markup(text_dir / "body.xhtml", root)
 
 
 def write_mimetype(directory: Path) -> None:
@@ -232,4 +254,4 @@ def write_mimetype(directory: Path) -> None:
 def write_container(meta_inf_dir: Path) -> None:
     """Write ``container.xml`` into ``meta_inf_dir`` (created if missing)."""
     meta_inf_dir.mkdir(parents=True, exist_ok=True)
-    write_xml_file(meta_inf_dir / "container.xml", _parse_template("container.xml"))
+    _write_markup(meta_inf_dir / "container.xml", _parse_template("container.xml"))

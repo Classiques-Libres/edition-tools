@@ -73,3 +73,16 @@ def test_runner_exit_codes(
     proc = run_pytest("-rf", cwd=tmp_path)
     assert proc.returncode == code, proc.stdout + proc.stderr
     assert expected in proc.stdout
+
+
+def test_package_metadata() -> None:
+    """License matches the SPDX headers, real description, exact ruff pin.
+
+    **Validates: Requirements 2.4, 2.5, 2.6**
+    """
+    data = load_pyproject()
+    project = data["project"]
+    assert project["license"] == "GPL-3.0-only"
+    assert project["description"].strip()
+    assert project["description"] != "Add your description here"
+    assert "ruff==0.17.6" in data["dependency-groups"]["dev"]

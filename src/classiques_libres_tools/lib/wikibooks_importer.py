@@ -10,12 +10,15 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from lxml import etree
 
+from classiques_libres_tools.i18n import I18n
 from classiques_libres_tools.lib import http_client
 from classiques_libres_tools.lib.errors import ImporterError
 from classiques_libres_tools.lib.gutenberg_importer import ImportResult
 from classiques_libres_tools.lib.html_cleaner import clean_wikibooks_html
 
 logger = logging.getLogger(__name__)
+t = I18n("create-draft", None)
+_ = t.gettranslation
 
 _SUFFIX = ".wikibooks.org"
 
@@ -55,7 +58,7 @@ def import_wikibooks(url: str) -> ImportResult:
     """
     title = page_title(url)
     if title is None:
-        raise ImporterError(f"Not a Wikibooks page URL: {url}")
+        raise ImporterError(_("error.not-wikibooks-url").format(url=url))
     host = urlsplit(url.strip()).hostname
     api = (
         f"https://{host}/w/api.php?action=parse&format=json&formatversion=2"
@@ -65,21 +68,23 @@ def import_wikibooks(url: str) -> ImportResult:
     try:
         data = json.loads(raw)
     except ValueError as e:
-        raise ImporterError(f"Invalid Wikibooks API response for {url}: {e}") from e
+        raise ImporterError(
+            _("error.wikibooks-invalid").format(url=url, reason=e)
+        ) from e
     if not isinstance(data, dict):
-        raise ImporterError(f"Invalid Wikibooks API response for {url}")
+        raise ImporterError(_("error.wikibooks-invalid-type").format(url=url))
     if "error" in data:
         err = data["error"]
         info = err.get("info") or err.get("code") if isinstance(err, dict) else err
-        raise ImporterError(f"Wikibooks API error for {url}: {info}")
+        raise ImporterError(_("error.wikibooks-api").format(url=url, reason=info))
     parse = data.get("parse")
     html_text = parse.get("text") if isinstance(parse, dict) else None
     if not isinstance(html_text, str):
-        raise ImporterError(f"Wikibooks page not found or invalid response: {url}")
+        raise ImporterError(_("error.wikibooks-not-found").format(url=url))
     try:
         body = clean_wikibooks_html(html_text).strip()
     except (ValueError, etree.LxmlError) as e:
-        raise ImporterError(f"Invalid HTML in Wikibooks page {url}: {e}") from e
+        raise ImporterError(_("error.wikibooks-html").format(url=url, reason=e)) from e
     if not body:
-        raise ImporterError(f"Imported Wikibooks content is empty: {url}")
+        raise ImporterError(_("error.wikibooks-empty").format(url=url))
     return ImportResult(body_xhtml=body, source_url=url)

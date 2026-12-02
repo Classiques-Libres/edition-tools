@@ -14,6 +14,13 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
+from hypothesis import settings
+
+# Under pytest-xdist, CPU contention between workers can trip Hypothesis'
+# 200 ms deadline; drop it there only. Serial runs keep the default profile.
+if os.environ.get("PYTEST_XDIST_WORKER"):
+    settings.register_profile("xdist", deadline=None)
+    settings.load_profile("xdist")
 
 # Module-level ``I18n`` objects fix their language at import time, so pin the
 # locale to English before the package is imported (the ``fixed_locale``
@@ -120,10 +127,16 @@ def make_command() -> Callable[..., type[Command]]:
 
 
 def _run(
-    args: list[str], cwd: Path | None, timeout: float
+    args: list[str],
+    cwd: Path | None,
+    timeout: float,
+    env: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
-    """Run a Python subprocess with UTF-8 output, no shell, and a timeout."""
-    env = {**os.environ, "PYTHONUTF8": "1", "LC_ALL": "C.UTF-8"}
+    """Run a Python subprocess with UTF-8 output, no shell, and a timeout.
+
+    ``env`` entries override the defaults (e.g. a different ``LC_ALL``).
+    """
+    env = {**os.environ, "PYTHONUTF8": "1", "LC_ALL": "C.UTF-8", **(env or {})}
     return subprocess.run(
         [sys.executable, *args],
         capture_output=True,
@@ -141,10 +154,10 @@ def run_cli() -> Callable[..., subprocess.CompletedProcess[str]]:
     """Return a runner for `python -m classiques_libres_tools.cli *args`."""
 
     def runner(
-        *args: str, timeout: float = DEFAULT_TIMEOUT
+        *args: str, timeout: float = DEFAULT_TIMEOUT, env: dict[str, str] | None = None
     ) -> subprocess.CompletedProcess[str]:
-        """Run the CLI module in a subprocess."""
-        return _run(["-m", "classiques_libres_tools.cli", *args], None, timeout)
+        """Run the CLI module in a subprocess, with optional env overrides."""
+        return _run(["-m", "classiques_libres_tools.cli", *args], None, timeout, env)
 
     return runner
 

@@ -24,7 +24,8 @@ from classiques_libres_tools import cli
 from classiques_libres_tools.commands import interactive_replace as module
 from classiques_libres_tools.commands.command import CMD_REGISTRY
 from classiques_libres_tools.commands.interactive_replace import InteractiveReplace
-from classiques_libres_tools.lib import batch, cleaner, interactive_replacer
+from classiques_libres_tools.lib import batch, interactive_replacer
+from classiques_libres_tools.lib import files as file_io
 
 RunCli = Callable[..., CompletedProcess[str]]
 
@@ -601,7 +602,7 @@ def test_write_failure_stops_run(
             raise OSError(28, "No space left on device")
         original(src, dst)
 
-    monkeypatch.setattr(cleaner.os, "replace", replace)
+    monkeypatch.setattr(file_io.os, "replace", replace)
     result = run("a", "b", str(tmp_path), answers="y\ny\ny\n")
     monkeypatch.undo()
     assert result.status == 1

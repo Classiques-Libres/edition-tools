@@ -9,15 +9,21 @@ import re
 from pathlib import Path
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 from lxml import etree
 
 from classiques_libres_tools.i18n import MISSING_TRANSLATION
-from classiques_libres_tools.lib import typographer
+from classiques_libres_tools.lib import semanticator, typographer
+from classiques_libres_tools.lib.cleaner import is_mixed
 from classiques_libres_tools.lib.typographer import (
     _write_back,
     collect_block,
+    is_protected,
+    language,
     root_language,
     typogrify_tree,
+    walk_blocks,
 )
 from classiques_libres_tools.lib.typography.tracked import (
     SUP_CLOSE,
@@ -296,3 +302,176 @@ def test_root_language_semanticate_namespace(monkeypatch: pytest.MonkeyPatch):
         ("warning.no-language", "semanticate"),
         ("warning.language-conflict", "semanticate"),
     ]
+
+
+# --- code-quality-refactor: preservation oracle (task 2) ---------------------
+# Copies of F's two block walkers (``typographer._walk`` and
+# ``semanticator._walk``), recording the visited Block_Text roots instead of
+# processing them. Task 4.12 replaces both with ``typographer.walk_blocks`` and
+# adds the property comparing them. They use only public names that stay
+# (``is_mixed``, ``is_protected``, ``language``); ``_old_is_semantic`` is inlined
+# (Epub_Type split on XML whitespace, as F's ``semanticator._tokens``).
+
+_OPS_TYPE = "{http://www.idpf.org/2007/ops}type"
+Visited = list[tuple[etree._Element, str | None]]
+
+
+def _old_typographer_walk(
+    element: etree._Element, inherited: str | None, visited: Visited
+) -> bool:
+    """Walk as F's ``typographer._walk`` did, recording ``(root, lang)``."""
+    if is_protected(element):
+        return False
+    lang = language(element, inherited)
+    if is_mixed(element):
+        visited.append((element, lang))
+        return False
+    changed = False
+    for child in element:
+        if isinstance(child.tag, str):
+            changed |= _old_typographer_walk(child, lang, visited)
+    return changed
+
+
+def _old_is_semantic(element: etree._Element) -> bool:
+    """Tell whether an element is an ``abbr`` or a ``z3998:roman`` (F's copy)."""
+    tokens = set(re.split(r"[ \t\r\n]+", element.get(_OPS_TYPE, ""))) - {""}
+    return etree.QName(element).localname == "abbr" or "z3998:roman" in tokens
+
+
+def _old_semanticator_walk(
+    element: etree._Element, inherited: str | None, visited: Visited
+) -> bool:
+    """Walk as F's ``semanticator._walk`` did, recording ``(root, lang)``."""
+    if is_protected(element) or _old_is_semantic(element):
+        return False
+    lang = language(element, inherited)
+    if is_mixed(element):
+        visited.append((element, lang))
+        return False
+    changed = False
+    for child in element.iterchildren(etree.Element):
+        changed |= _old_semanticator_walk(child, lang, visited)
+    return changed
+
+
+_WALK_DOCUMENT = f"""<html xmlns="{XHTML}" xmlns:epub="http://www.idpf.org/2007/ops"
+ xml:lang="fr">
+<head><title>t</title></head>
+<body>
+<!-- c -->
+<section lang="en">
+<p>One <i xml:lang="de">zwei</i></p>
+<pre>code</pre>
+<div>
+<blockquote xml:lang="">
+<p>x</p>
+</blockquote>
+<?pi x?>
+<span epub:type="z3998:roman">IV</span>
+<abbr>M.</abbr>
+<div>Mixed <p>inner</p></div>
+</div>
+</section>
+<p>Fin.</p>
+</body>
+</html>
+"""
+"""Nested sections, protected, Semantic_Elements, languages, comments, PIs."""
+
+
+def _walk_new(
+    element: etree._Element, inherited: str | None, *, semantic: bool
+) -> tuple[Visited, bool]:
+    """Run ``walk_blocks`` as typographer or semanticator call it, recording roots.
+
+    The action reports a change for ``en`` roots only, so the ``changed``
+    aggregation is checked too.
+    """
+    visited: Visited = []
+
+    def action(root: etree._Element, lang: str | None) -> bool:
+        """Record the Block_Text root; report a change for ``en``."""
+        visited.append((root, lang))
+        return lang == "en"
+
+    if semantic:
+        changed = walk_blocks(element, inherited, action, skip=semanticator._skip)
+    else:
+        changed = walk_blocks(element, inherited, action)
+    return visited, changed
+
+
+def test_walk_blocks_on_fixed_document() -> None:
+    """Both walks visit the expected roots of a hand-written document."""
+    root = etree.fromstring(_WALK_DOCUMENT)
+    body = root.find(f"{{{XHTML}}}body")
+    old: Visited = []
+    _old_typographer_walk(root, None, old)
+    assert _walk_new(root, None, semantic=False)[0] == old
+    assert len(old) >= 5
+    old = []
+    _old_semanticator_walk(body, "fr", old)
+    assert _walk_new(body, "fr", semantic=True)[0] == old
+    assert len(old) == 4  # the roman span and the abbr are Semantic_Elements
+
+
+_LANG_ATTRS = st.sampled_from(
+    ["", ' lang="en"', ' xml:lang="fr"', ' xml:lang=""', ' lang="de" xml:lang="en"']
+)
+_EPUB_ATTRS = st.sampled_from(
+    [
+        "",
+        ' epub:type="z3998:roman"',
+        ' epub:type=" z3998:roman\t"',
+        ' epub:type="noteref z3998:roman"',
+        ' epub:type="z3998:roman\u00a0x"',
+        ' epub:type="chapter"',
+    ]
+)
+_WALK_TAGS = st.sampled_from(
+    ["section", "div", "p", "blockquote", "i", "em", "span", "abbr", "pre", "code"]
+)
+_WALK_LEAVES = st.sampled_from(
+    ["", "x", " ", "\n\t", "<!-- c -->", "<?pi x?>", "<br/>"]
+)
+
+
+@st.composite
+def _walk_element(draw: st.DrawFn, children: st.SearchStrategy[str]) -> str:
+    """Draw one element with optional language and Epub_Type attributes."""
+    tag = draw(_WALK_TAGS)
+    content = "".join(draw(st.lists(children, max_size=4)))
+    return f"<{tag}{draw(_LANG_ATTRS)}{draw(_EPUB_ATTRS)}>{content}</{tag}>"
+
+
+_walk_bodies = st.lists(
+    st.recursive(_WALK_LEAVES, _walk_element, max_leaves=12), max_size=5
+).map(
+    lambda items: (
+        f'<html xmlns="{XHTML}" xmlns:epub="http://www.idpf.org/2007/ops"'
+        f' xml:lang="fr"><head><title>t</title></head><body>{"".join(items)}'
+        "</body></html>"
+    )
+)
+
+
+# Feature: code-quality-refactor, Property 8: Shared helpers equal the code they replace
+@settings(max_examples=100, deadline=None)
+@given(_walk_bodies)
+def test_walk_blocks_matches_old_walkers_property(markup: str) -> None:
+    """``walk_blocks`` visits F's roots, in F's order, with F's languages.
+
+    **Validates: Requirements 3.8**
+    """
+    root = etree.fromstring(markup)
+    body = root.find(f"{{{XHTML}}}body")
+    for start, inherited, semantic, old_walk in (
+        (root, None, False, _old_typographer_walk),
+        (body, "fr", True, _old_semanticator_walk),
+    ):
+        old: Visited = []
+        old_walk(start, inherited, old)
+        visited, changed = _walk_new(start, inherited, semantic=semantic)
+        assert visited == old
+        assert changed == any(lang == "en" for _root, lang in old)

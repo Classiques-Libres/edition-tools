@@ -1,9 +1,9 @@
 [project]
 name = "classiques-libres-tools"
 version = "0.1.0"
-description = "Add your description here"
+description = "CLI toolbox to produce Classiques Libres ebooks (French public-domain classics, EPUB)"
 readme = "README.md"
-license = "GPL-3.0-or-later"
+license = "GPL-3.0-only"
 license-files = ["LICENSE"]
 keywords = ["ebook", "epub"]
 authors = [
@@ -48,7 +48,8 @@ build-backend = "uv_build"
 dev = [
   "hypothesis==6.170.26",
   "pytest==9.2.0",
-  "ruff>=0.17.6",
+  "pytest-xdist==3.8.0",
+  "ruff==0.17.6",
 ]
 
 [tool.pytest.ini_options]

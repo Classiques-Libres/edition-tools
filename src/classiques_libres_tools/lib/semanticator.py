@@ -27,11 +27,21 @@ from classiques_libres_tools.lib.typographer import (
     collect_block,
     is_protected,
     language,
-    localname,
     root_language,
+    walk_blocks,
 )
 from classiques_libres_tools.lib.typography.french import SR
 from classiques_libres_tools.lib.typography.tracked import TrackedText
+from classiques_libres_tools.lib.xhtml import (
+    EPUB_TYPE,
+    OPS_NAMESPACE,
+    XHTML_NAMESPACE,
+    XML_LANG,
+    epub_types,
+    fix_epub_namespace,
+    localname,
+    split_tokens,
+)
 
 logger = logging.getLogger(__name__)
 t = I18n("semanticate", None)
@@ -39,15 +49,10 @@ _ = t.gettranslation
 
 NS = "semanticate"
 
-OPS_NAMESPACE = "http://www.idpf.org/2007/ops"
-EPUB_TYPE = f"{{{OPS_NAMESPACE}}}type"
-XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml"
 _BODY = f"{{{XHTML_NAMESPACE}}}body"
 
 IGNORED_TYPES = frozenset({"imprint", "copyright-page", "toc", "loi"})
 """Epub_Type tokens of an Ignored_File, compared case-sensitively (Req 2.3)."""
-
-_XML_WHITESPACE_RUN = re.compile(r"[ \t\r\n]+")
 
 _NOT_ACRONYM = frozenset({"z3998:acronym", "z3998:initialism", "z3998:place", "se:era"})
 """Epub_Type tokens that block ``z3998:acronym`` (Req 9.2)."""
@@ -75,7 +80,7 @@ _BEFORE_NUMBER = frozenset(
 
 def _tokens(element: etree._Element) -> set[str]:
     """Return the Epub_Type tokens of an element (split on XML_Whitespace)."""
-    return set(_XML_WHITESPACE_RUN.split(element.get(EPUB_TYPE, ""))) - {""}
+    return set(epub_types(element))
 
 
 def _body(root: etree._Element) -> etree._Element | None:
@@ -219,10 +224,9 @@ def _splice(block: Block, edits: list[Edit]) -> bool:
         by_owner.setdefault(text.meta[edit.start].owner, []).append(edit)
     namespace = etree.QName(block.nodes[0][0]).namespace
     for owner, node_edits in by_owner.items():
-        first = next(i for i, m in enumerate(text.meta) if m.owner == owner)
-        value = "".join(
-            c for c, m in zip(text.text, text.meta, strict=True) if m.owner == owner
-        )
+        # The rules never rewrite text.text, so the collected span is the owner's run.
+        first, end = block.spans[owner]
+        value = text.text[first:end]
         # Sequence of plain strings and element Pieces, adjacent plain merged.
         sequence: list[str | Piece] = [""]
         pos = 0
@@ -246,7 +250,7 @@ def _splice(block: Block, edits: list[Edit]) -> bool:
             if piece.epub_type:
                 new.set(EPUB_TYPE, " ".join(piece.epub_type))
             if piece.xml_lang is not None:
-                new.set("{http://www.w3.org/XML/1998/namespace}lang", piece.xml_lang)
+                new.set(XML_LANG, piece.xml_lang)
             new.text = piece.text
             new.tail = tail or None
             parent.insert(index, new)
@@ -267,27 +271,21 @@ def _process_block(block: Block, ineligible: frozenset[int]) -> bool:
     return _splice(block, _plan(block, ineligible))
 
 
-def _walk(element: etree._Element, inherited: str | None) -> bool:
-    """Find the Block_Text roots below ``element`` and process them.
-
-    Protected_Elements and Semantic_Elements are skipped with their descendants
-    (Req 3.3, 3.4); comments and processing instructions are ignored.
+def _semanticate_block(element: etree._Element, lang: str | None) -> bool:
+    """Collect the Block_Text rooted at ``element`` and semanticate it.
 
     Returns:
         True if any node changed.
     """
-    if is_protected(element) or _is_semantic(element):
-        return False
-    lang = language(element, inherited)
-    if is_mixed(element):
-        block = collect_block(element, lang)
-        # Contract of lib/semantics: ordinal_sup_follows reads text.nodes.
-        block.text.nodes = block.nodes
-        return _process_block(block, _mark_semantic(block))
-    changed = False
-    for child in element.iterchildren(etree.Element):
-        changed |= _walk(child, lang)
-    return changed
+    block = collect_block(element, lang)
+    # Contract of lib/semantics: ordinal_sup_follows reads text.nodes.
+    block.text.nodes = block.nodes
+    return _process_block(block, _mark_semantic(block))
+
+
+def _skip(element: etree._Element) -> bool:
+    """Tell whether the walk skips ``element``: Protected or Semantic (Req 3.3, 3.4)."""
+    return is_protected(element) or _is_semantic(element)
 
 
 def _is_upper(char: str) -> bool:
@@ -305,56 +303,44 @@ def _add_token(element: etree._Element, name: str, token: str) -> bool:
         True if the attribute changed.
     """
     value = element.get(name, "")
-    if token in _XML_WHITESPACE_RUN.split(value):
+    if token in split_tokens(value):
         return False
     element.set(name, f"{value} {token}" if value.strip(" \t\r\n") else token)
     return True
 
 
-def _ends_clause(after: str, next_form: bool) -> bool:
-    """Tell whether the characters after an ``abbr`` end its clause (Req 9.3).
+def _ends_clause(text: str, pos: int, next_form: bool) -> bool:
+    """Tell whether ``text[pos:]``, the characters after an ``abbr``, end its clause.
 
     Form (a): an optional U+201D, U+2019 or ``»`` (Space_Run allowed before ``»``),
     then the end of the Block_Text. Form (b), only checked when ``next_form``: a
     Space_Run, an optional U+201C, U+2018 or ``«`` (Space_Run allowed after ``«``),
     then an uppercase letter. A Protected_Element sentinel matches neither form
-    (Req 9.6).
+    (Req 9.3, 9.6). Matching starts at ``pos`` without slicing (the patterns use no
+    anchor or lookbehind, so the result is that of matching ``text[pos:]``).
     """
-    if _EOC_END.fullmatch(after):
+    if _EOC_END.fullmatch(text, pos):
         return True
     if not next_form:
         return False
-    m = _EOC_NEXT.match(after)
-    return m is not None and m.end() < len(after) and _is_upper(after[m.end()])
+    m = _EOC_NEXT.match(text, pos)
+    return m is not None and m.end() < len(text) and _is_upper(text[m.end()])
 
 
-def _after(block: Block | None, abbr: etree._Element) -> str:
-    """Return the characters of the Block_Text after ``abbr`` ("" if none).
-
-    The offset of the ``abbr`` tail node is the length of every earlier node plus
-    the sentinels (one before the tail of each Protected_Element or ``br``) up to
-    and including that node, as laid out by ``collect_block``.
-    """
-    if block is None or (abbr, "tail") not in block.nodes:
-        return ""
-    k = block.nodes.index((abbr, "tail"))
-    offset = (
-        sum(
-            len(unicodedata.normalize("NFC", value or ""))
-            for value in block.originals[:k]
-        )
-        + sum(
-            kind == "tail"
-            and isinstance(element.tag, str)  # comments and PIs have no sentinel
-            and (is_protected(element) or localname(element) == "br")
-            for element, kind in block.nodes[: k + 1]
-        )
-    )
-    return block.text.text[offset:]
+def _tail_starts(block: Block) -> dict[etree._Element, int]:
+    """Map each element owning a tail node of ``block`` to its Block_Text offset."""
+    return {
+        element: start
+        for (element, kind), (start, _end) in zip(block.nodes, block.spans, strict=True)
+        if kind == "tail"
+    }
 
 
-def _complete_abbr(abbr: etree._Element, block: Block | None) -> bool:
+def _complete_abbr(abbr: etree._Element, block_text: str, pos: int) -> bool:
     """Add the Req 9.1 to 9.3 tokens to one ``abbr`` whose guards hold.
+
+    ``block_text[pos:]`` are the characters of the Block_Text after the ``abbr``
+    (empty when it has no tail node: no Block_Text, or the ``abbr`` is its root).
 
     Returns:
         True if an attribute changed.
@@ -379,7 +365,7 @@ def _complete_abbr(abbr: etree._Element, block: Block | None) -> bool:
     if len(text) >= 2 and all(_is_upper(c) for c in text) and not tokens & _NOT_ACRONYM:
         changed |= _add_token(abbr, EPUB_TYPE, "z3998:acronym")
     next_form = "z3998:name-title" not in _tokens(abbr) and text not in _BEFORE_NUMBER
-    if text.endswith(".") and _ends_clause(_after(block, abbr), next_form):
+    if text.endswith(".") and _ends_clause(block_text, pos, next_form):
         changed |= _add_token(abbr, "class", "eoc")
     return changed
 
@@ -389,14 +375,15 @@ def _abbr_semantics(body: etree._Element, inherited: str | None) -> bool:
 
     An ``abbr`` qualifies when no element from the ``body`` down to it is a
     Protected_Element and its Element_Language has a Rule_Set. Its Block_Text is
-    rooted, as in :func:`_walk`, at the first Mixed_Content_Element of that chain;
+    rooted, as in ``walk_blocks``, at the first Mixed_Content_Element of that chain;
     each Block_Text is collected once. Only attributes change, so collected
     Block_Texts stay valid. Being additive and guarded, the pass is idempotent.
 
     Returns:
         True if any attribute changed.
     """
-    blocks: dict[etree._Element, Block] = {}
+    # Per collected root: its Block_Text and the offset of each tail owner.
+    blocks: dict[etree._Element, tuple[str, dict[etree._Element, int]]] = {}
     changed = False
     for abbr in body.iter("{*}abbr"):
         chain = [abbr]
@@ -413,38 +400,17 @@ def _abbr_semantics(body: etree._Element, inherited: str | None) -> bool:
         if rule_key(lang) is None:
             continue
         index = next((i for i, e in enumerate(chain) if is_mixed(e)), None)
-        block = None
+        block_text, pos = "", 0
         if index is not None:
             root = chain[index]
             if root not in blocks:
-                blocks[root] = collect_block(root, langs[index])
-            block = blocks[root]
-        changed |= _complete_abbr(abbr, block)
+                block = collect_block(root, langs[index])
+                blocks[root] = (block.text.text, _tail_starts(block))
+            text, tails = blocks[root]
+            if abbr in tails:
+                block_text, pos = text, tails[abbr]
+        changed |= _complete_abbr(abbr, block_text, pos)
     return changed
-
-
-def _fix_epub_namespace(tree: etree._ElementTree) -> None:
-    """Bind ``epub`` to the OPS_Namespace once, on the root (Req 3.9, 10.6).
-
-    lxml declares a fresh prefix (``ns0``) on an element that gets an
-    ``epub:type`` outside the scope of an ``epub`` binding. Only then,
-    ``cleanup_namespaces`` moves one ``xmlns:epub`` to the root and renames those
-    prefixes; every other declared prefix is kept, so unused declarations stay.
-    """
-    elements = list(tree.getroot().iter(etree.Element))
-    if all(
-        e.nsmap.get("epub") == OPS_NAMESPACE for e in elements if EPUB_TYPE in e.attrib
-    ):
-        return
-    keep = {
-        prefix
-        for e in elements
-        for prefix, uri in e.nsmap.items()
-        if prefix is not None and (uri != OPS_NAMESPACE or prefix == "epub")
-    }
-    etree.cleanup_namespaces(
-        tree, top_nsmap={"epub": OPS_NAMESPACE}, keep_ns_prefixes=sorted(keep)
-    )
 
 
 def semanticate_tree(tree: etree._ElementTree, *, path: Path) -> bool:
@@ -475,8 +441,8 @@ def semanticate_tree(tree: etree._ElementTree, *, path: Path) -> bool:
     inherited = None
     for ancestor in reversed(list(body.iterancestors())):
         inherited = language(ancestor, inherited)
-    changed = _walk(body, inherited)
+    changed = walk_blocks(body, inherited, _semanticate_block, skip=_skip)
     changed |= _abbr_semantics(body, inherited)
     if changed:
-        _fix_epub_namespace(tree)
+        fix_epub_namespace(tree)
     return changed

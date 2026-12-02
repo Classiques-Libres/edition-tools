@@ -19,5 +19,5 @@ uv run ruff check
 
 To run the tests:
 ```bash
-uv run pytest
+uv run pytest -n auto
 ```

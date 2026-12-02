@@ -20,7 +20,7 @@ from lxml import etree
 from classiques_libres_tools.commands import build_title as module
 from classiques_libres_tools.commands.build_title import BuildTitle
 from classiques_libres_tools.commands.command import CMD_REGISTRY
-from classiques_libres_tools.lib import cleaner
+from classiques_libres_tools.lib import files as file_io
 from classiques_libres_tools.lib.cleaner import format_tree, parse_markup
 
 XHTML = "http://www.w3.org/1999/xhtml"
@@ -334,7 +334,7 @@ def test_write_failure_on_second_file(
             raise OSError(28, "No space left on device")
         original(src, dst)
 
-    monkeypatch.setattr(cleaner.os, "replace", replace)
+    monkeypatch.setattr(file_io.os, "replace", replace)
     errors = _fails([str(tmp_path)], caplog)
     assert errors == [f"cannot write {b}: No space left on device."]
     assert _messages(caplog, "WARNING") == [f"files already rewritten: {a}."]
@@ -354,7 +354,7 @@ def test_write_failure_on_first_file(
         """Always fail."""
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(cleaner.os, "replace", replace)
+    monkeypatch.setattr(file_io.os, "replace", replace)
     assert len(_fails([str(tmp_path)], caplog)) == 1
     assert _messages(caplog, "WARNING") == ["no file was rewritten."]
     _assert_unchanged(files)

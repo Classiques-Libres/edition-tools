@@ -1,0 +1,2871 @@
+{
+ "build_title_errors": {
+  "runs": [
+   {
+    "argv": [
+     "build-title",
+     "<tmp>/one"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "<tmp>/one/a.xhtml: title: the hgroup has no ancestor section or article"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-title",
+     "<tmp>/two"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "<tmp>/two/a.xhtml: title: no title found in the hgroup"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-title",
+     "<tmp>/three"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "<tmp>/three/b.xhtml: title: the hgroup has no ancestor section or article"
+     ],
+     [
+      "WARNING",
+      "no file was rewritten."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "one/a.xhtml": "9cde4f938cd5f9792cebf90cea295233594beb33f1d60d61d7d30a57d4b526db",
+   "three/a.xhtml": "c949914ad027dd464ce3033c437f4fd2fbd4068c7373645bf45d6253804e3460",
+   "three/b.xhtml": "9cde4f938cd5f9792cebf90cea295233594beb33f1d60d61d7d30a57d4b526db",
+   "two/a.xhtml": "8777e213ed899e3c41249885198945daa92c75aeb1de01d2744d49da7331fecd"
+  }
+ },
+ "build_title_ok": {
+  "runs": [
+   {
+    "argv": [
+     "-v",
+     "build-title",
+     "<tmp>/text"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "DEBUG",
+      "Calling Command: build-title"
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/chapter.xhtml"
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/de-hgroup.xhtml"
+     ],
+     [
+      "INFO",
+      "No template strings for language 'de'; using English."
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/dedication-en.xhtml"
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/dedication-fr.xhtml"
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/en-hgroup.xhtml"
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/fr-hgroup.xhtml"
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/frontispiece.xhtml"
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/halftitle.xhtml"
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/no-title-element.xhtml"
+     ],
+     [
+      "WARNING",
+      "<tmp>/text/no-title-element.xhtml: no title element to update."
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/nolang-hgroup.xhtml"
+     ],
+     [
+      "INFO",
+      "No template strings for language ''; using English."
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/none.xhtml"
+     ],
+     [
+      "WARNING",
+      "<tmp>/text/none.xhtml: no title element found."
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/titlepage.xhtml"
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/unknown-de.xhtml"
+     ],
+     [
+      "INFO",
+      "No template strings for language 'de'; using English."
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/unknown-en.xhtml"
+     ],
+     [
+      "DEBUG",
+      "building the title of <tmp>/text/unknown-fr.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/text/chapter.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/text/de-hgroup.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/text/dedication-en.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/text/dedication-fr.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/text/en-hgroup.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/text/fr-hgroup.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/text/frontispiece.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/text/halftitle.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/text/nolang-hgroup.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/text/titlepage.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/text/unknown-de.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/text/unknown-en.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/text/unknown-fr.xhtml"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-title",
+     "<tmp>/text"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "No template strings for language 'de'; using English."
+     ],
+     [
+      "WARNING",
+      "<tmp>/text/no-title-element.xhtml: no title element to update."
+     ],
+     [
+      "INFO",
+      "No template strings for language ''; using English."
+     ],
+     [
+      "WARNING",
+      "<tmp>/text/none.xhtml: no title element found."
+     ],
+     [
+      "INFO",
+      "No template strings for language 'de'; using English."
+     ],
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "text/chapter.xhtml": "b625c47664f87d3336c6448951bd1d34dd2146da9c5bd7c8ec40bdd705e03d43",
+   "text/de-hgroup.xhtml": "243200273f72f73d5962a7cf67386939a92f05ee7455a62524ef9f2360a03d30",
+   "text/dedication-en.xhtml": "1021aafc24cb085801afc55b4cd915630ddbf8021da97ba136d34a7bab8b2543",
+   "text/dedication-fr.xhtml": "cf7f38edc3604db811b4f1f10cfcf45ef7116d55402c10d80261391fe64f420a",
+   "text/en-hgroup.xhtml": "14b0df6320991bf14671f5d10e26464b40545e17a7682e24a2e5c66ff68f01f5",
+   "text/fr-hgroup.xhtml": "1bb66738d9e9f80e929135c24b46b19f6511ddc2f9ffd8860b0c837ac29d85d7",
+   "text/frontispiece.xhtml": "b59630eab7149826550e4d0ea7f15c367a760db9f45b58fe83c6b7cb1ee8ec1f",
+   "text/halftitle.xhtml": "22da366a45c40692f86f8411afb7eac0033acf0b34c2339e3eb2c558c3ee0416",
+   "text/no-title-element.xhtml": "0b57eadc8fe42247c395709652016ee651ae7e5b24bbb6d7c92ac151b6589fb2",
+   "text/nolang-hgroup.xhtml": "e8fbc7d178fa8fc8826472345bdea49e966b3048c89535001c87fd4dd7609c34",
+   "text/none.xhtml": "464642cdc750b275c8dfdd29414a7515fbcca0fdb47e8b9920e9dfad989926d8",
+   "text/titlepage.xhtml": "d2bb642e585cffc232fa1664c98b91431061256640d9982a9be50ecf7061c555",
+   "text/unknown-de.xhtml": "2799106644babe84dbba8406b85f11f19407902c746653872d09840f3ba5e5c2",
+   "text/unknown-en.xhtml": "2d8b3289aaeb1b80de9c32a2870501089f54d124b2e3d18d7623e9bd07e409db",
+   "text/unknown-fr.xhtml": "07e1c466434efccf375ebe8f9d128ad61d6eec4026c4a592df75bb7df61887ce"
+  }
+ },
+ "build_title_stdout": {
+  "runs": [
+   {
+    "argv": [
+     "build-title",
+     "-s",
+     "<tmp>/a.xhtml"
+    ],
+    "exit": 0,
+    "stdout": "Livre : Le début\n",
+    "stderr": "",
+    "records": []
+   },
+   {
+    "argv": [
+     "build-title",
+     "-s",
+     "-n",
+     "<tmp>/b.xhtml"
+    ],
+    "exit": 0,
+    "stdout": "Book: The start",
+    "stderr": "",
+    "records": []
+   },
+   {
+    "argv": [
+     "build-title",
+     "-n",
+     "<tmp>/a.xhtml"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: classiques-libres-tools build-title [-h] [-s] [-n] targets [targets ...]\nclassiques-libres-tools build-title: error: --no-newline requires --stdout.\n",
+    "records": []
+   },
+   {
+    "argv": [
+     "build-title",
+     "-s",
+     "<tmp>/a.xhtml",
+     "<tmp>/b.xhtml"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: classiques-libres-tools build-title [-h] [-s] [-n] targets [targets ...]\nclassiques-libres-tools build-title: error: -s/--stdout accepts only one file.\n",
+    "records": []
+   },
+   {
+    "argv": [
+     "build-title",
+     "<tmp>/missing.xhtml"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "the target does not exist: <tmp>/missing.xhtml."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "c949914ad027dd464ce3033c437f4fd2fbd4068c7373645bf45d6253804e3460",
+   "b.xhtml": "bf03648e1635d1a226f3f1f06797ae5bd76c57fe9f53958869ba56fa4c6f3b3f"
+  }
+ },
+ "build_title_write_failure": {
+  "runs": [
+   {
+    "argv": [
+     "build-title",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "cannot write <tmp>/b.xhtml: Permission denied."
+     ],
+     [
+      "WARNING",
+      "files already rewritten: <tmp>/a.xhtml."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "1bb66738d9e9f80e929135c24b46b19f6511ddc2f9ffd8860b0c837ac29d85d7",
+   "b.xhtml": "c949914ad027dd464ce3033c437f4fd2fbd4068c7373645bf45d6253804e3460",
+   "c.xhtml": "c949914ad027dd464ce3033c437f4fd2fbd4068c7373645bf45d6253804e3460"
+  }
+ },
+ "clean_empty": {
+  "runs": [
+   {
+    "argv": [
+     "clean",
+     "<tmp>/a.xhtml"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "<tmp>/a.xhtml, line 1: the file is not well-formed XML: Start tag expected, '<' not found, line 1, column 56618."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "clean_invalid_utf8": {
+  "runs": [
+   {
+    "argv": [
+     "clean",
+     "<tmp>/a.xhtml"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "<tmp>/a.xhtml is not valid UTF-8 (first invalid byte at offset 6)."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "bccb9d7ee713e4f453d9124b948dc191ffede5ce7510b2b78fc1e9a7c6a3c6bb"
+  }
+ },
+ "clean_malformed": {
+  "runs": [
+   {
+    "argv": [
+     "clean",
+     "<tmp>/a.xhtml"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "<tmp>/a.xhtml, line 4: the file is not well-formed XML: Opening and ending tag mismatch: b line 4 and p, line 4, column 34."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "fd672e895ffd7ea9ced379216d3b05a6b93c1c264dead3236f9576f93681a0b0"
+  }
+ },
+ "clean_missing_target": {
+  "runs": [
+   {
+    "argv": [
+     "clean",
+     "<tmp>/missing.xhtml",
+     "<tmp>/a.xhtml"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "the target does not exist: <tmp>/missing.xhtml."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "d0bd6103721edb91e68aa795cfa67f74868b597e853a0d60bb3996ab4cf1293b"
+  }
+ },
+ "clean_ok": {
+  "runs": [
+   {
+    "argv": [
+     "clean",
+     "<tmp>/book"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file cleaned: <tmp>/book/bom.xhtml"
+     ],
+     [
+      "INFO",
+      "file cleaned: <tmp>/book/content.opf"
+     ],
+     [
+      "INFO",
+      "file cleaned: <tmp>/book/core.css"
+     ],
+     [
+      "INFO",
+      "file cleaned: <tmp>/book/crlf.xhtml"
+     ],
+     [
+      "INFO",
+      "file cleaned: <tmp>/book/entities.xhtml"
+     ],
+     [
+      "INFO",
+      "file cleaned: <tmp>/book/image.svg"
+     ],
+     [
+      "INFO",
+      "file cleaned: <tmp>/book/plain.xhtml"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "clean",
+     "<tmp>/book"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": []
+   }
+  ],
+  "files": {
+   "book/.hidden/skip.xhtml": "b76cd21f24358c3778f41dd68d27a0a9307241769074000c90fa8686ad5616d6",
+   "book/bom.xhtml": "e0b207013b70ffe101c90c9cdadda72b39d3e9780c6067bcb4423e9b9f53bbe1",
+   "book/content.opf": "5f5bc4b2af547fc4db97187382c0ee90de00374097db5537e265458e76ff56dd",
+   "book/core.css": "7098ab89b45c49746fd767451fba0e989b2ca09c4ad64643881f90f974237608",
+   "book/crlf.xhtml": "e0b207013b70ffe101c90c9cdadda72b39d3e9780c6067bcb4423e9b9f53bbe1",
+   "book/entities.xhtml": "6da0bfd6a8d37cbf453434000a9070f9089ca63ebec82540b65cfd3a600caf40",
+   "book/image.svg": "09b0a803086842a3f7aedc8599a05f31c5edfff027ad86bb07f5bb2bda039cd4",
+   "book/notes.txt": "3514cf816e5407a39cb7a1c1e1243f176dda121e06398a8934edb1dc426b0b34",
+   "book/plain.xhtml": "e0b207013b70ffe101c90c9cdadda72b39d3e9780c6067bcb4423e9b9f53bbe1"
+  }
+ },
+ "clean_quiet": {
+  "runs": [
+   {
+    "argv": [
+     "-q",
+     "clean",
+     "<tmp>"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": []
+   }
+  ],
+  "files": {
+   "a.xhtml": "e0b207013b70ffe101c90c9cdadda72b39d3e9780c6067bcb4423e9b9f53bbe1"
+  }
+ },
+ "clean_read_error_after_format_error": {
+  "runs": [
+   {
+    "argv": [
+     "clean",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "<tmp>/b.xhtml is not valid UTF-8 (first invalid byte at offset 0)."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "8c1b86155906673dab4cca6c6ef829a2dcdb2986bfa6f75576ff61dd0173ba64",
+   "b.xhtml": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89"
+  }
+ },
+ "clean_undefined_entity": {
+  "runs": [
+   {
+    "argv": [
+     "clean",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "<tmp>/b.xhtml, line 4: the file is not well-formed XML: Entity 'foo' not defined, line 4, column 17."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "d0bd6103721edb91e68aa795cfa67f74868b597e853a0d60bb3996ab4cf1293b",
+   "b.xhtml": "c7a58e098767541d10c187c663a856a7875aaf7231ff031eb2bf74a13c548000"
+  }
+ },
+ "clean_unsupported_file": {
+  "runs": [
+   {
+    "argv": [
+     "clean",
+     "<tmp>/a.txt"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "WARNING",
+      "unsupported file skipped: <tmp>/a.txt."
+     ],
+     [
+      "WARNING",
+      "no file to clean was found."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.txt": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+  }
+ },
+ "clean_verbose": {
+  "runs": [
+   {
+    "argv": [
+     "-v",
+     "clean",
+     "<tmp>"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "DEBUG",
+      "Calling Command: clean"
+     ],
+     [
+      "DEBUG",
+      "cleaning <tmp>/a.xhtml"
+     ],
+     [
+      "DEBUG",
+      "cleaning <tmp>/b.css"
+     ],
+     [
+      "INFO",
+      "file cleaned: <tmp>/a.xhtml"
+     ],
+     [
+      "INFO",
+      "file cleaned: <tmp>/b.css"
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "e0b207013b70ffe101c90c9cdadda72b39d3e9780c6067bcb4423e9b9f53bbe1",
+   "b.css": "7098ab89b45c49746fd767451fba0e989b2ca09c4ad64643881f90f974237608"
+  }
+ },
+ "clean_write_failure": {
+  "runs": [
+   {
+    "argv": [
+     "clean",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "cannot write <tmp>/b.xhtml: Permission denied."
+     ],
+     [
+      "WARNING",
+      "files already rewritten: <tmp>/a.xhtml."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "e0b207013b70ffe101c90c9cdadda72b39d3e9780c6067bcb4423e9b9f53bbe1",
+   "b.xhtml": "d0bd6103721edb91e68aa795cfa67f74868b597e853a0d60bb3996ab4cf1293b",
+   "c.xhtml": "d0bd6103721edb91e68aa795cfa67f74868b597e853a0d60bb3996ab4cf1293b"
+  }
+ },
+ "draft_en": {
+  "runs": [
+   {
+    "argv": [
+     "create-draft",
+     "--author",
+     "Mary Shelley",
+     "--author",
+     "Percy Shelley",
+     "--title",
+     "Frankenstein; or, the Modern Prometheus",
+     "--language",
+     "en-GB",
+     "--translator",
+     "Nobody",
+     "--illustrator",
+     "Somebody",
+     "--email",
+     "editor@example.org",
+     "--license",
+     "cc-by-4.0",
+     "--output-dir",
+     "<tmp>"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "Created draft in <tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus"
+     ],
+     [
+      "INFO",
+      "draft created: <tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-title",
+     "<tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/titlepage.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/uncopyright.xhtml"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-toc",
+     "<tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/toc.xhtml"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-title",
+     "<tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-toc",
+     "<tmp>/mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/mimetype": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b",
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/META-INF/container.xml": "f592a9e370836e90de654534994b41d9216b6b1f046432d4d68bebce9eb6c5a2",
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/content.opf": "63c94f1585c5773449f301e74282e10b9242ae6dd70fb81aba30a1ca722a1972",
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/css/core.css": "d726d8c1191e7b72c0c47c9698651ee4c6a0e6222d836e7e73b9ff4a40750c8a",
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/body.xhtml": "732738e2c1934e093ef09c2fe9dedc5256b7ded2abf2ffa6a1fd4e3f312e2ff4",
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/colophon.xhtml": "3c8998d91eb6d8a512ccd0374cb4754e3e65ef060e3b7e1f01a6dd822c942e21",
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/imprint.xhtml": "ca558fe6a2b9372e4f26b9d3c1b29d9ae1b3469c1616fd622a739d95544c752e",
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/titlepage.xhtml": "f4d9cd6f05b7f7ac798d9bbb860e94a1d46d875a354973a5894cc935a669b203",
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/uncopyright.xhtml": "3a4db29d465cb8292598c4e99c961117e6f78cdbaf4977825685c9de25efd054",
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/toc.xhtml": "8b47c8d136595033d8b4e360baebf2cb4a8cf01d654106274442448e8a750b15"
+  }
+ },
+ "draft_errors": {
+  "runs": [
+   {
+    "argv": [
+     "create-draft",
+     "--title",
+     "T",
+     "--output-dir",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "missing required option(s): --author, --language."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "create-draft",
+     "--author",
+     "A",
+     "--title",
+     "T",
+     "--language",
+     "x_1",
+     "--output-dir",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "invalid --language value: 'x_1' (expected a BCP 47 language tag such as fr or en-GB)."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "create-draft",
+     "--author",
+     "A",
+     "--title",
+     "T",
+     "--language",
+     "fr",
+     "--license",
+     "gpl",
+     "--output-dir",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "invalid --license value: 'gpl' (supported: cc0-1.0, cc-by-4.0, cc-by-sa-4.0, cc-by-sa-3.0)."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "create-draft",
+     "--author",
+     "A",
+     "--title",
+     "T",
+     "--language",
+     "de",
+     "--output-dir",
+     "<tmp>"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "No template strings for language 'de'; using English."
+     ],
+     [
+      "INFO",
+      "No template strings for language 'de'; using English."
+     ],
+     [
+      "INFO",
+      "No template strings for language 'de'; using English."
+     ],
+     [
+      "INFO",
+      "No template strings for language 'de'; using English."
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
+      "No template strings for language 'de'; using English."
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
+      "No template strings for language 'de'; using English."
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
+     ],
+     [
+      "INFO",
+      "No template strings for language 'de'; using English."
+     ],
+     [
+      "INFO",
+      "Created draft in <tmp>/a_t"
+     ],
+     [
+      "INFO",
+      "draft created: <tmp>/a_t"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "create-draft",
+     "--author",
+     "A",
+     "--title",
+     "T",
+     "--language",
+     "de",
+     "--output-dir",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "Project directory already exists: <tmp>/a_t"
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a_t/mimetype": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b",
+   "a_t/src/META-INF/container.xml": "f592a9e370836e90de654534994b41d9216b6b1f046432d4d68bebce9eb6c5a2",
+   "a_t/src/epub/content.opf": "9c5d6bdfac8b02f0aa1bf4746929cd5e3f2401b2e7ed44d27c79e510361ab090",
+   "a_t/src/epub/css/core.css": "d726d8c1191e7b72c0c47c9698651ee4c6a0e6222d836e7e73b9ff4a40750c8a",
+   "a_t/src/epub/text/body.xhtml": "084ece6d38da733a64ef75d0ac3eb243b4bda7edd87331a685fc9c70f3dc027a",
+   "a_t/src/epub/text/colophon.xhtml": "f8a7582fdc3876e47ef0823e5ccd223e131ce7f4b0e3800f019a1a9eef8ef008",
+   "a_t/src/epub/text/imprint.xhtml": "4a0840c5d32fc45a0ad8658ff6930e85dfff5428c4fdef8689540a89e3204d43",
+   "a_t/src/epub/text/titlepage.xhtml": "9e5b8c8e8336c8ab7c07f1fdeebb38a7ab5a309b84a765b7dbe792a6b3fbe355",
+   "a_t/src/epub/text/uncopyright.xhtml": "8215fa6bba04c82a9bea553bef77fb14b4d0b71c311a7a923f0114e4342a9541",
+   "a_t/src/epub/toc.xhtml": "c5e465baf109b52bb31c69f35144e9bedabfdf34c766756723e137c0ef384424"
+  }
+ },
+ "draft_fr": {
+  "runs": [
+   {
+    "argv": [
+     "create-draft",
+     "--author",
+     "Victor Hugo",
+     "--title",
+     "Les Misérables : roman",
+     "--language",
+     "fr",
+     "--output-dir",
+     "<tmp>"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "Created draft in <tmp>/victor-hugo_les-miserables-roman"
+     ],
+     [
+      "INFO",
+      "draft created: <tmp>/victor-hugo_les-miserables-roman"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-title",
+     "<tmp>/victor-hugo_les-miserables-roman/src/epub/text"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/victor-hugo_les-miserables-roman/src/epub/text/imprint.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/victor-hugo_les-miserables-roman/src/epub/text/titlepage.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/victor-hugo_les-miserables-roman/src/epub/text/uncopyright.xhtml"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/victor-hugo_les-miserables-roman"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/victor-hugo_les-miserables-roman"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-toc",
+     "<tmp>/victor-hugo_les-miserables-roman"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/victor-hugo_les-miserables-roman/src/epub/toc.xhtml"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-title",
+     "<tmp>/victor-hugo_les-miserables-roman/src/epub/text"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/victor-hugo_les-miserables-roman"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/victor-hugo_les-miserables-roman"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-toc",
+     "<tmp>/victor-hugo_les-miserables-roman"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "-s",
+     "<tmp>/victor-hugo_les-miserables-roman"
+    ],
+    "exit": 0,
+    "stdout": "<manifest xmlns=\"http://www.idpf.org/2007/opf\">\n\t<item href=\"css/core.css\" id=\"core.css\" media-type=\"text/css\"/>\n\t<item href=\"text/body.xhtml\" id=\"body.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/colophon.xhtml\" id=\"colophon.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/imprint.xhtml\" id=\"imprint.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/titlepage.xhtml\" id=\"titlepage.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/uncopyright.xhtml\" id=\"uncopyright.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"toc.xhtml\" id=\"toc.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>\n</manifest>\n",
+    "stderr": "",
+    "records": []
+   },
+   {
+    "argv": [
+     "build-spine",
+     "-s",
+     "<tmp>/victor-hugo_les-miserables-roman"
+    ],
+    "exit": 0,
+    "stdout": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<spine xmlns=\"http://www.idpf.org/2007/opf\">\n\t<itemref idref=\"titlepage.xhtml\"/>\n\t<itemref idref=\"body.xhtml\"/>\n\t<itemref idref=\"imprint.xhtml\"/>\n\t<itemref idref=\"colophon.xhtml\"/>\n\t<itemref idref=\"uncopyright.xhtml\"/>\n</spine>\n",
+    "stderr": "",
+    "records": []
+   },
+   {
+    "argv": [
+     "build-toc",
+     "-s",
+     "<tmp>/victor-hugo_les-miserables-roman"
+    ],
+    "exit": 0,
+    "stdout": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\" lang=\"fr\" xml:lang=\"fr\">\n\t<head>\n\t\t<title>Les Misérables : roman</title>\n\t\t<link href=\"css/core.css\" rel=\"stylesheet\" type=\"text/css\"/>\n\t</head>\n\t<body epub:type=\"frontmatter\">\n\t\t<nav id=\"toc\" epub:type=\"toc\">\n\t\t\t<ol>\n\t\t\t\t<li>\n\t\t\t\t\t<a href=\"text/titlepage.xhtml#titlepage\">Page de titre</a>\n\t\t\t\t</li>\n\t\t\t\t<li>\n\t\t\t\t\t<a href=\"text/body.xhtml#body\">Les Misérables : roman</a>\n\t\t\t\t</li>\n\t\t\t\t<li>\n\t\t\t\t\t<a href=\"text/imprint.xhtml#imprint\">Achevé de numériser</a>\n\t\t\t\t</li>\n\t\t\t\t<li>\n\t\t\t\t\t<a href=\"text/colophon.xhtml#colophon\">Colophon</a>\n\t\t\t\t</li>\n\t\t\t\t<li>\n\t\t\t\t\t<a href=\"text/uncopyright.xhtml#uncopyright\">Domaine public</a>\n\t\t\t\t</li>\n\t\t\t</ol>\n\t\t</nav>\n\t\t<nav hidden=\"hidden\" id=\"landmarks\" epub:type=\"landmarks\">\n\t\t\t<ol>\n\t\t\t\t<li>\n\t\t\t\t\t<a href=\"text/titlepage.xhtml\" epub:type=\"titlepage\">Page de titre</a>\n\t\t\t\t</li>\n\t\t\t\t<li>\n\t\t\t\t\t<a href=\"text/body.xhtml\" epub:type=\"bodymatter\">Les Misérables : roman</a>\n\t\t\t\t</li>\n\t\t\t</ol>\n\t\t</nav>\n\t</body>\n</html>\n",
+    "stderr": "",
+    "records": []
+   }
+  ],
+  "files": {
+   "victor-hugo_les-miserables-roman/mimetype": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b",
+   "victor-hugo_les-miserables-roman/src/META-INF/container.xml": "f592a9e370836e90de654534994b41d9216b6b1f046432d4d68bebce9eb6c5a2",
+   "victor-hugo_les-miserables-roman/src/epub/content.opf": "7a984ea1efb0a1a9c9fea4c2004469e33e9eb5625a818c05af3ac58c001bb988",
+   "victor-hugo_les-miserables-roman/src/epub/css/core.css": "d726d8c1191e7b72c0c47c9698651ee4c6a0e6222d836e7e73b9ff4a40750c8a",
+   "victor-hugo_les-miserables-roman/src/epub/text/body.xhtml": "c58a381a6230036393ff89cd6e8828fb48b84a72f3d332e73a2b29aaee83eca9",
+   "victor-hugo_les-miserables-roman/src/epub/text/colophon.xhtml": "745f53efef1acbcc0b2fcaaab1e47584f6afae0411822b0bd15ac6569f8f3e18",
+   "victor-hugo_les-miserables-roman/src/epub/text/imprint.xhtml": "884e8d922c8b72d3797495502378fe5b324a724a9ae8bf3e2e2a2fc0f776d572",
+   "victor-hugo_les-miserables-roman/src/epub/text/titlepage.xhtml": "ae47c0afabfa5a4f17463c0f14ca6a1ae53867fbdf728a7da0d1d7682f55b0ff",
+   "victor-hugo_les-miserables-roman/src/epub/text/uncopyright.xhtml": "7b3271832ffa2cb19cf7c6161fc6a0f6aa7e90734e18abe0bbb72c118b812a58",
+   "victor-hugo_les-miserables-roman/src/epub/toc.xhtml": "6a76455741f5970bbb78372a9c28affa56dd47cc595f38ecbed3e5cd7ed41912"
+  }
+ },
+ "global_flags": {
+  "runs": [
+   {
+    "argv": [
+     "-V"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "Classiques Libres CLI Version <version>"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "-h"
+    ],
+    "exit": 0,
+    "stdout": "usage: classiques-libres-tools [-h] [-V] [-v | -q]\n                               {build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,semanticate,split-file,typogrify} ...\n\nClassiques Libres CLI Tool.\n\npositional arguments:\n  {build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,semanticate,split-file,typogrify}\n                        Commands\n    build-manifest      Generate the manifest of an Ebook package file.\n    build-spine         Generate the spine of an Ebook package file.\n    build-title         Build the title of an XHTML file from its content.\n    build-toc           Generate the table of contents of an Ebook.\n    clean               Clean up the Ebook files (HTML, CSS, SVG).\n    create-draft        Create a skelton of a new Ebook.\n    find-unusual-characters\n                        Find characters outside the expected range.\n    interactive-replace\n                        Perform interactive search and replace using regex in .xhtml files. For\n                        each match, answer y (replace it), n (keep it), a (replace it and every\n                        later match of the file), r (keep it and every later match of the file) or\n                        q (keep it and the rest of the file, save the file and quit).\n    semanticate         Add semantics to Ebook.\n    split-file          Split an HTML file in several files (chapters).\n    typogrify           Apply scriptable typography rules to Ebook.\n\noptions:\n  -h, --help            show this help message and exit.\n  -V, --version         display version information.\n  -v, --verbose         increase output verbosity.\n  -q, --quiet           decrease output verbosity.\n\nFor more details, refer to the project page: https://github.com/Classiques-Libres/tools\n",
+    "stderr": "",
+    "records": []
+   },
+   {
+    "argv": [],
+    "exit": 0,
+    "stdout": "usage: classiques-libres-tools [-h] [-V] [-v | -q]\n                               {build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,semanticate,split-file,typogrify} ...\n\nClassiques Libres CLI Tool.\n\npositional arguments:\n  {build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,semanticate,split-file,typogrify}\n                        Commands\n    build-manifest      Generate the manifest of an Ebook package file.\n    build-spine         Generate the spine of an Ebook package file.\n    build-title         Build the title of an XHTML file from its content.\n    build-toc           Generate the table of contents of an Ebook.\n    clean               Clean up the Ebook files (HTML, CSS, SVG).\n    create-draft        Create a skelton of a new Ebook.\n    find-unusual-characters\n                        Find characters outside the expected range.\n    interactive-replace\n                        Perform interactive search and replace using regex in .xhtml files. For\n                        each match, answer y (replace it), n (keep it), a (replace it and every\n                        later match of the file), r (keep it and every later match of the file) or\n                        q (keep it and the rest of the file, save the file and quit).\n    semanticate         Add semantics to Ebook.\n    split-file          Split an HTML file in several files (chapters).\n    typogrify           Apply scriptable typography rules to Ebook.\n\noptions:\n  -h, --help            show this help message and exit.\n  -V, --version         display version information.\n  -v, --verbose         increase output verbosity.\n  -q, --quiet           decrease output verbosity.\n\nFor more details, refer to the project page: https://github.com/Classiques-Libres/tools\n",
+    "stderr": "",
+    "records": []
+   },
+   {
+    "argv": [
+     "no-such-command"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: classiques-libres-tools [-h] [-V] [-v | -q]\n                               {build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,semanticate,split-file,typogrify} ...\nclassiques-libres-tools: error: argument command: invalid choice: 'no-such-command' (choose from 'build-manifest', 'build-spine', 'build-title', 'build-toc', 'clean', 'create-draft', 'find-unusual-characters', 'interactive-replace', 'semanticate', 'split-file', 'typogrify')\n",
+    "records": []
+   }
+  ],
+  "files": {}
+ },
+ "interactive_answers": {
+  "runs": [
+   {
+    "argv": [
+     "interactive-replace",
+     "ch(at)",
+     "dog\\1",
+     "<tmp>/ir"
+    ],
+    "exit": 0,
+    "stdout": "<tmp>/ir/a.xhtml: 3 match(es)\nline 1 (match 1 of 3)\n-    1 | <p>[[chat]] chat</p>\n+    1 | <p>[[dogat]] chat</p>\n[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? line 1 (match 2 of 3)\n-    1 | <p>chat [[chat]]</p>\n+    1 | <p>chat [[dogat]]</p>\n[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? line 2 (match 3 of 3)\n-    2 | <p>[[chat]]</p>\n+    2 | <p>[[dogat]]</p>\n[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? <tmp>/ir/b.xhtml: 2 match(es)\nline 1 (match 1 of 2)\n-    1 | <p>[[chat]] noir</p>\n+    1 | <p>[[dogat]] noir</p>\n[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? line 2 (match 2 of 2)\n-    2 | <p>[[chat]] noir</p>\n+    2 | <p>[[dogat]] noir</p>\n[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? ",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file written: <tmp>/ir/a.xhtml (2 replacement(s))"
+     ],
+     [
+      "INFO",
+      "file written: <tmp>/ir/b.xhtml (1 replacement(s))"
+     ],
+     [
+      "INFO",
+      "2 file(s) written, 3 replacement(s) in total."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "interactive-replace",
+     "absent",
+     "x",
+     "<tmp>/ir"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "WARNING",
+      "no match was found."
+     ],
+     [
+      "INFO",
+      "0 file(s) written, 0 replacement(s) in total."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "interactive-replace",
+     "-i",
+     "DOG",
+     "cat",
+     "<tmp>/ir",
+     "-m"
+    ],
+    "exit": 0,
+    "stdout": "<tmp>/ir/a.xhtml: 2 match(es)\nline 1 (match 1 of 2)\n-    1 | <p>[[dog]]at chat</p>\n+    1 | <p>[[cat]]at chat</p>\n[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? please answer y, n, a, r or q.\n[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? <tmp>/ir/b.xhtml: 1 match(es)\nline 1 (match 1 of 1)\n-    1 | <p>[[dog]]at noir</p>\n+    1 | <p>[[cat]]at noir</p>\n[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? ",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "0 file(s) written, 0 replacement(s) in total."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "ir/a.xhtml": "256f8d2b4d2d07d358317b818df70eecd022e6003b78216e130f01d022ab536f",
+   "ir/b.xhtml": "d9c8e5399359279f9edc33fb539cc6d6f83d8b1cca05a1f77c8ce21da6789786",
+   "ir/c.xhtml": "e17d03e821cb4326b39b54516fd77f8a24deac41db8b0b31dc028ce16b56cad9"
+  }
+ },
+ "interactive_end_of_input": {
+  "runs": [
+   {
+    "argv": [
+     "-v",
+     "interactive-replace",
+     "chat",
+     "cat",
+     "<tmp>"
+    ],
+    "exit": 0,
+    "stdout": "<tmp>/a.xhtml: 3 match(es)\nline 1 (match 1 of 3)\n-    1 | <p>[[chat]] chat</p>\n+    1 | <p>[[cat]] chat</p>\n[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? line 1 (match 2 of 3)\n-    1 | <p>chat [[chat]]</p>\n+    1 | <p>chat [[cat]]</p>\n[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? ",
+    "stderr": "",
+    "records": [
+     [
+      "DEBUG",
+      "Calling Command: interactive-replace"
+     ],
+     [
+      "DEBUG",
+      "searching <tmp>/a.xhtml"
+     ],
+     [
+      "INFO",
+      "file written: <tmp>/a.xhtml (1 replacement(s))"
+     ],
+     [
+      "INFO",
+      "1 file(s) written, 1 replacement(s) in total."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "interactive-replace",
+     "(",
+     "x",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "invalid regular expression: missing ), unterminated subpattern (at position 0)."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "40e76a08e64a8a258b68bf51464874e40d030e1ab907cc640167daee462b1586",
+   "b.xhtml": "e17d03e821cb4326b39b54516fd77f8a24deac41db8b0b31dc028ce16b56cad9"
+  }
+ },
+ "interactive_write_failure": {
+  "runs": [
+   {
+    "argv": [
+     "interactive-replace",
+     "chat",
+     "cat",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "<tmp>/a.xhtml: 1 match(es)\nline 1 (match 1 of 1)\n-    1 | <p>[[chat]] noir</p>\n+    1 | <p>[[cat]] noir</p>\n[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? <tmp>/b.xhtml: 1 match(es)\nline 1 (match 1 of 1)\n-    1 | <p>[[chat]] noir</p>\n+    1 | <p>[[cat]] noir</p>\n[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? ",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file written: <tmp>/a.xhtml (1 replacement(s))"
+     ],
+     [
+      "ERROR",
+      "cannot write <tmp>/b.xhtml: Permission denied."
+     ],
+     [
+      "INFO",
+      "1 file(s) written, 1 replacement(s) in total."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "8d0b097d97fd24d45dcde511e8539c312c7933a55852245e7537b0dfc92cc9ec",
+   "b.xhtml": "e17d03e821cb4326b39b54516fd77f8a24deac41db8b0b31dc028ce16b56cad9",
+   "c.xhtml": "e17d03e821cb4326b39b54516fd77f8a24deac41db8b0b31dc028ce16b56cad9"
+  }
+ },
+ "project_build": {
+  "runs": [
+   {
+    "argv": [
+     "build-manifest",
+     "-s",
+     "<tmp>/book"
+    ],
+    "exit": 0,
+    "stdout": "<manifest xmlns=\"http://www.idpf.org/2007/opf\">\n\t<item href=\"css/core.css\" id=\"core.css\" media-type=\"text/css\"/>\n\t<item href=\"images/logo.svg\" id=\"logo.svg\" media-type=\"image/svg+xml\"/>\n\t<item href=\"text/chapter-1.xhtml\" id=\"chapter-1.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/chapter-2.xhtml\" id=\"chapter-2.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/colophon.xhtml\" id=\"colophon.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/dedication.xhtml\" id=\"dedication.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/endnotes.xhtml\" id=\"endnotes.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/halftitlepage.xhtml\" id=\"halftitlepage.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"text/part-1.xhtml\" id=\"part-1.xhtml\" media-type=\"application/xhtml+xml\"/>\n\t<item href=\"toc.xhtml\" id=\"toc.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>\n</manifest>\n",
+    "stderr": "",
+    "records": []
+   },
+   {
+    "argv": [
+     "build-spine",
+     "--stdout",
+     "<tmp>/book"
+    ],
+    "exit": 0,
+    "stdout": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<spine xmlns=\"http://www.idpf.org/2007/opf\">\n\t<itemref idref=\"dedication.xhtml\"/>\n\t<itemref idref=\"halftitlepage.xhtml\"/>\n\t<itemref idref=\"chapter-1.xhtml\"/>\n\t<itemref idref=\"chapter-2.xhtml\"/>\n\t<itemref idref=\"part-1.xhtml\"/>\n\t<itemref idref=\"endnotes.xhtml\"/>\n\t<itemref idref=\"colophon.xhtml\"/>\n</spine>\n",
+    "stderr": "",
+    "records": []
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/book"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/book/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/book"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/book/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-toc",
+     "<tmp>/book"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/book/src/epub/toc.xhtml"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/book"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/book"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-toc",
+     "<tmp>/book"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-toc",
+     "-s",
+     "<tmp>/book"
+    ],
+    "exit": 0,
+    "stdout": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\" lang=\"fr\" xml:lang=\"fr\">\n\t<head>\n\t\t<title>Table des matières</title>\n\t</head>\n\t<body><nav id=\"toc\" epub:type=\"toc\"><h2 epub:type=\"title\">Table des matières</h2><ol> <li><a href=\"text/dedication.xhtml\">T</a></li> <li> <a href=\"text/halftitlepage.xhtml\">Livre</a> <ol> <li> <ol> <li> <a href=\"text/chapter-1.xhtml\">Arrivée</a> <ol> <li><a href=\"text/chapter-1.xhtml#chapter-1-1\">Suite</a></li> </ol> </li> <li><a href=\"text/chapter-2.xhtml\" epub:type=\"z3998:roman\">II</a></li> </ol> </li> <li><a href=\"text/part-1.xhtml\">Le début</a></li> </ol> </li> <li><a href=\"text/endnotes.xhtml\">Notes</a></li> <li><a href=\"text/colophon.xhtml\">Colophon</a></li> </ol></nav><nav id=\"landmarks\" epub:type=\"landmarks\"><h2 epub:type=\"title\">Repères</h2><ol> <li><a href=\"text/chapter-1.xhtml\" epub:type=\"bodymatter\">Livre</a></li> <li><a href=\"text/endnotes.xhtml\" epub:type=\"backmatter endnotes\">T</a></li> </ol></nav></body>\n</html>\n",
+    "stderr": "",
+    "records": []
+   },
+   {
+    "argv": [
+     "build-title",
+     "<tmp>/book/src/epub/text"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/book/src/epub/text/chapter-1.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/book/src/epub/text/chapter-2.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/book/src/epub/text/colophon.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/book/src/epub/text/dedication.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/book/src/epub/text/endnotes.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/book/src/epub/text/halftitlepage.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/book/src/epub/text/part-1.xhtml"
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "book/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "book/src/epub/content.opf": "9039f60cfb2eff590ae2a12188a33804fe3697b514e6f52e472945b2b331f139",
+   "book/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "book/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "book/src/epub/text/chapter-1.xhtml": "afacb35b98c3d1218e121d59c02b926f03fc4e2ceac0580fdb0b089e0d77889c",
+   "book/src/epub/text/chapter-2.xhtml": "715e91b83d566b2c38858dd2c207f9b014abf8a7b1408e59594d9c78ba092057",
+   "book/src/epub/text/colophon.xhtml": "deb22c319f9a58df5287f5b802580d6b3a2aabb6d842539d3e886712a86a3cb9",
+   "book/src/epub/text/dedication.xhtml": "caa058d1884b9db10d77519b0c1941b01ada465a22005e67e3e8600cefbc69f7",
+   "book/src/epub/text/endnotes.xhtml": "9f3a355eb897a61124241cf5227c2a910782c39e0305d51aa611780dd6c4d16b",
+   "book/src/epub/text/halftitlepage.xhtml": "d7b2e77decdcf6f126c05b7262ed31d1c33e5f93e651cf5449ab8b3e8071a986",
+   "book/src/epub/text/part-1.xhtml": "54f63fc31480f4266c8a95adcce31f866c205355f16de924f9ab7f245c61aaf8",
+   "book/src/epub/toc.xhtml": "85ed38d774f12bc04d17f8981e2433f8048d71691448fd55dd81295d610807fa"
+  }
+ },
+ "project_build_toc_verbose_quiet": {
+  "runs": [
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/one"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/one/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/one"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/one/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/two"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/two/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/two"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/two/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "-v",
+     "build-toc",
+     "<tmp>/one"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "DEBUG",
+      "Calling Command: build-toc"
+     ],
+     [
+      "DEBUG",
+      "building <tmp>/one"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/one/src/epub/toc.xhtml"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "-q",
+     "build-toc",
+     "<tmp>/two"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": []
+   }
+  ],
+  "files": {
+   "one/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "one/src/epub/content.opf": "9039f60cfb2eff590ae2a12188a33804fe3697b514e6f52e472945b2b331f139",
+   "one/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "one/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "one/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "one/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "one/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "one/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "one/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "one/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "one/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "one/src/epub/toc.xhtml": "85ed38d774f12bc04d17f8981e2433f8048d71691448fd55dd81295d610807fa",
+   "two/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "two/src/epub/content.opf": "9039f60cfb2eff590ae2a12188a33804fe3697b514e6f52e472945b2b331f139",
+   "two/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "two/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "two/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "two/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "two/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "two/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "two/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "two/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "two/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "two/src/epub/toc.xhtml": "85ed38d774f12bc04d17f8981e2433f8048d71691448fd55dd81295d610807fa"
+  }
+ },
+ "project_directories": {
+  "runs": [
+   {
+    "argv": [
+     "build-manifest",
+     "-s",
+     "<tmp>/one",
+     "<tmp>/two"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: classiques-libres-tools build-manifest [-h] [-s] directories [directories ...]\nclassiques-libres-tools build-manifest: error: -s/--stdout accepts only one directory.\n",
+    "records": []
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/one",
+     "<tmp>/missing",
+     "<tmp>/gone"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "the directory does not exist: <tmp>/missing."
+     ],
+     [
+      "ERROR",
+      "the directory does not exist: <tmp>/gone."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/one",
+     "<tmp>/one",
+     "<tmp>/two"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/one/src/epub/content.opf"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/two/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "-s",
+     "<tmp>/one",
+     "<tmp>/two"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: classiques-libres-tools build-spine [-h] [-s] directories [directories ...]\nclassiques-libres-tools build-spine: error: -s/--stdout accepts only one directory.\n",
+    "records": []
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/one",
+     "<tmp>/missing",
+     "<tmp>/gone"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "the directory does not exist: <tmp>/missing."
+     ],
+     [
+      "ERROR",
+      "the directory does not exist: <tmp>/gone."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/one",
+     "<tmp>/one",
+     "<tmp>/two"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/one/src/epub/content.opf"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/two/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-toc",
+     "-s",
+     "<tmp>/one",
+     "<tmp>/two"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: classiques-libres-tools build-toc [-h] [-s] directories [directories ...]\nclassiques-libres-tools build-toc: error: -s/--stdout accepts only one directory.\n",
+    "records": []
+   },
+   {
+    "argv": [
+     "build-toc",
+     "<tmp>/one",
+     "<tmp>/missing",
+     "<tmp>/gone"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "the directory does not exist: <tmp>/missing."
+     ],
+     [
+      "ERROR",
+      "the directory does not exist: <tmp>/gone."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-toc",
+     "<tmp>/one",
+     "<tmp>/one",
+     "<tmp>/two"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/one/src/epub/toc.xhtml"
+     ],
+     [
+      "INFO",
+      "file built: <tmp>/two/src/epub/toc.xhtml"
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "one/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "one/src/epub/content.opf": "9039f60cfb2eff590ae2a12188a33804fe3697b514e6f52e472945b2b331f139",
+   "one/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "one/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "one/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "one/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "one/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "one/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "one/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "one/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "one/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "one/src/epub/toc.xhtml": "85ed38d774f12bc04d17f8981e2433f8048d71691448fd55dd81295d610807fa",
+   "two/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "two/src/epub/content.opf": "9039f60cfb2eff590ae2a12188a33804fe3697b514e6f52e472945b2b331f139",
+   "two/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "two/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "two/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "two/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "two/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "two/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "two/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "two/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "two/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "two/src/epub/toc.xhtml": "85ed38d774f12bc04d17f8981e2433f8048d71691448fd55dd81295d610807fa"
+  }
+ },
+ "project_errors": {
+  "runs": [
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/one"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "cannot find the package file in <tmp>/one: <tmp>/one/src/META-INF/container.xml, line 1: the file is not well-formed XML: Premature end of data in tag container line 1, line 1, column 12.."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/one"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "cannot find the package file in <tmp>/one: <tmp>/one/src/META-INF/container.xml, line 1: the file is not well-formed XML: Premature end of data in tag container line 1, line 1, column 12.."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-toc",
+     "<tmp>/one"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "cannot find the package file in <tmp>/one: <tmp>/one/src/META-INF/container.xml, line 1: the file is not well-formed XML: Premature end of data in tag container line 1, line 1, column 12.."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/two"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "<tmp>/two/src/epub/text/chapter-2.xhtml, line 1: the file is not well-formed XML: Premature end of data in tag p line 1, line 1, column 56633."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/two"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "<tmp>/two/src/epub/text/chapter-2.xhtml, line 1: the file is not well-formed XML: Premature end of data in tag p line 1, line 1, column 56633."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-toc",
+     "<tmp>/two"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "no table of contents entry was found."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "one/src/META-INF/container.xml": "bd89fb525902763c0948cc5d9bd3a35c57842193234d3167d87551f76267f962",
+   "one/src/epub/content.opf": "b8b396a68cfbade858db47d5f92c35fab5d73ff86b0f028137ab89361cc6863a",
+   "one/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "one/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "one/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "one/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "one/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "one/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "one/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "one/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "one/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "one/src/epub/toc.xhtml": "2b80fdad43bb016ddcc86e1941aad4919bbc6c7234f38b38bdfa326fc8a63905",
+   "two/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "two/src/epub/content.opf": "b8b396a68cfbade858db47d5f92c35fab5d73ff86b0f028137ab89361cc6863a",
+   "two/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "two/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "two/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "two/src/epub/text/chapter-2.xhtml": "5b4a1790be1436a72beee47c4058ab312638f3f3d012a493f213ff3edfb7505b",
+   "two/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "two/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "two/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "two/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "two/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "two/src/epub/toc.xhtml": "2b80fdad43bb016ddcc86e1941aad4919bbc6c7234f38b38bdfa326fc8a63905"
+  }
+ },
+ "project_write_failure": {
+  "runs": [
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/build-manifest-0",
+     "<tmp>/build-manifest-1",
+     "<tmp>/build-manifest-2"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "WARNING",
+      "files already rewritten: <tmp>/build-manifest-0/src/epub/content.opf."
+     ],
+     [
+      "ERROR",
+      "cannot write <tmp>/build-manifest-1/src/epub/content.opf: Permission denied."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/build-spine-0"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/build-spine-0/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/build-spine-1"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/build-spine-1/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/build-spine-2"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/build-spine-2/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/build-spine-0",
+     "<tmp>/build-spine-1",
+     "<tmp>/build-spine-2"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "WARNING",
+      "files already rewritten: <tmp>/build-spine-0/src/epub/content.opf."
+     ],
+     [
+      "ERROR",
+      "cannot write <tmp>/build-spine-1/src/epub/content.opf: Permission denied."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/build-toc-0"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/build-toc-0/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/build-toc-0"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/build-toc-0/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/build-toc-1"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/build-toc-1/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/build-toc-1"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/build-toc-1/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-manifest",
+     "<tmp>/build-toc-2"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/build-toc-2/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-spine",
+     "<tmp>/build-toc-2"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file built: <tmp>/build-toc-2/src/epub/content.opf"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "build-toc",
+     "<tmp>/build-toc-0",
+     "<tmp>/build-toc-1",
+     "<tmp>/build-toc-2"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "WARNING",
+      "files already rewritten: <tmp>/build-toc-0/src/epub/toc.xhtml."
+     ],
+     [
+      "ERROR",
+      "cannot write <tmp>/build-toc-1/src/epub/toc.xhtml: Permission denied."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "build-manifest-0/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "build-manifest-0/src/epub/content.opf": "d143a349e46de46a1c278064b85ccd06317fd7d993b85d554070f23b5c449d8c",
+   "build-manifest-0/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "build-manifest-0/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "build-manifest-0/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "build-manifest-0/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "build-manifest-0/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "build-manifest-0/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "build-manifest-0/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "build-manifest-0/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "build-manifest-0/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "build-manifest-0/src/epub/toc.xhtml": "2b80fdad43bb016ddcc86e1941aad4919bbc6c7234f38b38bdfa326fc8a63905",
+   "build-manifest-1/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "build-manifest-1/src/epub/content.opf": "b8b396a68cfbade858db47d5f92c35fab5d73ff86b0f028137ab89361cc6863a",
+   "build-manifest-1/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "build-manifest-1/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "build-manifest-1/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "build-manifest-1/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "build-manifest-1/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "build-manifest-1/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "build-manifest-1/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "build-manifest-1/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "build-manifest-1/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "build-manifest-1/src/epub/toc.xhtml": "2b80fdad43bb016ddcc86e1941aad4919bbc6c7234f38b38bdfa326fc8a63905",
+   "build-manifest-2/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "build-manifest-2/src/epub/content.opf": "b8b396a68cfbade858db47d5f92c35fab5d73ff86b0f028137ab89361cc6863a",
+   "build-manifest-2/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "build-manifest-2/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "build-manifest-2/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "build-manifest-2/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "build-manifest-2/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "build-manifest-2/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "build-manifest-2/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "build-manifest-2/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "build-manifest-2/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "build-manifest-2/src/epub/toc.xhtml": "2b80fdad43bb016ddcc86e1941aad4919bbc6c7234f38b38bdfa326fc8a63905",
+   "build-spine-0/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "build-spine-0/src/epub/content.opf": "9039f60cfb2eff590ae2a12188a33804fe3697b514e6f52e472945b2b331f139",
+   "build-spine-0/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "build-spine-0/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "build-spine-0/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "build-spine-0/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "build-spine-0/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "build-spine-0/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "build-spine-0/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "build-spine-0/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "build-spine-0/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "build-spine-0/src/epub/toc.xhtml": "2b80fdad43bb016ddcc86e1941aad4919bbc6c7234f38b38bdfa326fc8a63905",
+   "build-spine-1/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "build-spine-1/src/epub/content.opf": "d143a349e46de46a1c278064b85ccd06317fd7d993b85d554070f23b5c449d8c",
+   "build-spine-1/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "build-spine-1/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "build-spine-1/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "build-spine-1/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "build-spine-1/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "build-spine-1/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "build-spine-1/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "build-spine-1/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "build-spine-1/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "build-spine-1/src/epub/toc.xhtml": "2b80fdad43bb016ddcc86e1941aad4919bbc6c7234f38b38bdfa326fc8a63905",
+   "build-spine-2/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "build-spine-2/src/epub/content.opf": "d143a349e46de46a1c278064b85ccd06317fd7d993b85d554070f23b5c449d8c",
+   "build-spine-2/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "build-spine-2/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "build-spine-2/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "build-spine-2/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "build-spine-2/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "build-spine-2/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "build-spine-2/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "build-spine-2/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "build-spine-2/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "build-spine-2/src/epub/toc.xhtml": "2b80fdad43bb016ddcc86e1941aad4919bbc6c7234f38b38bdfa326fc8a63905",
+   "build-toc-0/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "build-toc-0/src/epub/content.opf": "9039f60cfb2eff590ae2a12188a33804fe3697b514e6f52e472945b2b331f139",
+   "build-toc-0/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "build-toc-0/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "build-toc-0/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "build-toc-0/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "build-toc-0/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "build-toc-0/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "build-toc-0/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "build-toc-0/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "build-toc-0/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "build-toc-0/src/epub/toc.xhtml": "85ed38d774f12bc04d17f8981e2433f8048d71691448fd55dd81295d610807fa",
+   "build-toc-1/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "build-toc-1/src/epub/content.opf": "9039f60cfb2eff590ae2a12188a33804fe3697b514e6f52e472945b2b331f139",
+   "build-toc-1/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "build-toc-1/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "build-toc-1/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "build-toc-1/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "build-toc-1/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "build-toc-1/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "build-toc-1/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "build-toc-1/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "build-toc-1/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "build-toc-1/src/epub/toc.xhtml": "2b80fdad43bb016ddcc86e1941aad4919bbc6c7234f38b38bdfa326fc8a63905",
+   "build-toc-2/src/META-INF/container.xml": "a1b8878ed568e2dbff1ef6d496f2bd481dd10c3bd46f97cd12043ab9b860ee73",
+   "build-toc-2/src/epub/content.opf": "9039f60cfb2eff590ae2a12188a33804fe3697b514e6f52e472945b2b331f139",
+   "build-toc-2/src/epub/css/core.css": "f78a420e8b75d87d3bf088f0fcdac0cb3ed0ff9a91c6925d3e8270eb85d9ec81",
+   "build-toc-2/src/epub/images/logo.svg": "cb8ead7a696be3ada4156b2f4d9756f6d599f4f8eccc494a08e870a4a729ca1f",
+   "build-toc-2/src/epub/text/chapter-1.xhtml": "800a0b6af8c8ad3df418eb57a9c193413cc3f242c3a0135dc4869f1176ed7c04",
+   "build-toc-2/src/epub/text/chapter-2.xhtml": "7dfecd4a42767a755dc155c1d3a8079e2582c4930ba8d08143b8bc503204e83b",
+   "build-toc-2/src/epub/text/colophon.xhtml": "9c6d387dc0f6ba69348cbfe1fae9539d8d2573c896d3cfff4234d9ae56a594ac",
+   "build-toc-2/src/epub/text/dedication.xhtml": "ee458f128d69513cddd11afe481f02cf5f62c746f1b6278866fd7b00b5853575",
+   "build-toc-2/src/epub/text/endnotes.xhtml": "dcde0f24a33b1f9582d111f67649ae6601cf5581a5873a28060aaa58358ab4ac",
+   "build-toc-2/src/epub/text/halftitlepage.xhtml": "497305c253cfb3312c48d09f36753a63e09e605e5f3279bb3a0691add7db4317",
+   "build-toc-2/src/epub/text/part-1.xhtml": "74b14b8517530858e3656079a447f26da5aa9e7ac8247aaa63092dab28c70bac",
+   "build-toc-2/src/epub/toc.xhtml": "2b80fdad43bb016ddcc86e1941aad4919bbc6c7234f38b38bdfa326fc8a63905"
+  }
+ },
+ "semanticate_epub_prefix_error": {
+  "runs": [
+   {
+    "argv": [
+     "semanticate",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "<tmp>/b.xhtml: the epub prefix is bound to http://wrong.example/ instead of http://www.idpf.org/2007/ops."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "bf525765286d83efc6649a61739ad413a642bb90cd4511d85bcd774c26473f9d",
+   "b.xhtml": "d8da43032f3ccf32f586a59c1de53e790885f3b5bc338c3682b6623cdc502fba"
+  }
+ },
+ "semanticate_long": {
+  "runs": [
+   {
+    "argv": [
+     "semanticate",
+     "<tmp>"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file semanticated: <tmp>/long-en.xhtml"
+     ],
+     [
+      "INFO",
+      "file semanticated: <tmp>/long.xhtml"
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "long-en.xhtml": "6c693cc68635f49c2b18899f7a22071e5c722e264045a51739be39cf3ad294b4",
+   "long.xhtml": "3d3c3ed9c55df4ade5e134de0b99f16cedcbb2cc070b420bb4f9baf83080e834"
+  }
+ },
+ "semanticate_ok": {
+  "runs": [
+   {
+    "argv": [
+     "-v",
+     "semanticate",
+     "<tmp>/s"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "DEBUG",
+      "Calling Command: semanticate"
+     ],
+     [
+      "DEBUG",
+      "semanticating <tmp>/s/de.xhtml"
+     ],
+     [
+      "DEBUG",
+      "semanticating <tmp>/s/en.xhtml"
+     ],
+     [
+      "DEBUG",
+      "semanticating <tmp>/s/fr.xhtml"
+     ],
+     [
+      "DEBUG",
+      "semanticating <tmp>/s/noepub.xhtml"
+     ],
+     [
+      "DEBUG",
+      "semanticating <tmp>/s/toc.xhtml"
+     ],
+     [
+      "DEBUG",
+      "skipping <tmp>/s/toc.xhtml (imprint, copyright page, table of contents or list of illustrations)."
+     ],
+     [
+      "INFO",
+      "file semanticated: <tmp>/s/en.xhtml"
+     ],
+     [
+      "INFO",
+      "file semanticated: <tmp>/s/fr.xhtml"
+     ],
+     [
+      "INFO",
+      "file semanticated: <tmp>/s/noepub.xhtml"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "semanticate",
+     "<tmp>/s"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "s/de.xhtml": "2a6144b3afc2a5807dee1e86c7321ec23bccf9989292cc80aaaa28cf6b0adba0",
+   "s/en.xhtml": "115b4dc44b6f766179a60139af777c7d28dd6ac2f0ece9578144738a9b9070ef",
+   "s/fr.xhtml": "67e7c831cfa01d0de4be29a64464d87c810c3ac5284eb313d173b6022fe5f4bc",
+   "s/noepub.xhtml": "65abbd5ca9b3604b6cc13117a91c3b44fedf59ef839f51c3330be088abcc3a39",
+   "s/toc.xhtml": "3601d4aff655fcbfa12f010e327d6dc047ef3c7d3190c1e4265f2692a8775c86"
+  }
+ },
+ "semanticate_write_failure": {
+  "runs": [
+   {
+    "argv": [
+     "semanticate",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "cannot write <tmp>/b.xhtml: Permission denied."
+     ],
+     [
+      "WARNING",
+      "files already rewritten: <tmp>/a.xhtml."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "67e7c831cfa01d0de4be29a64464d87c810c3ac5284eb313d173b6022fe5f4bc",
+   "b.xhtml": "6517e3bc6feddeea386af9548431993fd93907401ec9fb0595fe46e7535ee914"
+  }
+ },
+ "split_file": {
+  "runs": [
+   {
+    "argv": [
+     "split-file",
+     "<tmp>/source.xhtml",
+     "-o",
+     "<tmp>/out"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file written: <tmp>/out/chapter-1.xhtml"
+     ],
+     [
+      "INFO",
+      "file written: <tmp>/out/chapter-2.xhtml"
+     ],
+     [
+      "INFO",
+      "file written: <tmp>/out/chapter-3.xhtml"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "split-file",
+     "<tmp>/source.xhtml",
+     "-o",
+     "<tmp>/out"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "the file already exists: <tmp>/out/chapter-1.xhtml (use --force to overwrite it)."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "split-file",
+     "<tmp>/source.xhtml",
+     "-o",
+     "<tmp>/out",
+     "--force",
+     "-s",
+     "3",
+     "-f",
+     "part-%n.xhtml",
+     "-l",
+     "en"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file written: <tmp>/out/part-3.xhtml"
+     ],
+     [
+      "INFO",
+      "file written: <tmp>/out/part-4.xhtml"
+     ],
+     [
+      "INFO",
+      "file written: <tmp>/out/part-5.xhtml"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "split-file",
+     "<tmp>/nomarker.xhtml",
+     "-o",
+     "<tmp>/one"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "WARNING",
+      "<tmp>/nomarker.xhtml contains no <!--file-split--> marker: writing a single chapter."
+     ],
+     [
+      "INFO",
+      "file written: <tmp>/one/chapter-1.xhtml"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "split-file",
+     "<tmp>/missing.xhtml",
+     "-o",
+     "<tmp>/x"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "the source file does not exist or is not a regular file: <tmp>/missing.xhtml."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "split-file",
+     "<tmp>/source.xhtml",
+     "-o",
+     "<tmp>/x",
+     "-s",
+     "0"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "invalid --start-at value: '0' (expected a positive integer)."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "nomarker.xhtml": "df79c2571bd7e3c96dfe1693681a723a73784a3136c6241116058724cece844a",
+   "one/chapter-1.xhtml": "3ba42128030d1c70802c7cad263757af6af4fb918e8670d84a91d64fd2e4e103",
+   "out/chapter-1.xhtml": "a82a01abc32f7b5a73d6e269af5a5bb43421e8c80800b88f299bc30ce7c9b484",
+   "out/chapter-2.xhtml": "77da394ca8b780a253eac42ea78b58f49be3d054be4f6f6d93ffb2b6b825b722",
+   "out/chapter-3.xhtml": "eb0e8f195a68d2ecd527972f24d2ed0fb6fa24fca22d06ecf0d956894e0f2ae5",
+   "out/part-3.xhtml": "bbb80d3cd1e6ae1fc887746a05e2ee6111d86773b258b8a842749002e69c9027",
+   "out/part-4.xhtml": "61447983f5a160c701ee1e7cab598be8898a51254cdbc08975124303a87d94bd",
+   "out/part-5.xhtml": "578dba3c29abf865b8f0078e847514a717d7455d9c47d1d4b547b2c771dc1a20",
+   "source.xhtml": "4ee913514a22ea371f7e91840a53258b1fc4175daf943bbe25a2796a85dfc7f8"
+  }
+ },
+ "typogrify_errors": {
+  "runs": [
+   {
+    "argv": [
+     "typogrify",
+     "<tmp>/nope"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "ERROR",
+      "the target does not exist: <tmp>/nope."
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "typogrify",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "WARNING",
+      "<tmp>/a.xhtml, line 9: odd number of straight double quotes in the paragraph."
+     ],
+     [
+      "ERROR",
+      "<tmp>/b.xhtml, line 1: the file is not well-formed XML: Premature end of data in tag p line 1, line 1, column 56633."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "e60749555e481b10e27b06c31aa29391b4cefb2286e6ef2bc2b97c6b8f3b3568",
+   "b.xhtml": "5b4a1790be1436a72beee47c4058ab312638f3f3d012a493f213ff3edfb7505b"
+  }
+ },
+ "typogrify_no_quotes": {
+  "runs": [
+   {
+    "argv": [
+     "typogrify",
+     "-n",
+     "<tmp>"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "INFO",
+      "file typogrified: <tmp>/en.xhtml"
+     ],
+     [
+      "INFO",
+      "file typogrified: <tmp>/fr.xhtml"
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "en.xhtml": "8ac521b84951aab6490e7bbee0e12f4971a385d2ebeccd84d241ecafde32621e",
+   "fr.xhtml": "8e0976112769b90718dcbf6c10536d7b74fae734053ab357a0e3d128e21398f9"
+  }
+ },
+ "typogrify_ok": {
+  "runs": [
+   {
+    "argv": [
+     "-v",
+     "typogrify",
+     "<tmp>/t"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "DEBUG",
+      "Calling Command: typogrify"
+     ],
+     [
+      "DEBUG",
+      "typogrifying <tmp>/t/de.xhtml"
+     ],
+     [
+      "DEBUG",
+      "typogrifying <tmp>/t/en.xhtml"
+     ],
+     [
+      "DEBUG",
+      "typogrifying <tmp>/t/fr.xhtml"
+     ],
+     [
+      "WARNING",
+      "<tmp>/t/fr.xhtml, line 9: odd number of straight double quotes in the paragraph."
+     ],
+     [
+      "INFO",
+      "file typogrified: <tmp>/t/en.xhtml"
+     ],
+     [
+      "INFO",
+      "file typogrified: <tmp>/t/fr.xhtml"
+     ]
+    ]
+   },
+   {
+    "argv": [
+     "typogrify",
+     "<tmp>/t"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "WARNING",
+      "<tmp>/t/fr.xhtml, line 13: odd number of straight double quotes in the paragraph."
+     ],
+     [
+      "INFO",
+      "no file needed changes."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "t/de.xhtml": "920a9991999b7124086be354d9554a0112fbcae414c9259adc253cc2c89efbca",
+   "t/en.xhtml": "a10d76f6f619e63040cf775f93313ccc36d4024a2786679ea3b70e6908a1ac8b",
+   "t/fr.xhtml": "9e4c3a66a5c9b46dd96e72818df108b62d6958ec79a8131184524fc78c532063"
+  }
+ },
+ "typogrify_write_failure": {
+  "runs": [
+   {
+    "argv": [
+     "typogrify",
+     "<tmp>"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "records": [
+     [
+      "WARNING",
+      "<tmp>/a.xhtml, line 9: odd number of straight double quotes in the paragraph."
+     ],
+     [
+      "WARNING",
+      "<tmp>/c.xhtml, line 9: odd number of straight double quotes in the paragraph."
+     ],
+     [
+      "ERROR",
+      "cannot write <tmp>/b.xhtml: Permission denied."
+     ],
+     [
+      "WARNING",
+      "files already rewritten: <tmp>/a.xhtml."
+     ]
+    ]
+   }
+  ],
+  "files": {
+   "a.xhtml": "9e4c3a66a5c9b46dd96e72818df108b62d6958ec79a8131184524fc78c532063",
+   "b.xhtml": "7d6fcb9f626a20ea3cddf4d7d4e9caee4d717bb54293f50cc9f0aba21e3adf16",
+   "c.xhtml": "e60749555e481b10e27b06c31aa29391b4cefb2286e6ef2bc2b97c6b8f3b3568"
+  }
+ }
+}

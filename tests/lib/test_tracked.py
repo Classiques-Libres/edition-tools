@@ -177,3 +177,17 @@ def test_owner_order_stays_non_decreasing():
     assert text.text == "«\u202fa b\u202f; c\u202f»"
     assert _non_decreasing(text)
     assert len(text.text) == len(text.meta)
+
+
+@pytest.mark.parametrize("space", ["\u00a0", "\u202f"])
+def test_url_token_after_no_break_space(space):
+    """A URL right after a NBSP/NNBSP (``—\u00a0http://...``) is still a URL_Token.
+
+    Regression: tokens split on XML whitespace only, so a second typogrify pass
+    over ``—\u00a0http://a.b/c`` inserted a NBSP before ``:`` (Req 3.4, 9.1).
+    """
+    text = TrackedText.from_string(f"\u2014{space}http://a.b/c", "fr")
+    assert [m.lang for m in text.meta[:2]] == ["fr", "fr"]
+    assert all(m.lang is None for m in text.meta[2:])
+    text.sub(re.compile(r":"), "\u00a0:")
+    assert text.text == f"\u2014{space}http://a.b/c"

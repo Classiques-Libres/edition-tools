@@ -18,13 +18,15 @@ from hypothesis import strategies as st
 from lxml import etree
 
 from classiques_libres_tools.lib.cleaner import format_tree, parse_markup
-from classiques_libres_tools.lib.semanticator import (
-    NS,
-    XHTML_NAMESPACE,
-    semanticate_tree,
-)
+from classiques_libres_tools.lib.semanticator import NS, semanticate_tree
 from classiques_libres_tools.lib.semantics.registry import rule_key
-from classiques_libres_tools.lib.typographer import is_protected, language, localname
+from classiques_libres_tools.lib.typographer import (
+    Block,
+    collect_block,
+    is_protected,
+    language,
+)
+from classiques_libres_tools.lib.xhtml import XHTML_NAMESPACE, localname
 
 XHTML = Path("chapter.xhtml")
 OPS = "http://www.idpf.org/2007/ops"
@@ -555,3 +557,100 @@ def test_well_formed_output_property(markup: str) -> None:
     assert root.nsmap.get("epub") == OPS
     for element in root.iter(etree.Element):
         assert element.nsmap.get("epub") == OPS
+
+
+# --- code-quality-refactor: preservation oracle (task 2) ---------------------
+# Copies of F's offset logic, taken before code-quality-refactor task 4.13
+# replaces it with ``Block.spans``: ``_old_after_offset`` is the offset formula of
+# ``semanticator._after`` (generalized to any owner) and ``_old_owner_value`` the
+# value rebuilt by ``semanticator._splice``. ``localname``/``is_protected`` are
+# inlined, so task 4.2 (``typographer.localname`` -> ``xhtml.localname``) does
+# not touch them. Task 4.13 deleted ``_after``; the property compares the copies
+# with ``Block.spans``.
+_OLD_PROTECTED = frozenset(
+    {"pre", "code", "kbd", "samp", "var", "script", "style", "math", "svg"}
+)
+
+
+def _old_localname(element: etree._Element) -> str:
+    """Return the local name of an element (F's ``typographer.localname``)."""
+    return etree.QName(element).localname
+
+
+def _old_after_offset(block: Block, k: int) -> int:
+    """Return the Block_Text offset of owner ``k`` as F's ``_after`` computed it.
+
+    The NFC length of every earlier node plus one sentinel before the tail of each
+    Protected_Element or ``br`` up to and including node ``k``.
+    """
+    return (
+        sum(
+            len(unicodedata.normalize("NFC", value or ""))
+            for value in block.originals[:k]
+        )
+        + sum(
+            kind == "tail"
+            and isinstance(element.tag, str)  # comments and PIs have no sentinel
+            and (
+                _old_localname(element) in _OLD_PROTECTED
+                or _old_localname(element) == "br"
+            )
+            for element, kind in block.nodes[: k + 1]
+        )
+    )
+
+
+def _old_owner_value(block: Block, k: int) -> str:
+    """Return the characters owned by ``k``, as F's ``_splice`` rebuilt them."""
+    text = block.text
+    return "".join(c for c, m in zip(text.text, text.meta, strict=True) if m.owner == k)
+
+
+offset_leaves = st.one_of(
+    text,
+    plain_text.map(lambda s: f"<!--{s}-->"),
+    plain_text.map(lambda s: f"<?pi {s}?>"),
+    st.just("<br/>"),
+    text.map(lambda s: f"<code>{s}</code>"),
+    text.map(lambda s: f"<pre>{s}</pre>"),
+    st.sampled_from(ABBR_WORDS).map(lambda s: f"<abbr>{s}</abbr>"),
+    st.sampled_from(("e\u0301", "A\u030a", "\u212b")),  # NFC changes them
+)
+"""Leaves of a paragraph: text, comments, PIs, ``br``, protected, ``abbr``."""
+
+offset_paragraphs = st.lists(
+    st.recursive(
+        offset_leaves,
+        lambda children: _inline(children, ("",), ("i", "em", "abbr")),
+        max_leaves=12,
+    ),
+    max_size=6,
+).map(lambda parts: document(f"<p>Le {''.join(parts)}</p>", "fr", epub=False))
+"""French documents holding one ``p`` with nested inline content."""
+
+
+# Feature: code-quality-refactor, Property 6: Per-owner spans equal the old offsets
+@settings(max_examples=100, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@given(offset_paragraphs)
+def test_old_offsets_agree_with_semanticator_property(markup: str) -> None:
+    """``Block.spans`` equal F's ``_after`` offsets and ``_splice`` values.
+
+    For every owner ``k``, ``spans[k][0]`` is F's offset and the span slice is
+    the value F's ``_splice`` rebuilt (the NFC original); for a non-empty owner
+    the start is also F's ``first`` index.
+
+    **Validates: Requirements 2.22, 3.8**
+    """
+    tree = parse_markup(markup, path=XHTML, ns=NS)
+    p = tree.find(f".//{{{XHTML_NAMESPACE}}}p")
+    block = collect_block(p, "fr")
+    text = block.text.text
+    for k, original in enumerate(block.originals):
+        start, end = block.spans[k]
+        value = _old_owner_value(block, k)
+        assert start == _old_after_offset(block, k)
+        assert text[start:end] == value
+        assert value == _nfc(original)
+        if value:
+            first = next(i for i, m in enumerate(block.text.meta) if m.owner == k)
+            assert start == first

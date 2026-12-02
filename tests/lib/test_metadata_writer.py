@@ -11,14 +11,15 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
+from classiques_libres_tools.lib.cleaner import format_text
 from classiques_libres_tools.lib.metadata_writer import (
-    XML_LANG,
     DraftMetadata,
     write_body,
     write_container,
     write_metadata_files,
     write_mimetype,
 )
+from classiques_libres_tools.lib.xhtml import XML_LANG
 from classiques_libres_tools.lib.xml_writer import parse_xml
 
 FILES = (
@@ -143,3 +144,21 @@ def test_special_characters_still_parse(tmp_path: Path) -> None:
     write_metadata_files(tmp_path, md)
     for f in FILES:
         parse_xml((tmp_path / f).read_bytes())
+
+
+def test_written_files_are_clean_fixed_points(tmp_path: Path) -> None:
+    """Every written file is ``clean``'s formatted output, without template comments.
+
+    **Validates: Requirements 2.3, 3.5**
+    """
+    md = DraftMetadata(["Hugo"], "Les Misérables", "fr", source_url="https://x/?a=1")
+    epub = tmp_path / "epub"
+    write_metadata_files(epub, md)
+    write_body(epub, md, "<p>Salut &amp; <i>bonjour</i></p>")
+    write_container(tmp_path / "META-INF")
+    paths = [*(epub / f for f in (*FILES, "text/body.xhtml", "css/core.css"))]
+    paths.append(tmp_path / "META-INF" / "container.xml")
+    for path in paths:
+        text = path.read_bytes().decode("utf-8")
+        assert format_text(path, text) == text, path
+        assert "Placeholders:" not in text, path

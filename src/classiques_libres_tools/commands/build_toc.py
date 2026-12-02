@@ -11,27 +11,33 @@ Adapted from ``se build-toc`` of Standard Ebooks tools
 import logging
 import sys
 from argparse import ArgumentParser, Namespace
+from functools import partial
 from pathlib import Path
 
 from lxml import etree
 
-from classiques_libres_tools.commands.command import Command, register_command
-from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib.cleaner import format_tree, parse_markup, read_text
-from classiques_libres_tools.lib.errors import BuildError, CleanError, DraftBuilderError
-from classiques_libres_tools.lib.opf_project import (
-    load_project,
-    toc_path,
-    write_changed,
+from classiques_libres_tools.commands.command import (
+    Command,
+    register_command,
+    run_projects,
 )
-from classiques_libres_tools.lib.semanticator import _fix_epub_namespace
+from classiques_libres_tools.i18n import I18n
+from classiques_libres_tools.lib.cleaner import format_tree, parse_markup
+from classiques_libres_tools.lib.errors import BuildError, CleanError
+from classiques_libres_tools.lib.files import read_text
+from classiques_libres_tools.lib.opf_project import load_project, toc_path
 from classiques_libres_tools.lib.template_strings import load_strings
 from classiques_libres_tools.lib.toc_generator import (
     Landmark,
     TocItem,
-    _book_language,
+    book_language,
     generate_toc,
     load_spine,
+)
+from classiques_libres_tools.lib.xhtml import (
+    EPUB_TYPE,
+    XHTML_NAMESPACE,
+    fix_epub_namespace,
 )
 
 # Configure logging
@@ -42,11 +48,9 @@ NS = "build-toc"
 t = I18n(NS, None)
 _ = t.gettranslation
 
-_XHTML = "http://www.w3.org/1999/xhtml"
-_OPS = "http://www.idpf.org/2007/ops"
-_LI = f"{{{_XHTML}}}li"
-_OL = f"{{{_XHTML}}}ol"
-_NAV = f"{{{_XHTML}}}nav"
+_LI = f"{{{XHTML_NAMESPACE}}}li"
+_OL = f"{{{XHTML_NAMESPACE}}}ol"
+_NAV = f"{{{XHTML_NAMESPACE}}}nav"
 
 
 def _toc_list(items: list[TocItem]) -> etree._Element:
@@ -93,9 +97,9 @@ def _landmark_list(landmarks: list[Landmark]) -> etree._Element:
     """Build the flat landmarks ``ol`` (Req 13.7); ``epub_type`` is final."""
     root = etree.Element(_OL)
     for landmark in landmarks:
-        a = etree.SubElement(etree.SubElement(root, _LI), f"{{{_XHTML}}}a")
+        a = etree.SubElement(etree.SubElement(root, _LI), f"{{{XHTML_NAMESPACE}}}a")
         a.set("href", landmark.href)
-        a.set(f"{{{_OPS}}}type", landmark.epub_type)
+        a.set(EPUB_TYPE, landmark.epub_type)
         a.text = landmark.title
     return root
 
@@ -117,68 +121,50 @@ def _replace_ol(nav: etree._Element, new: etree._Element) -> None:
 class BuildToc(Command):
     """Build ToC Command."""
 
-    def __init__(self):
-        """Constructor."""
-
-    def build_parser(self: Command, parser: ArgumentParser) -> ArgumentParser:
+    def build_parser(self, parser: ArgumentParser) -> ArgumentParser:
         """Builds the ArgumentParser for the Command."""
         parser.add_argument("directories", nargs="+", help=_("directories.help"))
         parser.add_argument(
             "-s", "--stdout", action="store_true", help=_("stdout.help")
         )
         # Lets main() raise usage errors (exit 2) through the parser.
-        parser.set_defaults(build_toc_parser=parser)
+        parser.set_defaults(command_parser=parser)
         return parser
 
-    def get_description(self: Command) -> str:
+    def get_description(self) -> str:
         """Returns a description of the Command."""
         return _("description")
 
-    def main(self: Command, args: Namespace) -> None:
-        """Entry point for the Command.
+    def main(self, args: Namespace) -> None:
+        """Entry point for the Command."""
+        run_projects(args, partial(_build, stdout=args.stdout), ns=NS, logger=logger)
 
-        Generates every Toc_File in memory first, then writes the changed ones,
-        so an error never leaves a file rewritten.
-        """
-        # dict keys dedupe while keeping the order given
-        directories = list(dict.fromkeys(Path(d) for d in args.directories))
-        if args.stdout and len(directories) > 1:
-            args.build_toc_parser.error(_("error.stdout-multiple-directories"))
-        missing = [path for path in directories if not path.is_dir()]
-        for path in missing:
-            logger.error(_("error.directory-missing").format(path=path))
-        if missing:
-            sys.exit(1)
-        queued: list[tuple[Path, etree._ElementTree]] = []
-        try:
-            for directory in directories:
-                logger.debug(_("debug.directory").format(path=directory))
-                project = load_project(directory, ns=NS)
-                spine = load_spine(project)
-                strings = load_strings(_book_language(project))
-                items, landmarks = generate_toc(project, spine, strings)
-                toc_list = _toc_list(items)
-                landmark_list = _landmark_list(landmarks)
-                path = toc_path(project, ns=NS)
-                try:
-                    text, _data = read_text(path, ns=NS)
-                    tree = parse_markup(text, path=path, ns=NS)
-                except CleanError as error:
-                    raise BuildError(str(error)) from error
-                navs = [e for e in tree.getroot().iter(_NAV)][:2]
-                _replace_ol(navs[0], toc_list)
-                _replace_ol(navs[1], landmark_list)
-                _fix_epub_namespace(tree)
-                if args.stdout:
-                    output = format_tree(tree, path=path, ns=NS)
-                    sys.stdout.write(output.rstrip("\n") + "\n")
-                    return
-                queued.append((path, tree))
-            rewritten = write_changed(queued, ns=NS)
-        except DraftBuilderError as error:
-            logger.error(str(error))
-            sys.exit(1)
-        for path in rewritten:
-            logger.info(_("info.file-built").format(path=path))
-        if not rewritten:
-            logger.info(_("info.no-change"))
+
+def _build(directory: Path, *, stdout: bool) -> tuple[Path, etree._ElementTree] | None:
+    """Generate the ToC and landmarks of one project into its Toc_File tree.
+
+    Returns:
+        ``(Toc_File path, tree)`` to write, or None after printing the Toc_File
+        (``--stdout``).
+    """
+    project = load_project(directory, ns=NS)
+    spine = load_spine(project)
+    strings = load_strings(book_language(project))
+    items, landmarks = generate_toc(project, spine, strings)
+    toc_list = _toc_list(items)
+    landmark_list = _landmark_list(landmarks)
+    path = toc_path(project, ns=NS)
+    try:
+        text, _data = read_text(path, ns=NS)
+        tree = parse_markup(text, path=path, ns=NS)
+    except CleanError as error:
+        raise BuildError(str(error)) from error
+    navs = [e for e in tree.getroot().iter(_NAV)][:2]
+    _replace_ol(navs[0], toc_list)
+    _replace_ol(navs[1], landmark_list)
+    fix_epub_namespace(tree)
+    if stdout:
+        output = format_tree(tree, path=path, ns=NS)
+        sys.stdout.write(output.rstrip("\n") + "\n")
+        return None
+    return path, tree

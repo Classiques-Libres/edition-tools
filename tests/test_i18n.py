@@ -6,10 +6,18 @@
 
 import importlib.resources
 import json
+from unittest import mock
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
-from classiques_libres_tools.i18n import LOCALES, MISSING_TRANSLATION, I18n
+from classiques_libres_tools.i18n import (
+    DEFAULT_LOCAL,
+    LOCALES,
+    MISSING_TRANSLATION,
+    I18n,
+)
 
 PACKAGE = "classiques_libres_tools.locales"
 
@@ -104,13 +112,148 @@ def test_cache_returns_same_object_without_reopening(
         (("fr_FR", "UTF-8"), "fr"),
         (("xx_XX", "UTF-8"), "en"),
         (("English_United States", "1252"), "en"),
+        ((None, None), "en"),
+        (("", None), "en"),
     ],
-    ids=["fr_FR", "xx_XX", "windows-name"],
+    ids=["fr_FR", "xx_XX", "windows-name", "unset", "empty"],
 )
 def test_default_language_from_locale(
-    monkeypatch: pytest.MonkeyPatch, loc: tuple[str, str], expected: str
+    monkeypatch: pytest.MonkeyPatch,
+    loc: tuple[str | None, str | None],
+    expected: str,
 ) -> None:
     """With no language given, the system locale picks the file or en."""
     monkeypatch.setattr("locale.getlocale", lambda: loc)
     result = I18n("cli", None).gettranslation("description")
     assert result == load(expected)["cli"]["description"]
+
+
+# Feature: robustness-defects-fix, Property 1: unset locale falls back to English
+@settings(max_examples=100)
+@given(
+    language=st.none() | st.just(""),
+    encoding=st.none() | st.just("UTF-8"),
+    ns=st.sampled_from(["cli", "clean", "create-draft"]),
+)
+def test_unset_locale_falls_back_to_en(
+    language: str | None, encoding: str | None, ns: str
+) -> None:
+    """A locale without a language part resolves to en, without raising.
+
+    **Validates: Requirements 2.1**
+    """
+    with mock.patch("locale.getlocale", return_value=(language, encoding)):
+        t = I18n(ns, None)
+        assert t.gettranslation("description") == load("en")[ns]["description"]
+
+
+# Feature: robustness-defects-fix, Property 2: locale selection is preserved
+@settings(max_examples=100)
+@given(
+    language=st.sampled_from(
+        ["fr_FR", "fr_CA", "en_US", "C", "xx_XX", "English_United States"]
+    ),
+    encoding=st.none() | st.sampled_from(["UTF-8", "1252"]),
+    ns=st.sampled_from(["cli", "clean", "create-draft"]),
+)
+def test_locale_with_language_selects_same_file(
+    language: str, encoding: str | None, ns: str
+) -> None:
+    """A locale with a language part picks fr for ``fr_*``, en otherwise.
+
+    **Validates: Requirements 3.1**
+    """
+    expected = "fr" if language.startswith("fr_") else "en"
+    with mock.patch("locale.getlocale", return_value=(language, encoding)):
+        t = I18n(ns, None)
+        assert t.gettranslation("description") == load(expected)[ns]["description"]
+
+
+# --- code-quality-refactor: preservation oracle (task 2) ---------------------
+# Verbatim copy of F's ``I18n.gettranslation`` (before code-quality-refactor
+# task 4.9 rewrites it as a single lookup loop). It only uses the public
+# ``geti18n``, ``DEFAULT_LOCAL`` and ``MISSING_TRANSLATION``, so it survives the
+# refactoring unchanged.
+
+
+def _old_gettranslation(
+    self: I18n, key: str, ns: str | None = None, lang: str | None = None
+) -> str:
+    """Return a translation exactly as F's ``I18n.gettranslation`` did."""
+    if ns is None and self._ns is None:
+        try:
+            return self.geti18n(lang)[key]
+        except KeyError:
+            try:
+                return self.geti18n(DEFAULT_LOCAL)[key]
+            except KeyError:
+                return MISSING_TRANSLATION
+    else:
+        if ns is None:
+            ns = self._ns
+        try:
+            return self.geti18n(lang)[ns][key]
+        except KeyError:
+            try:
+                return self.geti18n(DEFAULT_LOCAL)[ns][key]
+            except KeyError:
+                return MISSING_TRANSLATION
+
+
+def _all_keys() -> list[str]:
+    """Return every top-level and namespaced key of both locale files, sorted."""
+    keys: set[str] = set()
+    for lang in ("en", "fr"):
+        for name, table in load(lang).items():
+            keys.add(name)
+            if isinstance(table, dict):
+                keys.update(table)
+    return sorted(keys)
+
+
+_NAMESPACES = [*sorted(load("en")), "nope"]
+_LANGS = ["en", "fr", "xx", None]
+
+
+def _call(
+    ctor_ns: str | None,
+    ctor_lang: str | None,
+    lookup: object,
+    key: str,
+    ns: str | None,
+    lang: str | None,
+) -> tuple[object, set[str]]:
+    """Run ``lookup`` on a fresh instance from an empty cache.
+
+    Returns:
+        The result and the keys of ``LOCALES`` after the call.
+    """
+    LOCALES.clear()
+    instance = I18n(ctor_ns, ctor_lang)
+    result = lookup(instance, key, ns, lang)
+    return result, set(LOCALES)
+
+
+# Feature: code-quality-refactor, Property 8: Shared helpers equal the code they replace
+@settings(max_examples=200, deadline=None)
+@given(
+    key=st.sampled_from([*_all_keys(), "nope", ""]),
+    ctor_ns=st.sampled_from([None, *_NAMESPACES]),
+    ns=st.sampled_from([None, *_NAMESPACES]),
+    ctor_lang=st.sampled_from(_LANGS),
+    lang=st.sampled_from(_LANGS),
+)
+def test_gettranslation_matches_old_property(
+    key: str,
+    ctor_ns: str | None,
+    ns: str | None,
+    ctor_lang: str | None,
+    lang: str | None,
+) -> None:
+    """``gettranslation`` returns F's string and loads the same ``LOCALES`` keys.
+
+    **Validates: Requirements 3.2, 3.12**
+    """
+    new = _call(ctor_ns, ctor_lang, I18n.gettranslation, key, ns, lang)
+    old = _call(ctor_ns, ctor_lang, _old_gettranslation, key, ns, lang)
+    assert new == old

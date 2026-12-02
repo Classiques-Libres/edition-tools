@@ -14,7 +14,7 @@ from subprocess import CompletedProcess
 import pytest
 
 from classiques_libres_tools.commands.build_spine import BuildSpine
-from classiques_libres_tools.lib import cleaner
+from classiques_libres_tools.lib import files
 from classiques_libres_tools.lib.opf_project import OPF_NAMESPACE
 
 RunCli = Callable[..., CompletedProcess[str]]
@@ -236,7 +236,7 @@ def test_write_failure(
         """Always fail."""
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(cleaner.os, "replace", replace)
+    monkeypatch.setattr(files.os, "replace", replace)
     assert _run([str(tmp_path)], caplog) == 1
     assert _messages(caplog, "ERROR") == [
         f"cannot write {_opf(tmp_path)}: No space left on device."
