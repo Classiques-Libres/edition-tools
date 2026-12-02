@@ -10,14 +10,14 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.css_formatter import (
+from edition_tools.lib.css_formatter import (
     Comment,
     Rule,
     Statement,
     format_css,
     parse_css,
 )
-from classiques_libres_tools.lib.errors import CleanError
+from edition_tools.lib.errors import CleanError
 
 
 def test_parse_css_builds_the_item_tree():

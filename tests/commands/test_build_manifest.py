@@ -13,7 +13,7 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from classiques_libres_tools.commands.build_manifest import BuildManifest
+from edition_tools.commands.build_manifest import BuildManifest
 
 RunCli = Callable[..., CompletedProcess[str]]
 

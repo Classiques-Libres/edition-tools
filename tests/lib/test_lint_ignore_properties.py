@@ -10,8 +10,8 @@ from pathlib import Path
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.lint_ignore import IgnoreRule, apply_ignore_rules
-from classiques_libres_tools.lib.linter import LintMessage
+from edition_tools.lib.lint_ignore import IgnoreRule, apply_ignore_rules
+from edition_tools.lib.linter import LintMessage
 
 SRC = Path("/p/src")
 SOURCE = Path("/p/lint-ignore.xml")

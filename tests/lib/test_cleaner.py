@@ -2,7 +2,7 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Tests for ``classiques_libres_tools.lib.cleaner``."""
+"""Tests for ``edition_tools.lib.cleaner``."""
 
 import copy
 import re
@@ -16,18 +16,18 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.i18n import LOCALES
-from classiques_libres_tools.lib import cleaner
-from classiques_libres_tools.lib.cleaner import (
+from edition_tools.i18n import LOCALES
+from edition_tools.lib import cleaner
+from edition_tools.lib.cleaner import (
     _encode_href,
     _sort_class,
     _sort_epub_type,
     format_markup,
     parse_markup,
 )
-from classiques_libres_tools.lib.errors import CleanError
-from classiques_libres_tools.lib.files import discover, read_text
-from classiques_libres_tools.lib.xhtml import split_tokens as _tokens
+from edition_tools.lib.errors import CleanError
+from edition_tools.lib.files import discover, read_text
+from edition_tools.lib.xhtml import split_tokens as _tokens
 
 XHTML = Path("chapter.xhtml")
 

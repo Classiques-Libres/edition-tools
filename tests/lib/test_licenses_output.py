@@ -12,10 +12,10 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.lib.draft_builder import build_draft
-from classiques_libres_tools.lib.errors import DraftBuilderError
-from classiques_libres_tools.lib.licenses import LICENSE_URLS, SUPPORTED_LICENSES
-from classiques_libres_tools.lib.metadata_writer import DraftMetadata
+from edition_tools.lib.draft_builder import build_draft
+from edition_tools.lib.errors import DraftBuilderError
+from edition_tools.lib.licenses import LICENSE_URLS, SUPPORTED_LICENSES
+from edition_tools.lib.metadata_writer import DraftMetadata
 
 DC_NS = "http://purl.org/dc/elements/1.1/"
 SOURCE_URL = "https://fr.wikibooks.org/wiki/Livre_exemple"

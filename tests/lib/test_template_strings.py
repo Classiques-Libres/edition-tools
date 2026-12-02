@@ -15,19 +15,19 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.language_tag import (
+from edition_tools.lib.language_tag import (
     LANGUAGE_TAG_RE,
     primary_subtag,
 )
-from classiques_libres_tools.lib.metadata_writer import (
+from edition_tools.lib.metadata_writer import (
     DraftMetadata,
     write_metadata_files,
 )
-from classiques_libres_tools.lib.template_strings import load_strings
-from classiques_libres_tools.lib.typography.registry import apply_typography
-from classiques_libres_tools.lib.xml_writer import parse_xml
+from edition_tools.lib.template_strings import load_strings
+from edition_tools.lib.typography.registry import apply_typography
+from edition_tools.lib.xml_writer import parse_xml
 
-_DATA = resources.files("classiques_libres_tools") / "data" / "templates"
+_DATA = resources.files("edition_tools") / "data" / "templates"
 _SUPPORTED = {
     p.name.removesuffix(".json")
     for p in (_DATA / "strings").iterdir()

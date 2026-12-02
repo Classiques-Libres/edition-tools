@@ -18,8 +18,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.commands import build
-from classiques_libres_tools.lib.external_validators import ExternalMessage
+from edition_tools.commands import build
+from edition_tools.lib.external_validators import ExternalMessage
 
 CONTAINER = (
     '<?xml version="1.0"?><container version="1.0" '

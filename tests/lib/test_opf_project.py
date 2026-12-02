@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-from classiques_libres_tools.lib.errors import BuildError
-from classiques_libres_tools.lib.opf_project import (
+from edition_tools.lib.errors import BuildError
+from edition_tools.lib.opf_project import (
     OPF_NAMESPACE,
     content_files,
     load_project,

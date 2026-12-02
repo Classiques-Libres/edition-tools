@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from classiques_libres_tools.lib import external_validators as ev
-from classiques_libres_tools.lib.errors import BuildError, ReportedError
+from edition_tools.lib import external_validators as ev
+from edition_tools.lib.errors import BuildError, ReportedError
 
 TIMEOUT = 42.0
 EXES = {

@@ -12,11 +12,11 @@ from urllib.parse import quote
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib import (
+from edition_tools.lib import (
     lint_checks,  # noqa: F401
     linter,
 )
-from classiques_libres_tools.lib.lint_checks.markup import resolve_reference
+from edition_tools.lib.lint_checks.markup import resolve_reference
 
 CONTAINER = (
     '<?xml version="1.0"?><container version="1.0" '

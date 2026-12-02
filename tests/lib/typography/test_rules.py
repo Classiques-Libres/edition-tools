@@ -7,7 +7,7 @@
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.typography.registry import apply_typography
+from edition_tools.lib.typography.registry import apply_typography
 
 # Plain Unicode text, plus text biased toward characters the rules rewrite.
 _SPECIAL = "\"'`-.:;!?«»“”\u2018\u2019…&< >\u00a0\u202f\n\t abcé"

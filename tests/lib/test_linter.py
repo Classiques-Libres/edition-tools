@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from classiques_libres_tools.lib import linter
-from classiques_libres_tools.lib.errors import BuildError
+from edition_tools.lib import linter
+from edition_tools.lib.errors import BuildError
 
 CONTAINER = (
     '<?xml version="1.0"?><container version="1.0" '
@@ -195,7 +195,7 @@ def test_f009_for_each_read_type(tmp_path: Path, name: str, data: bytes) -> None
 
 def test_f009_does_not_cascade_to_f005_or_f011(tmp_path: Path) -> None:
     """Req 3.3: the other checks skip a file the loader could not read."""
-    from classiques_libres_tools.lib.lint_checks.filesystem import f_005, f_011
+    from edition_tools.lib.lint_checks.filesystem import f_005, f_011
 
     root = _make(tmp_path, a__xhtml=b"<html><p>")
     loaded, messages = linter.load(root)
@@ -206,14 +206,14 @@ def test_f009_does_not_cascade_to_f005_or_f011(tmp_path: Path) -> None:
 
 def test_f005_clean_manifest_has_no_message(tmp_path: Path) -> None:
     """Req 5.5: a manifest equal to the generated one gives nothing."""
-    from classiques_libres_tools.lib.lint_checks.filesystem import f_005
+    from edition_tools.lib.lint_checks.filesystem import f_005
 
     assert _run(_make(tmp_path), f_005) == []
 
 
 def test_f005_one_message_per_difference(tmp_path: Path) -> None:
     """Req 5.5: missing, extra, media-type and properties differences."""
-    from classiques_libres_tools.lib.lint_checks.filesystem import f_005
+    from edition_tools.lib.lint_checks.filesystem import f_005
 
     manifest = (
         '<item id="a" href="a.xhtml" media-type="text/html"/>'
@@ -234,7 +234,7 @@ def test_f005_one_message_per_difference(tmp_path: Path) -> None:
 
 def test_f010_matching_toc_is_silent_and_differing_is_review(tmp_path: Path) -> None:
     """Req 5.10: a differing Toc_File gives one Manual Review message."""
-    from classiques_libres_tools.lib.lint_checks.filesystem import f_010
+    from edition_tools.lib.lint_checks.filesystem import f_010
 
     root = _make(tmp_path)
     toc = root / "src" / "epub" / "toc.xhtml"
@@ -243,8 +243,8 @@ def test_f010_matching_toc_is_silent_and_differing_is_review(tmp_path: Path) -> 
         ("f-010", "review", "toc.xhtml")
     ]
     # Write the generated ToC entries into the nav, then expect silence.
-    from classiques_libres_tools.lib import opf_project, toc_generator
-    from classiques_libres_tools.lib.template_strings import load_strings
+    from edition_tools.lib import opf_project, toc_generator
+    from edition_tools.lib.template_strings import load_strings
 
     project = opf_project.load_project(root, ns="lint")
     items, landmarks = toc_generator.generate_toc(
@@ -268,8 +268,8 @@ def test_f010_matching_toc_is_silent_and_differing_is_review(tmp_path: Path) -> 
 
 def test_f011_reports_first_differing_line(tmp_path: Path) -> None:
     """Req 5.11: an unformatted file gives f-011 with an excerpt of the line."""
-    from classiques_libres_tools.lib.cleaner import format_text
-    from classiques_libres_tools.lib.lint_checks.filesystem import f_011
+    from edition_tools.lib.cleaner import format_text
+    from edition_tools.lib.lint_checks.filesystem import f_011
 
     root = _make(tmp_path)
     content = root / "src" / "epub"
@@ -296,7 +296,7 @@ def test_f011_reports_first_differing_line(tmp_path: Path) -> None:
 
 def test_m008_and_m009_are_manual_review(tmp_path: Path) -> None:
     """Req 6.8, 6.9: missing role and file-as refinements, and refined ones."""
-    from classiques_libres_tools.lib.lint_checks.metadata import m_008, m_009
+    from edition_tools.lib.lint_checks.metadata import m_008, m_009
 
     bare = (
         '<dc:title id="t">Titre</dc:title>'
@@ -336,7 +336,7 @@ def test_i002_names_file_and_cause_and_applies_no_rule(
     tmp_path: Path, xml: str, cause: str | None
 ) -> None:
     """Req 4.4: i-002 is an Error naming the Ignore_File; no rule is applied."""
-    from classiques_libres_tools.lib.lint_ignore import load_ignore_file
+    from edition_tools.lib.lint_ignore import load_ignore_file
 
     (tmp_path / "lint-ignore.xml").write_text(xml, "utf-8")
     rules, (message,) = load_ignore_file(tmp_path, known_codes={"f-001"})
@@ -349,7 +349,7 @@ def test_i002_names_file_and_cause_and_applies_no_rule(
 
 def test_i003_keeps_rules_of_other_file_elements(tmp_path: Path) -> None:
     """Req 4.5: only the element with path ``*`` or empty loses its rules."""
-    from classiques_libres_tools.lib.lint_ignore import load_ignore_file
+    from edition_tools.lib.lint_ignore import load_ignore_file
 
     (tmp_path / "lint-ignore.xml").write_text(
         '<lint-ignore><file path="*"><ignore><code>f-001</code></ignore></file>'
@@ -363,7 +363,7 @@ def test_i003_keeps_rules_of_other_file_elements(tmp_path: Path) -> None:
 
 def test_i001_unused_rule_and_allow_and_i004(tmp_path: Path) -> None:
     """Req 4.6, 4.7: unused rule gives i-001 unless allowed; empty file gives i-004."""
-    from classiques_libres_tools.lib.lint_ignore import (
+    from edition_tools.lib.lint_ignore import (
         IgnoreRule,
         apply_ignore_rules,
         load_ignore_file,

@@ -19,13 +19,13 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib import batch, opf_project
-from classiques_libres_tools.lib.cleaner import format_tree, parse_markup
-from classiques_libres_tools.lib.errors import CleanError, ReportedError
+from edition_tools.i18n import I18n
+from edition_tools.lib import batch, opf_project
+from edition_tools.lib.cleaner import format_tree, parse_markup
+from edition_tools.lib.errors import CleanError, ReportedError
 
-BATCH_LOGGER = "classiques_libres_tools.lib.batch"
-OPF_LOGGER = "classiques_libres_tools.lib.opf_project"
+BATCH_LOGGER = "edition_tools.lib.batch"
+OPF_LOGGER = "edition_tools.lib.opf_project"
 
 Replace = Callable[[Path, bytes], None]
 """``replace_file(path, data)`` with the ``ns`` already bound."""

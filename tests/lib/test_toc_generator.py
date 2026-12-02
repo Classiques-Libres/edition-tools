@@ -15,10 +15,10 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.commands.build_toc import _OL, _toc_list
-from classiques_libres_tools.lib import toc_generator as tg
-from classiques_libres_tools.lib.errors import BuildError
-from classiques_libres_tools.lib.opf_project import load_project
+from edition_tools.commands.build_toc import _OL, _toc_list
+from edition_tools.lib import toc_generator as tg
+from edition_tools.lib.errors import BuildError
+from edition_tools.lib.opf_project import load_project
 
 _NSDECL = (
     'xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"'

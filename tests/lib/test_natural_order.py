@@ -2,12 +2,12 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Property tests for classiques_libres_tools.lib.natural_order."""
+"""Property tests for edition_tools.lib.natural_order."""
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.natural_order import natural_key
+from edition_tools.lib.natural_order import natural_key
 
 _TEXT_RUN = st.text(alphabet="abcXYZ-_. é", min_size=1, max_size=4)
 # No leading zeros, so distinct digit runs never compare equal as integers.

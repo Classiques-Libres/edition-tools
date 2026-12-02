@@ -2,7 +2,7 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Property tests for classiques_libres_tools.lib.lint_checks.typography.
+"""Property tests for edition_tools.lib.lint_checks.typography.
 
 Feature: lint-and-build-commands, Properties 8 and 14.
 """
@@ -13,10 +13,10 @@ from pathlib import Path
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.cleaner import parse_markup
-from classiques_libres_tools.lib.lint_checks import typography
-from classiques_libres_tools.lib.linter import LoadedProject
-from classiques_libres_tools.lib.typographer import typogrify_tree
+from edition_tools.lib.cleaner import parse_markup
+from edition_tools.lib.lint_checks import typography
+from edition_tools.lib.linter import LoadedProject
+from edition_tools.lib.typographer import typogrify_tree
 
 PATH = Path("chapter.xhtml")
 NS = "http://www.w3.org/1999/xhtml"

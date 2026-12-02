@@ -9,7 +9,7 @@ import json
 
 import pytest
 
-from classiques_libres_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.command import CMD_REGISTRY
 
 LANGS = ["en", "fr"]
 CLI_KEYS = [
@@ -24,7 +24,7 @@ CLI_KEYS = [
 
 def load_locale(name: str) -> dict:
     """Load ``<name>.json`` from the locales package, failing on bad JSON."""
-    path = importlib.resources.files("classiques_libres_tools.locales") / f"{name}.json"
+    path = importlib.resources.files("edition_tools.locales") / f"{name}.json"
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:

@@ -13,10 +13,10 @@ from unittest import mock
 
 import pytest
 
-from classiques_libres_tools import cli
-from classiques_libres_tools.commands.command import CMD_REGISTRY
-from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.version import get_version_string
+from edition_tools import cli
+from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.i18n import I18n
+from edition_tools.version import get_version_string
 
 RunCli = Callable[..., subprocess.CompletedProcess[str]]
 
@@ -35,7 +35,7 @@ def subcommand_names(parser: argparse.ArgumentParser) -> list[str]:
 
 def run_main(monkeypatch: pytest.MonkeyPatch, *args: str) -> None:
     """Run ``cli.main()`` with the given command-line arguments."""
-    monkeypatch.setattr(sys, "argv", ["classiques-libres-tools", *args])
+    monkeypatch.setattr(sys, "argv", ["edition-tools", *args])
     cli.main()
 
 

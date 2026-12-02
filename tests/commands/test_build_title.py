@@ -17,11 +17,11 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.commands import build_title as module
-from classiques_libres_tools.commands.build_title import BuildTitle
-from classiques_libres_tools.commands.command import CMD_REGISTRY
-from classiques_libres_tools.lib import files as file_io
-from classiques_libres_tools.lib.cleaner import format_tree, parse_markup
+from edition_tools.commands import build_title as module
+from edition_tools.commands.build_title import BuildTitle
+from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.lib import files as file_io
+from edition_tools.lib.cleaner import format_tree, parse_markup
 
 XHTML = "http://www.w3.org/1999/xhtml"
 RunCli = Callable[..., CompletedProcess[str]]

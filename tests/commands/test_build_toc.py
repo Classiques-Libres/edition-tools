@@ -16,7 +16,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.commands.build_toc import (
+from edition_tools.commands.build_toc import (
     _NAV,
     _OL,
     BuildToc,
@@ -24,10 +24,10 @@ from classiques_libres_tools.commands.build_toc import (
     _replace_ol,
     _toc_list,
 )
-from classiques_libres_tools.lib import cleaner, files
-from classiques_libres_tools.lib.opf_project import OPF_NAMESPACE
-from classiques_libres_tools.lib.toc_generator import Landmark, TocItem
-from classiques_libres_tools.lib.xhtml import fix_epub_namespace
+from edition_tools.lib import cleaner, files
+from edition_tools.lib.opf_project import OPF_NAMESPACE
+from edition_tools.lib.toc_generator import Landmark, TocItem
+from edition_tools.lib.xhtml import fix_epub_namespace
 
 RunCli = Callable[..., CompletedProcess[str]]
 

@@ -14,10 +14,10 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from classiques_libres_tools.commands import split_file as module
-from classiques_libres_tools.commands.command import CMD_REGISTRY
-from classiques_libres_tools.commands.split_file import SplitFile
-from classiques_libres_tools.i18n import I18n
+from edition_tools.commands import split_file as module
+from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.split_file import SplitFile
+from edition_tools.i18n import I18n
 
 RunCli = Callable[..., CompletedProcess[str]]
 

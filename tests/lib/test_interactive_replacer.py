@@ -2,7 +2,7 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Property and example tests for classiques_libres_tools.lib.interactive_replacer."""
+"""Property and example tests for edition_tools.lib.interactive_replacer."""
 
 import functools
 import io
@@ -14,8 +14,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.errors import InteractiveReplaceError
-from classiques_libres_tools.lib.interactive_replacer import (
+from edition_tools.lib.errors import InteractiveReplaceError
+from edition_tools.lib.interactive_replacer import (
     ANSI,
     apply_decisions,
     compile_pattern,
@@ -25,7 +25,7 @@ from classiques_libres_tools.lib.interactive_replacer import (
     render_match,
     write_out,
 )
-from classiques_libres_tools.lib.interactive_replacer import (
+from edition_tools.lib.interactive_replacer import (
     TEXT as TEXT_MARKERS,
 )
 

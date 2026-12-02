@@ -2,7 +2,7 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Unit tests for classiques_libres_tools.lib.typographer."""
+"""Unit tests for edition_tools.lib.typographer."""
 
 import logging
 import re
@@ -13,10 +13,10 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.i18n import MISSING_TRANSLATION
-from classiques_libres_tools.lib import semanticator, typographer
-from classiques_libres_tools.lib.cleaner import is_mixed
-from classiques_libres_tools.lib.typographer import (
+from edition_tools.i18n import MISSING_TRANSLATION
+from edition_tools.lib import semanticator, typographer
+from edition_tools.lib.cleaner import is_mixed
+from edition_tools.lib.typographer import (
     _write_back,
     collect_block,
     is_protected,
@@ -25,7 +25,7 @@ from classiques_libres_tools.lib.typographer import (
     typogrify_tree,
     walk_blocks,
 )
-from classiques_libres_tools.lib.typography.tracked import (
+from edition_tools.lib.typography.tracked import (
     SUP_CLOSE,
     SUP_OPEN,
 )

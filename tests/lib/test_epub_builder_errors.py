@@ -10,14 +10,14 @@ from pathlib import Path
 
 import pytest
 
-from classiques_libres_tools.lib import opf_project
-from classiques_libres_tools.lib.epub_builder import (
+from edition_tools.lib import opf_project
+from edition_tools.lib.epub_builder import (
     PROOF_CSS,
     build_project,
     epub_stem,
     release_timestamp,
 )
-from classiques_libres_tools.lib.errors import BuildError
+from edition_tools.lib.errors import BuildError
 
 CONTAINER = (
     '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'

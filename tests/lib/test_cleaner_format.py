@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-from classiques_libres_tools.lib.cleaner import format_markup
-from classiques_libres_tools.lib.errors import CleanError
+from edition_tools.lib.cleaner import format_markup
+from edition_tools.lib.errors import CleanError
 
 DECL = '<?xml version="1.0" encoding="utf-8"?>\n'
 XHTML = Path("chapter.xhtml")

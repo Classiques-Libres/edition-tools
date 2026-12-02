@@ -37,15 +37,15 @@ from pathlib import Path
 
 import pytest
 
-from classiques_libres_tools.lib import metadata_writer
-from classiques_libres_tools.version import get_version_string
+from edition_tools.lib import metadata_writer
+from edition_tools.version import get_version_string
 
 # ``cli`` builds its ``I18n`` at import time: pin English whatever the machine
 # locale (the golden record is English), as ``conftest`` does for the commands.
 _real_getlocale = locale.getlocale
 locale.getlocale = lambda *_a, **_k: ("en_US", "UTF-8")
 try:
-    from classiques_libres_tools import cli
+    from edition_tools import cli
 finally:
     locale.getlocale = _real_getlocale
 
@@ -118,8 +118,8 @@ class Ctx:
         os.replace = self._replace
 
     def run(self, *argv: str, stdin: str | None = None) -> None:
-        """Run ``classiques-libres-tools *argv`` in process and record the result."""
-        self.mp.setattr(sys, "argv", ["classiques-libres-tools", *argv])
+        """Run ``clet *argv`` in process and record the result."""
+        self.mp.setattr(sys, "argv", ["clet", *argv])
         if stdin is not None:
             self.mp.setattr(sys, "stdin", io.StringIO(stdin))
         logging.getLogger().setLevel(logging.INFO)

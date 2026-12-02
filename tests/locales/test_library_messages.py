@@ -10,8 +10,8 @@ from importlib.resources import files
 
 import pytest
 
-from classiques_libres_tools.lib import http_client
-from classiques_libres_tools.lib.errors import UnsupportedSourceError
+from edition_tools.lib import http_client
+from edition_tools.lib.errors import UnsupportedSourceError
 
 URL = "https://example.org/x"
 PATH = "/tmp/p"
@@ -62,7 +62,7 @@ MESSAGES = [
 
 def _load(lang: str) -> dict:
     """Load a locale file straight from the package."""
-    text = files("classiques_libres_tools.locales").joinpath(f"{lang}.json")
+    text = files("edition_tools.locales").joinpath(f"{lang}.json")
     return json.loads(text.read_text(encoding="utf-8"))
 
 

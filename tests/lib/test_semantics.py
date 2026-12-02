@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-from classiques_libres_tools.lib.semanticator import semanticate_tree
-from classiques_libres_tools.lib.semantics import (
+from edition_tools.lib.semanticator import semanticate_tree
+from edition_tools.lib.semantics import (
     ROMAN,
     blocked_after,
     boundary_after,
@@ -20,7 +20,7 @@ from classiques_libres_tools.lib.semantics import (
     is_upper,
     is_word_char,
 )
-from classiques_libres_tools.lib.semantics.registry import rule_key, rule_set
+from edition_tools.lib.semantics.registry import rule_key, rule_set
 
 # --- Registry (Req 3.1, 3.2) -------------------------------------------------
 

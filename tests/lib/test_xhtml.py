@@ -10,7 +10,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.lib.xhtml import (
+from edition_tools.lib.xhtml import (
     children,
     localname,
     split_tokens,

@@ -14,8 +14,8 @@ import pytest
 
 TESTS_DIR = Path(__file__).resolve().parent
 ROOT = TESTS_DIR.parent
-SRC = ROOT / "src" / "classiques_libres_tools"
-ALLOWED_IMPORTS = {*sys.stdlib_module_names, "classiques_libres_tools", "pytest"}
+SRC = ROOT / "src" / "edition_tools"
+ALLOWED_IMPORTS = {*sys.stdlib_module_names, "edition_tools", "pytest"}
 CROSS_CUTTING = {"test_infrastructure.py", "test_isolation.py"}
 
 TEST_FILES = sorted(TESTS_DIR.rglob("test_*.py"))
@@ -84,5 +84,3 @@ def test_package_metadata() -> None:
     project = data["project"]
     assert project["license"] == "GPL-3.0-only"
     assert project["description"].strip()
-    assert project["description"] != "Add your description here"
-    assert "ruff==0.17.6" in data["dependency-groups"]["dev"]

@@ -11,13 +11,13 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.typography import english, french
-from classiques_libres_tools.lib.typography.registry import (
+from edition_tools.lib.typography import english, french
+from edition_tools.lib.typography.registry import (
     apply_typography,
     rule_key,
     rules_for,
 )
-from classiques_libres_tools.lib.typography.tracked import TrackedText
+from edition_tools.lib.typography.tracked import TrackedText
 
 SAMPLE = 'Il dit : "oui" ... et "non" !'
 

@@ -15,9 +15,9 @@ from subprocess import CompletedProcess
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.commands.lint import Lint
-from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib import lint_report, linter
+from edition_tools.commands.lint import Lint
+from edition_tools.i18n import I18n
+from edition_tools.lib import lint_report, linter
 
 RunCli = Callable[..., CompletedProcess[str]]
 

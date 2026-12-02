@@ -2,7 +2,7 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Property tests for classiques_libres_tools.lib.typographer.
+"""Property tests for edition_tools.lib.typographer.
 
 The module-level strategies build French XHTML documents as text; they are shared
 by the Typographer properties of the typogrify-command spec.
@@ -19,10 +19,10 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.lib.cleaner import format_tree, is_mixed, parse_markup
-from classiques_libres_tools.lib.typographer import PROTECTED, typogrify_tree
-from classiques_libres_tools.lib.typography.french import LIGATURES
-from classiques_libres_tools.lib.typography.registry import rule_key
+from edition_tools.lib.cleaner import format_tree, is_mixed, parse_markup
+from edition_tools.lib.typographer import PROTECTED, typogrify_tree
+from edition_tools.lib.typography.french import LIGATURES
+from edition_tools.lib.typography.registry import rule_key
 
 XHTML = Path("chapter.xhtml")
 

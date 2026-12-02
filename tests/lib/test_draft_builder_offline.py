@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-from classiques_libres_tools.lib import draft_builder, http_client
-from classiques_libres_tools.lib.draft_builder import build_draft
-from classiques_libres_tools.lib.errors import DraftBuilderError
-from classiques_libres_tools.lib.metadata_writer import DraftMetadata
+from edition_tools.lib import draft_builder, http_client
+from edition_tools.lib.draft_builder import build_draft
+from edition_tools.lib.errors import DraftBuilderError
+from edition_tools.lib.metadata_writer import DraftMetadata
 
 XHTML_NS = "http://www.w3.org/1999/xhtml"
 

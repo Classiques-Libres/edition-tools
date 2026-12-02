@@ -2,7 +2,7 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Property tests for classiques_libres_tools.lib.semanticator.
+"""Property tests for edition_tools.lib.semanticator.
 
 The module-level strategies build French and English XHTML documents as text;
 they are shared by the Semanticator properties of the semanticate-command spec.
@@ -17,16 +17,16 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.lib.cleaner import format_tree, parse_markup
-from classiques_libres_tools.lib.semanticator import NS, semanticate_tree
-from classiques_libres_tools.lib.semantics.registry import rule_key
-from classiques_libres_tools.lib.typographer import (
+from edition_tools.lib.cleaner import format_tree, parse_markup
+from edition_tools.lib.semanticator import NS, semanticate_tree
+from edition_tools.lib.semantics.registry import rule_key
+from edition_tools.lib.typographer import (
     Block,
     collect_block,
     is_protected,
     language,
 )
-from classiques_libres_tools.lib.xhtml import XHTML_NAMESPACE, localname
+from edition_tools.lib.xhtml import XHTML_NAMESPACE, localname
 
 XHTML = Path("chapter.xhtml")
 OPS = "http://www.idpf.org/2007/ops"

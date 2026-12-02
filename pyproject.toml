@@ -1,5 +1,5 @@
 [project]
-name = "classiques-libres-tools"
+name = "edition-tools"
 version = "0.1.0"
 description = "CLI toolbox to produce Classiques Libres ebooks (French public-domain classics, EPUB)"
 readme = "README.md"
@@ -10,19 +10,11 @@ authors = [
   { name = "Marc Gimpel", email = "mgimpel@gmail.com" }
 ]
 classifiers = [
-  # How mature is this project? Common values are
-  #   3 - Alpha
-  #   4 - Beta
-  #   5 - Production/Stable
   "Development Status :: 3 - Alpha",
   "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
-
-  # Indicate who your project is intended for
   "Intended Audience :: Education",
   "Topic :: Education",
   "Topic :: Software Development :: Build Tools",
-
-  # Specify the Python versions you support here.
   "Programming Language :: Python :: 3.15",
   "Operating System :: OS Independent",
   "Environment :: Console",
@@ -34,7 +26,7 @@ dependencies = [
 ]
 
 [project.scripts]
-classiques-libres-tools = "classiques_libres_tools.cli:main"
+clet = "edition_tools.cli:main"
 
 [project.urls]
 Homepage = "https://classiques-libres.github.io/"
@@ -46,10 +38,10 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-  "hypothesis==6.170.26",
-  "pytest==9.2.0",
-  "pytest-xdist==3.8.0",
-  "ruff==0.17.6",
+  "hypothesis>=6.170.26",
+  "pytest>=9.2.0",
+  "pytest-xdist>=3.8.0",
+  "ruff>=0.17.6",
 ]
 
 [tool.pytest.ini_options]

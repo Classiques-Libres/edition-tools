@@ -15,8 +15,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.errors import BuildError
-from classiques_libres_tools.lib.external_validators import (
+from edition_tools.lib.errors import BuildError
+from edition_tools.lib.external_validators import (
     INSTALL_HINTS,
     TOOL_VARIABLES,
     TOOLS,

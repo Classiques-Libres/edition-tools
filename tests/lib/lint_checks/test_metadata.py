@@ -15,11 +15,11 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.lib import linter
-from classiques_libres_tools.lib.language_tag import is_valid_language_tag
-from classiques_libres_tools.lib.lint_checks import metadata
-from classiques_libres_tools.lib.opf_project import Project
-from classiques_libres_tools.lib.xhtml import DC_NAMESPACE, OPF_NAMESPACE
+from edition_tools.lib import linter
+from edition_tools.lib.language_tag import is_valid_language_tag
+from edition_tools.lib.lint_checks import metadata
+from edition_tools.lib.opf_project import Project
+from edition_tools.lib.xhtml import DC_NAMESPACE, OPF_NAMESPACE
 
 DC = f"{{{DC_NAMESPACE}}}"
 OPF = f"{{{OPF_NAMESPACE}}}"

@@ -6,8 +6,8 @@
 
 import pytest
 
-from classiques_libres_tools.lib.typography import french
-from classiques_libres_tools.lib.typography.tracked import TrackedText
+from edition_tools.lib.typography import french
+from edition_tools.lib.typography.tracked import TrackedText
 
 NB = "\u00a0"
 NN = "\u202f"

@@ -11,16 +11,16 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.lib.cleaner import format_text
-from classiques_libres_tools.lib.metadata_writer import (
+from edition_tools.lib.cleaner import format_text
+from edition_tools.lib.metadata_writer import (
     DraftMetadata,
     write_body,
     write_container,
     write_metadata_files,
     write_mimetype,
 )
-from classiques_libres_tools.lib.xhtml import XML_LANG
-from classiques_libres_tools.lib.xml_writer import parse_xml
+from edition_tools.lib.xhtml import XML_LANG
+from edition_tools.lib.xml_writer import parse_xml
 
 FILES = (
     "content.opf",

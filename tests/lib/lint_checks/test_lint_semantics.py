@@ -17,11 +17,11 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.lib import opf_project
-from classiques_libres_tools.lib.lint_checks import semantics as sem
-from classiques_libres_tools.lib.linter import LintMessage, LoadedProject
-from classiques_libres_tools.lib.semanticator import semanticate_tree
-from classiques_libres_tools.lib.semantics import ROMAN
+from edition_tools.lib import opf_project
+from edition_tools.lib.lint_checks import semantics as sem
+from edition_tools.lib.linter import LintMessage, LoadedProject
+from edition_tools.lib.semanticator import semanticate_tree
+from edition_tools.lib.semantics import ROMAN
 
 CONTENT = Path("/book/src/epub")
 PAGE = CONTENT / "a.xhtml"

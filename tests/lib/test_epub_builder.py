@@ -15,8 +15,8 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.lib import epub_builder
-from classiques_libres_tools.lib.xhtml import OPF_NAMESPACE, XHTML_NAMESPACE
+from edition_tools.lib import epub_builder
+from edition_tools.lib.xhtml import OPF_NAMESPACE, XHTML_NAMESPACE
 
 _SETTINGS = settings(max_examples=100, deadline=None)
 _OPF = f"{{{OPF_NAMESPACE}}}"

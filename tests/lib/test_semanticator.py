@@ -2,7 +2,7 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Example tests for classiques_libres_tools.lib.semanticator."""
+"""Example tests for edition_tools.lib.semanticator."""
 
 import json
 import logging
@@ -12,9 +12,9 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-from classiques_libres_tools.lib.cleaner import parse_markup
-from classiques_libres_tools.lib.errors import SemanticateError
-from classiques_libres_tools.lib.semanticator import (
+from edition_tools.lib.cleaner import parse_markup
+from edition_tools.lib.errors import SemanticateError
+from edition_tools.lib.semanticator import (
     NS,
     is_ignored,
     semanticate_tree,
@@ -290,7 +290,7 @@ def test_no_body_warns(caplog):
 )
 def test_semanticator_keys_in_locales(project_root, key):
     """The keys used by the Semanticator exist in both locale files."""
-    locales = project_root / "src" / "classiques_libres_tools" / "locales"
+    locales = project_root / "src" / "edition_tools" / "locales"
     for name in ("en.json", "fr.json"):
         data = json.loads((locales / name).read_text(encoding="utf-8"))
         assert data["semanticate"][key]

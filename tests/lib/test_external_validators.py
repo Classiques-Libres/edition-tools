@@ -9,7 +9,7 @@ import json
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.external_validators import (
+from edition_tools.lib.external_validators import (
     ExternalMessage,
     format_report,
     parse_ace,

@@ -18,11 +18,11 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from classiques_libres_tools.commands import semanticate as module
-from classiques_libres_tools.commands.command import CMD_REGISTRY
-from classiques_libres_tools.commands.semanticate import Semanticate
-from classiques_libres_tools.lib import cleaner, semanticator
-from classiques_libres_tools.lib import files as file_io
+from edition_tools.commands import semanticate as module
+from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.semanticate import Semanticate
+from edition_tools.lib import cleaner, semanticator
+from edition_tools.lib import files as file_io
 
 RunCli = Callable[..., CompletedProcess[str]]
 

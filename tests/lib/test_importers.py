@@ -10,11 +10,11 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib import gutenberg_importer as g
-from classiques_libres_tools.lib import http_client
-from classiques_libres_tools.lib import wikibooks_importer as w
-from classiques_libres_tools.lib.errors import ImporterError, UnsupportedSourceError
-from classiques_libres_tools.lib.html_cleaner import strip_gutenberg_banner
+from edition_tools.lib import gutenberg_importer as g
+from edition_tools.lib import http_client
+from edition_tools.lib import wikibooks_importer as w
+from edition_tools.lib.errors import ImporterError, UnsupportedSourceError
+from edition_tools.lib.html_cleaner import strip_gutenberg_banner
 
 TXT = b"head\n*** START OF X\nHello\n\nWorld\n*** END OF X\nfoot"
 

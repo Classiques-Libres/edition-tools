@@ -17,11 +17,11 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from classiques_libres_tools.commands import typogrify as module
-from classiques_libres_tools.commands.command import CMD_REGISTRY
-from classiques_libres_tools.commands.typogrify import Typogrify
-from classiques_libres_tools.lib import cleaner, typographer
-from classiques_libres_tools.lib import files as file_io
+from edition_tools.commands import typogrify as module
+from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.typogrify import Typogrify
+from edition_tools.lib import cleaner, typographer
+from edition_tools.lib import files as file_io
 
 RunCli = Callable[..., CompletedProcess[str]]
 

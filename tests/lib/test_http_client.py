@@ -2,7 +2,7 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Tests for classiques_libres_tools.lib.http_client (network always mocked)."""
+"""Tests for edition_tools.lib.http_client (network always mocked)."""
 
 import contextlib
 import email.message
@@ -17,8 +17,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib import http_client
-from classiques_libres_tools.lib.errors import ImporterError, UnsupportedSourceError
+from edition_tools.lib import http_client
+from edition_tools.lib.errors import ImporterError, UnsupportedSourceError
 
 _HOST = st.from_regex(
     r"[a-z][a-z0-9]{0,10}(\.[a-z]{2,6}){1,2}(:[0-9]{2,4})?", fullmatch=True
@@ -84,7 +84,7 @@ def test_fetch_request_parameters() -> None:
     assert m.call_args.kwargs["timeout"] == 30
     ua = m.call_args.args[0].get_header("User-agent")
     assert ua
-    assert "classiques-libres-tools" in ua
+    assert "edition-tools" in ua
 
 
 @pytest.mark.parametrize(

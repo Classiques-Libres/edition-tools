@@ -15,14 +15,14 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.i18n import I18n
-from classiques_libres_tools.lib import cleaner
-from classiques_libres_tools.lib.cleaner import (
+from edition_tools.i18n import I18n
+from edition_tools.lib import cleaner
+from edition_tools.lib.cleaner import (
     _XHTML_DOCTYPE,
     format_tree,
     parse_markup,
 )
-from classiques_libres_tools.lib.errors import CleanError
+from edition_tools.lib.errors import CleanError
 
 XHTML = Path("chapter-1.xhtml")
 NS = "http://www.w3.org/1999/xhtml"

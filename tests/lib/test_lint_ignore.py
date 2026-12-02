@@ -6,12 +6,12 @@
 
 from pathlib import Path
 
-from classiques_libres_tools.lib.lint_ignore import (
+from edition_tools.lib.lint_ignore import (
     IgnoreRule,
     apply_ignore_rules,
     load_ignore_file,
 )
-from classiques_libres_tools.lib.linter import LintMessage
+from edition_tools.lib.linter import LintMessage
 
 KNOWN = {"f-001", "s-001", "i-001"}
 SRC = Path("/p/src")

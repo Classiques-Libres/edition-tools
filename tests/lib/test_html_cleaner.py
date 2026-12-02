@@ -2,7 +2,7 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Property and unit tests for ``classiques_libres_tools.lib.html_cleaner``."""
+"""Property and unit tests for ``edition_tools.lib.html_cleaner``."""
 
 import html
 import re
@@ -10,7 +10,7 @@ import re
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.html_cleaner import (
+from edition_tools.lib.html_cleaner import (
     clean_wikibooks_html,
     plain_text_to_xhtml_paragraphs,
 )

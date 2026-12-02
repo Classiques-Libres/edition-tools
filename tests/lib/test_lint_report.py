@@ -9,8 +9,8 @@ from pathlib import PurePath
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.lint_report import format_messages
-from classiques_libres_tools.lib.linter import Excerpt, LintMessage
+from edition_tools.lib.lint_report import format_messages
+from edition_tools.lib.linter import Excerpt, LintMessage
 
 _TEXT = st.text(
     alphabet=st.characters(blacklist_categories=("Cc", "Cs", "Zl", "Zp")),

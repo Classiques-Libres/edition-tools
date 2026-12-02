@@ -295,7 +295,7 @@
     ],
     "exit": 2,
     "stdout": "",
-    "stderr": "usage: classiques-libres-tools build-title [-h] [-s] [-n] targets [targets ...]\nclassiques-libres-tools build-title: error: --no-newline requires --stdout.\n",
+    "stderr": "usage: clet build-title [-h] [-s] [-n] targets [targets ...]\nclet build-title: error: --no-newline requires --stdout.\n",
     "records": []
    },
    {
@@ -307,7 +307,7 @@
     ],
     "exit": 2,
     "stdout": "",
-    "stderr": "usage: classiques-libres-tools build-title [-h] [-s] [-n] targets [targets ...]\nclassiques-libres-tools build-title: error: -s/--stdout accepts only one file.\n",
+    "stderr": "usage: clet build-title [-h] [-s] [-n] targets [targets ...]\nclet build-title: error: -s/--stdout accepts only one file.\n",
     "records": []
    },
    {
@@ -1289,14 +1289,14 @@
      "-h"
     ],
     "exit": 0,
-    "stdout": "usage: classiques-libres-tools [-h] [-V] [-v | -q]\n                               {build,build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,lint,semanticate,split-file,typogrify} ...\n\nClassiques Libres CLI Tool.\n\npositional arguments:\n  {build,build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,lint,semanticate,split-file,typogrify}\n                        Commands\n    build               Build an Ebook project into an EPUB file, optionally checking it first.\n    build-manifest      Generate the manifest of an Ebook package file.\n    build-spine         Generate the spine of an Ebook package file.\n    build-title         Build the title of an XHTML file from its content.\n    build-toc           Generate the table of contents of an Ebook.\n    clean               Clean up the Ebook files (HTML, CSS, SVG).\n    create-draft        Create a skelton of a new Ebook.\n    find-unusual-characters\n                        Find characters outside the expected range.\n    interactive-replace\n                        Perform interactive search and replace using regex in .xhtml files. For\n                        each match, answer y (replace it), n (keep it), a (replace it and every\n                        later match of the file), r (keep it and every later match of the file) or\n                        q (keep it and the rest of the file, save the file and quit).\n    lint                Check an Ebook project for structure, metadata, markup, semantics and\n                        typography problems.\n    semanticate         Add semantics to Ebook.\n    split-file          Split an HTML file in several files (chapters).\n    typogrify           Apply scriptable typography rules to Ebook.\n\noptions:\n  -h, --help            show this help message and exit.\n  -V, --version         display version information.\n  -v, --verbose         increase output verbosity.\n  -q, --quiet           decrease output verbosity.\n\nFor more details, refer to the project page: https://github.com/Classiques-Libres/tools\n",
+    "stdout": "usage: clet [-h] [-V] [-v | -q]\n            {build,build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,lint,semanticate,split-file,typogrify} ...\n\nClassiques Libres CLI Tool.\n\npositional arguments:\n  {build,build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,lint,semanticate,split-file,typogrify}\n                        Commands\n    build               Build an Ebook project into an EPUB file, optionally checking it first.\n    build-manifest      Generate the manifest of an Ebook package file.\n    build-spine         Generate the spine of an Ebook package file.\n    build-title         Build the title of an XHTML file from its content.\n    build-toc           Generate the table of contents of an Ebook.\n    clean               Clean up the Ebook files (HTML, CSS, SVG).\n    create-draft        Create a skelton of a new Ebook.\n    find-unusual-characters\n                        Find characters outside the expected range.\n    interactive-replace\n                        Perform interactive search and replace using regex in .xhtml files. For\n                        each match, answer y (replace it), n (keep it), a (replace it and every\n                        later match of the file), r (keep it and every later match of the file) or\n                        q (keep it and the rest of the file, save the file and quit).\n    lint                Check an Ebook project for structure, metadata, markup, semantics and\n                        typography problems.\n    semanticate         Add semantics to Ebook.\n    split-file          Split an HTML file in several files (chapters).\n    typogrify           Apply scriptable typography rules to Ebook.\n\noptions:\n  -h, --help            show this help message and exit.\n  -V, --version         display version information.\n  -v, --verbose         increase output verbosity.\n  -q, --quiet           decrease output verbosity.\n\nFor more details, refer to the project page: https://github.com/Classiques-Libres/tools\n",
     "stderr": "",
     "records": []
    },
    {
     "argv": [],
     "exit": 0,
-    "stdout": "usage: classiques-libres-tools [-h] [-V] [-v | -q]\n                               {build,build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,lint,semanticate,split-file,typogrify} ...\n\nClassiques Libres CLI Tool.\n\npositional arguments:\n  {build,build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,lint,semanticate,split-file,typogrify}\n                        Commands\n    build               Build an Ebook project into an EPUB file, optionally checking it first.\n    build-manifest      Generate the manifest of an Ebook package file.\n    build-spine         Generate the spine of an Ebook package file.\n    build-title         Build the title of an XHTML file from its content.\n    build-toc           Generate the table of contents of an Ebook.\n    clean               Clean up the Ebook files (HTML, CSS, SVG).\n    create-draft        Create a skelton of a new Ebook.\n    find-unusual-characters\n                        Find characters outside the expected range.\n    interactive-replace\n                        Perform interactive search and replace using regex in .xhtml files. For\n                        each match, answer y (replace it), n (keep it), a (replace it and every\n                        later match of the file), r (keep it and every later match of the file) or\n                        q (keep it and the rest of the file, save the file and quit).\n    lint                Check an Ebook project for structure, metadata, markup, semantics and\n                        typography problems.\n    semanticate         Add semantics to Ebook.\n    split-file          Split an HTML file in several files (chapters).\n    typogrify           Apply scriptable typography rules to Ebook.\n\noptions:\n  -h, --help            show this help message and exit.\n  -V, --version         display version information.\n  -v, --verbose         increase output verbosity.\n  -q, --quiet           decrease output verbosity.\n\nFor more details, refer to the project page: https://github.com/Classiques-Libres/tools\n",
+    "stdout": "usage: clet [-h] [-V] [-v | -q]\n            {build,build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,lint,semanticate,split-file,typogrify} ...\n\nClassiques Libres CLI Tool.\n\npositional arguments:\n  {build,build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,lint,semanticate,split-file,typogrify}\n                        Commands\n    build               Build an Ebook project into an EPUB file, optionally checking it first.\n    build-manifest      Generate the manifest of an Ebook package file.\n    build-spine         Generate the spine of an Ebook package file.\n    build-title         Build the title of an XHTML file from its content.\n    build-toc           Generate the table of contents of an Ebook.\n    clean               Clean up the Ebook files (HTML, CSS, SVG).\n    create-draft        Create a skelton of a new Ebook.\n    find-unusual-characters\n                        Find characters outside the expected range.\n    interactive-replace\n                        Perform interactive search and replace using regex in .xhtml files. For\n                        each match, answer y (replace it), n (keep it), a (replace it and every\n                        later match of the file), r (keep it and every later match of the file) or\n                        q (keep it and the rest of the file, save the file and quit).\n    lint                Check an Ebook project for structure, metadata, markup, semantics and\n                        typography problems.\n    semanticate         Add semantics to Ebook.\n    split-file          Split an HTML file in several files (chapters).\n    typogrify           Apply scriptable typography rules to Ebook.\n\noptions:\n  -h, --help            show this help message and exit.\n  -V, --version         display version information.\n  -v, --verbose         increase output verbosity.\n  -q, --quiet           decrease output verbosity.\n\nFor more details, refer to the project page: https://github.com/Classiques-Libres/tools\n",
     "stderr": "",
     "records": []
    },
@@ -1306,7 +1306,7 @@
     ],
     "exit": 2,
     "stdout": "",
-    "stderr": "usage: classiques-libres-tools [-h] [-V] [-v | -q]\n                               {build,build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,lint,semanticate,split-file,typogrify} ...\nclassiques-libres-tools: error: argument command: invalid choice: 'no-such-command' (choose from 'build', 'build-manifest', 'build-spine', 'build-title', 'build-toc', 'clean', 'create-draft', 'find-unusual-characters', 'interactive-replace', 'lint', 'semanticate', 'split-file', 'typogrify')\n",
+    "stderr": "usage: clet [-h] [-V] [-v | -q]\n            {build,build-manifest,build-spine,build-title,build-toc,clean,create-draft,find-unusual-characters,interactive-replace,lint,semanticate,split-file,typogrify} ...\nclet: error: argument command: invalid choice: 'no-such-command' (choose from 'build', 'build-manifest', 'build-spine', 'build-title', 'build-toc', 'clean', 'create-draft', 'find-unusual-characters', 'interactive-replace', 'lint', 'semanticate', 'split-file', 'typogrify')\n",
     "records": []
    }
   ],
@@ -1791,7 +1791,7 @@
     ],
     "exit": 2,
     "stdout": "",
-    "stderr": "usage: classiques-libres-tools build-manifest [-h] [-s] directories [directories ...]\nclassiques-libres-tools build-manifest: error: -s/--stdout accepts only one directory.\n",
+    "stderr": "usage: clet build-manifest [-h] [-s] directories [directories ...]\nclet build-manifest: error: -s/--stdout accepts only one directory.\n",
     "records": []
    },
    {
@@ -1845,7 +1845,7 @@
     ],
     "exit": 2,
     "stdout": "",
-    "stderr": "usage: classiques-libres-tools build-spine [-h] [-s] directories [directories ...]\nclassiques-libres-tools build-spine: error: -s/--stdout accepts only one directory.\n",
+    "stderr": "usage: clet build-spine [-h] [-s] directories [directories ...]\nclet build-spine: error: -s/--stdout accepts only one directory.\n",
     "records": []
    },
    {
@@ -1899,7 +1899,7 @@
     ],
     "exit": 2,
     "stdout": "",
-    "stderr": "usage: classiques-libres-tools build-toc [-h] [-s] directories [directories ...]\nclassiques-libres-tools build-toc: error: -s/--stdout accepts only one directory.\n",
+    "stderr": "usage: clet build-toc [-h] [-s] directories [directories ...]\nclet build-toc: error: -s/--stdout accepts only one directory.\n",
     "records": []
    },
    {

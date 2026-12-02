@@ -2,7 +2,7 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Tests for the file-level helpers of ``classiques_libres_tools.lib.cleaner``."""
+"""Tests for the file-level helpers of ``edition_tools.lib.cleaner``."""
 
 import os
 import stat
@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from classiques_libres_tools.lib import cleaner, files
-from classiques_libres_tools.lib.cleaner import format_markup, format_text
-from classiques_libres_tools.lib.css_formatter import format_css
-from classiques_libres_tools.lib.errors import CleanError
-from classiques_libres_tools.lib.files import discover, read_text, replace_file
+from edition_tools.lib import cleaner, files
+from edition_tools.lib.cleaner import format_markup, format_text
+from edition_tools.lib.css_formatter import format_css
+from edition_tools.lib.errors import CleanError
+from edition_tools.lib.files import discover, read_text, replace_file
 
 
 def test_discover_walks_prunes_dedupes_and_sorts(tmp_path: Path) -> None:

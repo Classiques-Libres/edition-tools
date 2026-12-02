@@ -9,9 +9,9 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.lib.errors import BuildError
-from classiques_libres_tools.lib.template_strings import load_strings
-from classiques_libres_tools.lib.title_generator import deduce_title
+from edition_tools.lib.errors import BuildError
+from edition_tools.lib.template_strings import load_strings
+from edition_tools.lib.title_generator import deduce_title
 
 NBSP = "\u00a0"
 
@@ -165,7 +165,7 @@ def test_same_output_under_either_cli_locale(monkeypatch: pytest.MonkeyPatch) ->
     results = []
     for loc in ("en_US", "fr_FR"):
         monkeypatch.setattr(
-            "classiques_libres_tools.i18n.locale.getlocale",
+            "edition_tools.i18n.locale.getlocale",
             lambda loc=loc: (loc, "UTF-8"),
         )
         results.append((title(body, "fr"), title(body, "en")))
@@ -310,7 +310,7 @@ def test_property_title_matches_reference(shape: dict, lang: str) -> None:
     for loc in ("en_US", "fr_FR"):
         with pytest.MonkeyPatch.context() as mp:
             mp.setattr(
-                "classiques_libres_tools.i18n.locale.getlocale",
+                "edition_tools.i18n.locale.getlocale",
                 lambda loc=loc: (loc, "UTF-8"),
             )
             assert deduce_title(root, strings, lang) == expected

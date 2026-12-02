@@ -8,7 +8,7 @@ The project is built and run with UV.
 
 To build and run:
 ```bash
-uv run classiques-libres-tools -h
+uv run clet -h
 ```
 
 To format and lint:

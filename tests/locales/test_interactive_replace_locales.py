@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from classiques_libres_tools.commands import interactive_replace
-from classiques_libres_tools.lib import interactive_replacer
+from edition_tools.commands import interactive_replace
+from edition_tools.lib import interactive_replacer
 
 NS = "interactive-replace"
 LOCALES_DIR = Path(interactive_replace.__file__).parent.parent / "locales"

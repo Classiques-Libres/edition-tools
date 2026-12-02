@@ -17,9 +17,9 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from classiques_libres_tools.commands import build as build_module
-from classiques_libres_tools.commands.build import Build
-from classiques_libres_tools.lib.linter import LintMessage
+from edition_tools.commands import build as build_module
+from edition_tools.commands.build import Build
+from edition_tools.lib.linter import LintMessage
 
 RunCli = Callable[..., CompletedProcess[str]]
 

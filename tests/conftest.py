@@ -28,13 +28,13 @@ if os.environ.get("PYTEST_XDIST_WORKER"):
 _real_getlocale = locale.getlocale
 locale.getlocale = lambda *_a, **_k: ("en_US", "UTF-8")
 try:
-    from classiques_libres_tools.commands import *  # noqa: F403  (populates the registry)
-    from classiques_libres_tools.commands.command import (
+    from edition_tools.commands import *  # noqa: F403  (populates the registry)
+    from edition_tools.commands.command import (
         CMD_REGISTRY,
         Command,
         register_command,
     )
-    from classiques_libres_tools.i18n import LOCALES
+    from edition_tools.i18n import LOCALES
 finally:
     locale.getlocale = _real_getlocale
 
@@ -63,7 +63,7 @@ def isolate_locales() -> Iterator[None]:
 def fixed_locale(monkeypatch: pytest.MonkeyPatch) -> None:
     """Pin locale.getlocale to ("en_US", "UTF-8") for the test."""
     monkeypatch.setattr(
-        "classiques_libres_tools.i18n.locale.getlocale",
+        "edition_tools.i18n.locale.getlocale",
         lambda: ("en_US", "UTF-8"),
     )
 
@@ -151,13 +151,13 @@ def _run(
 
 @pytest.fixture
 def run_cli() -> Callable[..., subprocess.CompletedProcess[str]]:
-    """Return a runner for `python -m classiques_libres_tools.cli *args`."""
+    """Return a runner for `python -m edition_tools.cli *args`."""
 
     def runner(
         *args: str, timeout: float = DEFAULT_TIMEOUT, env: dict[str, str] | None = None
     ) -> subprocess.CompletedProcess[str]:
         """Run the CLI module in a subprocess, with optional env overrides."""
-        return _run(["-m", "classiques_libres_tools.cli", *args], None, timeout, env)
+        return _run(["-m", "edition_tools.cli", *args], None, timeout, env)
 
     return runner
 

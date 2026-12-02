@@ -2,7 +2,7 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Property tests for classiques_libres_tools.lib.xml_writer."""
+"""Property tests for edition_tools.lib.xml_writer."""
 
 import re
 
@@ -10,7 +10,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.lib.xml_writer import escape_xml_text, parse_xml
+from edition_tools.lib.xml_writer import escape_xml_text, parse_xml
 
 # XML-safe text: markup characters mixed with printable letters/digits/space.
 _xml_text = st.text(

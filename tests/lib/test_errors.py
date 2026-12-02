@@ -6,7 +6,7 @@
 
 import pytest
 
-from classiques_libres_tools.lib.errors import (
+from edition_tools.lib.errors import (
     DraftBuilderError,
     ImporterError,
     UnsupportedSourceError,

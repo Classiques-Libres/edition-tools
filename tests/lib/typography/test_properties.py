@@ -10,9 +10,9 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.typography import english, french
-from classiques_libres_tools.lib.typography.registry import apply_typography
-from classiques_libres_tools.lib.typography.tracked import TrackedText
+from edition_tools.lib.typography import english, french
+from edition_tools.lib.typography.registry import apply_typography
+from edition_tools.lib.typography.tracked import TrackedText
 
 # Letters chosen so that no rule rewrites letters (no "oe"/"ae" ligature, no "Mr",
 # no "etc", no ordinal suffix): any letter change would blur "position relative

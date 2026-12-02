@@ -11,16 +11,16 @@ from pathlib import Path
 
 import pytest
 
-from classiques_libres_tools.commands import command as command_module
-from classiques_libres_tools.commands.command import (
+from edition_tools.commands import command as command_module
+from edition_tools.commands.command import (
     CMD_REGISTRY,
     Command,
     exit_on_error,
     fail,
     register_command,
 )
-from classiques_libres_tools.i18n import MISSING_TRANSLATION
-from classiques_libres_tools.lib.errors import (
+from edition_tools.i18n import MISSING_TRANSLATION
+from edition_tools.lib.errors import (
     BuildError,
     DraftBuilderError,
     ReportedError,
@@ -171,7 +171,7 @@ def test_registry_not_empty() -> None:
         pytest.fail("CMD_REGISTRY is empty")
 
 
-LOGGER = logging.getLogger("classiques_libres_tools.commands.test_helpers")
+LOGGER = logging.getLogger("edition_tools.commands.test_helpers")
 
 
 def _records(caplog: pytest.LogCaptureFixture) -> list[tuple[str, str, str]]:

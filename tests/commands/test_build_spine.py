@@ -13,9 +13,9 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from classiques_libres_tools.commands.build_spine import BuildSpine
-from classiques_libres_tools.lib import files
-from classiques_libres_tools.lib.opf_project import OPF_NAMESPACE
+from edition_tools.commands.build_spine import BuildSpine
+from edition_tools.lib import files
+from edition_tools.lib.opf_project import OPF_NAMESPACE
 
 RunCli = Callable[..., CompletedProcess[str]]
 

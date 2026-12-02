@@ -14,16 +14,16 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from classiques_libres_tools.lib import draft_builder, metadata_writer
-from classiques_libres_tools.lib.cleaner import format_text
-from classiques_libres_tools.lib.css_formatter import format_css
-from classiques_libres_tools.lib.draft_builder import build_draft
-from classiques_libres_tools.lib.errors import DraftBuilderError
-from classiques_libres_tools.lib.gutenberg_importer import ImportResult
-from classiques_libres_tools.lib.licenses import SUPPORTED_LICENSES
-from classiques_libres_tools.lib.metadata_writer import DraftMetadata
-from classiques_libres_tools.lib.slug import author_slug, slugify
-from classiques_libres_tools.lib.xml_writer import parse_xml
+from edition_tools.lib import draft_builder, metadata_writer
+from edition_tools.lib.cleaner import format_text
+from edition_tools.lib.css_formatter import format_css
+from edition_tools.lib.draft_builder import build_draft
+from edition_tools.lib.errors import DraftBuilderError
+from edition_tools.lib.gutenberg_importer import ImportResult
+from edition_tools.lib.licenses import SUPPORTED_LICENSES
+from edition_tools.lib.metadata_writer import DraftMetadata
+from edition_tools.lib.slug import author_slug, slugify
+from edition_tools.lib.xml_writer import parse_xml
 
 DC = {"d": "http://purl.org/dc/elements/1.1/"}
 _NAME = st.text(

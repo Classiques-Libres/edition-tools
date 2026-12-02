@@ -9,7 +9,7 @@ import string
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib.language_tag import is_valid_language_tag
+from edition_tools.lib.language_tag import is_valid_language_tag
 
 _LETTERS = string.ascii_letters
 _ALLOWED = _LETTERS + string.digits + "-"

@@ -2,7 +2,7 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Tests for classiques_libres_tools.i18n."""
+"""Tests for edition_tools.i18n."""
 
 import importlib.resources
 import json
@@ -12,14 +12,14 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.i18n import (
+from edition_tools.i18n import (
     DEFAULT_LOCAL,
     LOCALES,
     MISSING_TRANSLATION,
     I18n,
 )
 
-PACKAGE = "classiques_libres_tools.locales"
+PACKAGE = "edition_tools.locales"
 
 
 def load(lang: str) -> dict:

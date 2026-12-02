@@ -6,8 +6,8 @@
 
 import pytest
 
-from classiques_libres_tools.lib.typography import english
-from classiques_libres_tools.lib.typography.tracked import TrackedText
+from edition_tools.lib.typography import english
+from edition_tools.lib.typography.tracked import TrackedText
 
 NB = "\u00a0"
 

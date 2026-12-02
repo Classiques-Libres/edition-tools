@@ -2,7 +2,7 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Tests for the chapter template and classiques_libres_tools.lib.chapter_splitter."""
+"""Tests for the chapter template and edition_tools.lib.chapter_splitter."""
 
 import errno
 import os
@@ -16,8 +16,8 @@ import pytest
 from hypothesis import assume, given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.lib import chapter_splitter
-from classiques_libres_tools.lib.chapter_splitter import (
+from edition_tools.lib import chapter_splitter
+from edition_tools.lib.chapter_splitter import (
     SPLIT_MARKER,
     Chapter,
     detect_language,
@@ -27,8 +27,8 @@ from classiques_libres_tools.lib.chapter_splitter import (
     to_roman,
     write_chapters,
 )
-from classiques_libres_tools.lib.errors import SplitFileError
-from classiques_libres_tools.lib.language_tag import is_valid_language_tag
+from edition_tools.lib.errors import SplitFileError
+from edition_tools.lib.language_tag import is_valid_language_tag
 
 XHTML = "{http://www.w3.org/1999/xhtml}"
 EPUB_TYPE = "{http://www.idpf.org/2007/ops}type"
@@ -36,7 +36,7 @@ XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
 # Read once: file I/O inside property tests trips Hypothesis deadlines on /mnt/c.
 _TEMPLATE = (
-    files("classiques_libres_tools")
+    files("edition_tools")
     .joinpath("data/templates/chapter.xhtml")
     .read_text(encoding="utf-8")
 )

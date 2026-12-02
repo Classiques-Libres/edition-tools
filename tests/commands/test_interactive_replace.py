@@ -20,12 +20,12 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from classiques_libres_tools import cli
-from classiques_libres_tools.commands import interactive_replace as module
-from classiques_libres_tools.commands.command import CMD_REGISTRY
-from classiques_libres_tools.commands.interactive_replace import InteractiveReplace
-from classiques_libres_tools.lib import batch, interactive_replacer
-from classiques_libres_tools.lib import files as file_io
+from edition_tools import cli
+from edition_tools.commands import interactive_replace as module
+from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.interactive_replace import InteractiveReplace
+from edition_tools.lib import batch, interactive_replacer
+from edition_tools.lib import files as file_io
 
 RunCli = Callable[..., CompletedProcess[str]]
 
@@ -61,7 +61,7 @@ class InterruptingInput(io.StringIO):
 def run(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> Callable[..., Result]:
-    """Return a runner of ``classiques-libres-tools *argv`` with scripted streams."""
+    """Return a runner of ``clet *argv`` with scripted streams."""
 
     def runner(*argv: str, answers: str = "", stdin: io.StringIO | None = None):
         """Run the CLI in-process; return the exit status and the output text.
@@ -73,7 +73,7 @@ def run(
         root = [arg for arg in argv[:1] if arg in ("-v", "-q")]
         command = [*root, NAME, *argv[len(root) :]]
         monkeypatch.setitem(CMD_REGISTRY, NAME, lambda: InteractiveReplace(inp, out))
-        monkeypatch.setattr(sys, "argv", ["classiques-libres-tools", *command])
+        monkeypatch.setattr(sys, "argv", ["clet", *command])
         logging.getLogger().setLevel(logging.INFO)
         caplog.clear()
         try:

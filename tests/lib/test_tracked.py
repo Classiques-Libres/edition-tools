@@ -2,13 +2,13 @@
 # This file is part of the Classiques Libres Toolbox project.
 # (https://github.com/Classiques-Libres/tools).
 # SPDX-License-Identifier: GPL-3.0-only
-"""Unit tests for classiques_libres_tools.lib.typography.tracked."""
+"""Unit tests for edition_tools.lib.typography.tracked."""
 
 import re
 
 import pytest
 
-from classiques_libres_tools.lib.typography.tracked import (
+from edition_tools.lib.typography.tracked import (
     BR_SENTINEL,
     PROTECTED_SENTINEL,
     SUP_CLOSE,

@@ -9,7 +9,7 @@ from importlib.resources import files
 
 import pytest
 
-from classiques_libres_tools.lib.licenses import (
+from edition_tools.lib.licenses import (
     DEFAULT_LICENSE,
     LICENSE_KEY_SUFFIXES,
     SUPPORTED_LICENSES,
@@ -20,7 +20,7 @@ from classiques_libres_tools.lib.licenses import (
 
 def _strings(lang: str) -> dict[str, str]:
     """Load the raw strings file for ``lang``."""
-    path = files("classiques_libres_tools") / "data" / "templates" / "strings"
+    path = files("edition_tools") / "data" / "templates" / "strings"
     return json.loads((path / f"{lang}.json").read_text(encoding="utf-8"))
 
 

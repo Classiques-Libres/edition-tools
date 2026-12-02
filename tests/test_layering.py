@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Bug condition checks of code-quality-refactor (Property 1, Properties 2 and 4).
 
-Static AST scan of ``src/classiques_libres_tools`` for the C1 defect sites, plus
+Static AST scan of ``src/edition_tools`` for the C1 defect sites, plus
 two targeted runtime checks: language rules come from the typography registry,
 and ``epub:type`` is split on XML whitespace only. These tests fail on the code
 before the refactoring and pass once it is done.
@@ -23,17 +23,17 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-import classiques_libres_tools
-from classiques_libres_tools import cli
-from classiques_libres_tools.commands.command import (
+import edition_tools
+from edition_tools import cli
+from edition_tools.commands.command import (
     CMD_REGISTRY,
     Command,
     register_command,
 )
-from classiques_libres_tools.lib.title_generator import deduce_title
-from classiques_libres_tools.lib.typography import registry
+from edition_tools.lib.title_generator import deduce_title
+from edition_tools.lib.typography import registry
 
-PACKAGE = Path(classiques_libres_tools.__file__).resolve().parent
+PACKAGE = Path(edition_tools.__file__).resolve().parent
 NAMESPACES = (
     "http://www.w3.org/1999/xhtml",
     "http://www.idpf.org/2007/ops",
@@ -92,7 +92,7 @@ def _private_imports() -> list[str]:
             if not isinstance(node, ast.ImportFrom):
                 continue
             module = node.module or ""
-            if node.level == 0 and not module.startswith("classiques_libres_tools"):
+            if node.level == 0 and not module.startswith("edition_tools"):
                 continue
             found.extend(
                 f"{name}:{node.lineno}: from {module} import {alias.name}"

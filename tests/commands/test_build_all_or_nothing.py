@@ -13,11 +13,11 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.commands.build_manifest import BuildManifest
-from classiques_libres_tools.commands.build_spine import BuildSpine
-from classiques_libres_tools.commands.build_title import BuildTitle
-from classiques_libres_tools.commands.build_toc import BuildToc
-from classiques_libres_tools.lib import files
+from edition_tools.commands.build_manifest import BuildManifest
+from edition_tools.commands.build_spine import BuildSpine
+from edition_tools.commands.build_title import BuildTitle
+from edition_tools.commands.build_toc import BuildToc
+from edition_tools.lib import files
 
 CONTAINER = (
     '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'

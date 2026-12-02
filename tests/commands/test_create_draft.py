@@ -17,12 +17,12 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from classiques_libres_tools.commands import create_draft as module
-from classiques_libres_tools.commands.command import CMD_REGISTRY
-from classiques_libres_tools.commands.create_draft import CreateDraft
-from classiques_libres_tools.lib.gutenberg_importer import ImportResult
-from classiques_libres_tools.lib.licenses import SUPPORTED_LICENSES
-from classiques_libres_tools.lib.metadata_writer import DraftMetadata
+from edition_tools.commands import create_draft as module
+from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.create_draft import CreateDraft
+from edition_tools.lib.gutenberg_importer import ImportResult
+from edition_tools.lib.licenses import SUPPORTED_LICENSES
+from edition_tools.lib.metadata_writer import DraftMetadata
 
 RunCli = Callable[..., CompletedProcess[str]]
 
@@ -188,7 +188,7 @@ def test_locale_keys_in_both_files(project_root: Path) -> None:
     used = set(re.findall(r'_\(\s*"([^"]+)"', source))
     used |= set(re.findall(r'_bounded\([^,]+,\s*"([^"]+)"', source))
     assert used
-    locales = project_root / "src" / "classiques_libres_tools" / "locales"
+    locales = project_root / "src" / "edition_tools" / "locales"
     for name in ("en.json", "fr.json"):
         keys = json.loads((locales / name).read_text(encoding="utf-8"))["create-draft"]
         assert used <= set(keys), (name, used - set(keys))

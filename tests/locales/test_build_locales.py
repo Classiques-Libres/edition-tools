@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-import classiques_libres_tools
+import edition_tools
 
-PACKAGE = Path(classiques_libres_tools.__file__).parent
+PACKAGE = Path(edition_tools.__file__).parent
 LOCALES_DIR = PACKAGE / "locales"
 STRINGS_DIR = PACKAGE / "data" / "templates" / "strings"
 BOOK_KEYS = [

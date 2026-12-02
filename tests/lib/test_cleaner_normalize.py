@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-from classiques_libres_tools.lib.cleaner import _normalize, parse_markup
-from classiques_libres_tools.lib.errors import CleanError
+from edition_tools.lib.cleaner import _normalize, parse_markup
+from edition_tools.lib.errors import CleanError
 
 XHTML = Path("chapter-1.xhtml")
 SVG = Path("cover.svg")
