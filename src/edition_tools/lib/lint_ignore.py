@@ -21,7 +21,7 @@ from edition_tools.lib.errors import CleanError
 from edition_tools.lib.files import read_text
 from edition_tools.lib.linter import LintMessage
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n("lint", None)
 _ = t.gettranslation
 

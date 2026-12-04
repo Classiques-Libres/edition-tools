@@ -24,7 +24,7 @@ from edition_tools.lib.linter import (
 )
 from edition_tools.lib.xhtml import XHTML_NAMESPACE, localname, split_tokens
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n("lint", None)
 _ = t.gettranslation
 

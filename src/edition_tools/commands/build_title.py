@@ -39,7 +39,7 @@ from edition_tools.lib.title_generator import deduce_title
 from edition_tools.lib.xhtml import XML_LANG
 
 # Configure logging
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 
 # Configure i18n translations
 NS = "build-title"
@@ -79,11 +79,11 @@ def _process(
     except BuildError as error:
         raise BuildError(_("error.in-file").format(path=path, reason=error)) from error
     if not title:
-        logger.warning(_("warning.title-not-found").format(path=path))
+        _logger.warning(_("warning.title-not-found").format(path=path))
         return title, None
     elements = _title_elements(root)
     if not elements:
-        logger.warning(_("warning.no-title-element").format(path=path))
+        _logger.warning(_("warning.no-title-element").format(path=path))
     if stdout or not elements:
         return title, None
     for element in elements:
@@ -124,16 +124,16 @@ class BuildTitle(Command):
         parser = args.command_parser
         if args.no_newline and not args.stdout:
             parser.error(_("error.no-newline-without-stdout"))
-        with exit_on_error(logger):
+        with exit_on_error(_logger):
             files = discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
         if not files:
             return
         if args.stdout and len(files) > 1:
             parser.error(_("error.stdout-multiple-files"))
         outputs: list[tuple[Path, bytes, bytes]] = []
-        with exit_on_error(logger):
+        with exit_on_error(_logger):
             try:
-                for path, text, data in read_files(files, ns=NS, log=logger):
+                for path, text, data in read_files(files, ns=NS, log=_logger):
                     title, encoded = _process(path, text, data, stdout=args.stdout)
                     if args.stdout:
                         sys.stdout.write(title + ("" if args.no_newline else "\n"))
@@ -145,11 +145,11 @@ class BuildTitle(Command):
                 # ponytail: historical quirk kept by code-quality-refactor; a compute
                 # error after a changed file also logs warning.none-rewritten. Fix in
                 # its own bugfix.
-                logger.error(str(error))
-                log_rewritten([], ns=NS, log=logger)
+                _logger.error(str(error))
+                log_rewritten([], ns=NS, log=_logger)
                 raise ReportedError from error
-            rewritten = write_changed(outputs, ns=NS, log=logger)
+            rewritten = write_changed(outputs, ns=NS, log=_logger)
         for path in rewritten:
-            logger.info(_("info.file-built").format(path=path))
+            _logger.info(_("info.file-built").format(path=path))
         if not rewritten and not args.stdout:
-            logger.info(_("info.no-change"))
+            _logger.info(_("info.no-change"))

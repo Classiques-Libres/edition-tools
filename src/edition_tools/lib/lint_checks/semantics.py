@@ -39,7 +39,7 @@ from edition_tools.lib.xhtml import (
     split_tokens,
 )
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n("lint", None)
 _ = t.gettranslation
 

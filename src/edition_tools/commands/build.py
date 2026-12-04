@@ -34,7 +34,7 @@ from edition_tools.lib.command_runner import (
 from edition_tools.lib.errors import DraftBuilderError, ReportedError
 
 # Configure logging
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 
 # Configure i18n translations
 NS = "build"
@@ -121,7 +121,7 @@ class Build(Command):
                 epub_builder.release_timestamp(os.environ, ns=NS) if building else 0
             )
         except DraftBuilderError as error:
-            logger.error(str(error))
+            _logger.error(str(error))
             sys.exit(1)
 
         run = _Run(args, tools, executables, timeout, timestamp, self.runner)
@@ -158,16 +158,16 @@ class _Run:
 
     def process(self, directory: Path, *, header: bool) -> None:
         """Process one Target_Directory; log and record any failure."""
-        logger.debug(_("debug.directory").format(path=directory))
+        _logger.debug(_("debug.directory").format(path=directory))
         if not directory.is_dir():
-            logger.error(_("error.directory-missing").format(path=directory))
+            _logger.error(_("error.directory-missing").format(path=directory))
             self.failed = True
             return
         report: list[str] = []
         try:
             self._process(directory, report)
         except (DraftBuilderError, OSError) as error:
-            logger.error(
+            _logger.error(
                 _("error.directory-failed").format(path=directory, reason=error)
             )
             self.failed = True
@@ -217,8 +217,8 @@ class _Run:
                 shutil.rmtree(temporary, ignore_errors=True)
             return
         epub = self._write(directory, stem, data)
-        logger.debug(_("debug.written").format(path=epub))
-        logger.info(_("info.file-built").format(path=epub))
+        _logger.debug(_("debug.written").format(path=epub))
+        _logger.info(_("info.file-built").format(path=epub))
         self._validate(epub, report)
 
     def _validate(self, epub: Path, report: list[str]) -> None:

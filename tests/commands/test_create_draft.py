@@ -69,7 +69,7 @@ def test_missing_required_fields_create_nothing(
     """
     values = {k: (blanks[k] if k in chosen else v) for k, v in VALID.items()}
     handler = _Collector()
-    module.logger.addHandler(handler)
+    module._logger.addHandler(handler)
     try:
         with tempfile.TemporaryDirectory() as tmp:
             argv = [*_argv(values), "--output-dir", tmp]
@@ -78,7 +78,7 @@ def test_missing_required_fields_create_nothing(
             assert exc.value.code == 1
             assert list(Path(tmp).iterdir()) == []
     finally:
-        module.logger.removeHandler(handler)
+        module._logger.removeHandler(handler)
     text = " ".join(handler.messages)
     for option in chosen:
         assert option in text
@@ -219,27 +219,27 @@ def _run_main(argv: list[str]) -> list[logging.LogRecord]:
             records.append(record)
 
     handler = _Rec()
-    module.logger.addHandler(handler)
-    old = module.logger.level
-    module.logger.setLevel(logging.DEBUG)
+    module._logger.addHandler(handler)
+    old = module._logger.level
+    module._logger.setLevel(logging.DEBUG)
     try:
         CreateDraft().main(_parse(argv))
     finally:
-        module.logger.removeHandler(handler)
-        module.logger.setLevel(old)
+        module._logger.removeHandler(handler)
+        module._logger.setLevel(old)
     return records
 
 
 def test_invalid_license_exits_and_creates_nothing(tmp_path: Path) -> None:
     """An unsupported --license exits 1, names the value and supported ids."""
     handler = _Collector()
-    module.logger.addHandler(handler)
+    module._logger.addHandler(handler)
     try:
         argv = [*_argv(VALID), "--license", "gpl", "--output-dir", str(tmp_path)]
         with pytest.raises(SystemExit) as exc:
             CreateDraft().main(_parse(argv))
     finally:
-        module.logger.removeHandler(handler)
+        module._logger.removeHandler(handler)
     assert exc.value.code == 1
     assert list(tmp_path.iterdir()) == []
     text = " ".join(handler.messages)

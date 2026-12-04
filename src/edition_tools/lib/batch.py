@@ -28,7 +28,7 @@ from edition_tools.lib.files import (
     replace_file,
 )
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 # Messages come from the calling command's namespace (``_(key, ns)``).
 t = I18n(None, None)
 _ = t.gettranslation
@@ -55,18 +55,18 @@ def discover_files(
     """
     found = discover([Path(target) for target in targets], suffixes)
     for path in found.missing:
-        logger.error(_("error.target-missing", ns).format(path=path))
+        _logger.error(_("error.target-missing", ns).format(path=path))
     if found.missing:
         raise ReportedError
     for path in found.skipped:
-        logger.warning(_("warning.unsupported", ns).format(path=path))
+        _logger.warning(_("warning.unsupported", ns).format(path=path))
     if not found.files:
-        logger.warning(_("warning.no-files", ns))
+        _logger.warning(_("warning.no-files", ns))
     return found.files
 
 
 def read_files(
-    files: Iterable[Path], *, ns: str, log: logging.Logger = logger
+    files: Iterable[Path], *, ns: str, log: logging.Logger = _logger
 ) -> Iterator[tuple[Path, str, bytes]]:
     """Read each file lazily, logging ``debug.file`` just before reading it.
 
@@ -94,7 +94,7 @@ def transform_files(
     transform: Callable[[etree._ElementTree, Path], bool],
     *,
     ns: str,
-    log: logging.Logger = logger,
+    log: logging.Logger = _logger,
 ) -> list[tuple[Path, bytes, bytes]]:
     """Read, parse, transform and format each file in memory, one at a time.
 
@@ -120,7 +120,7 @@ def transform_files(
 
 
 def log_rewritten(
-    rewritten: Sequence[Path], *, ns: str, log: logging.Logger = logger
+    rewritten: Sequence[Path], *, ns: str, log: logging.Logger = _logger
 ) -> None:
     """Warn about a partial write: list the files already rewritten, or none.
 
@@ -141,7 +141,7 @@ def write_changed(
     *,
     ns: str,
     log_error: bool = True,
-    log: logging.Logger = logger,
+    log: logging.Logger = _logger,
 ) -> list[Path]:
     """Replace each file whose new content differs, in order.
 

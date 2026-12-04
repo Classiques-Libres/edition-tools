@@ -38,7 +38,7 @@ from edition_tools.lib.slug import author_slug, slugify
 from edition_tools.lib.typography.registry import apply_typography
 from edition_tools.lib.xml_writer import parse_xml
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n("create-draft", None)
 _ = t.gettranslation
 
@@ -181,7 +181,7 @@ def build_draft(
     except Exception:
         _cleanup(tmp)
         raise
-    logger.info("Created draft in %s", project_dir)
+    _logger.info("Created draft in %s", project_dir)
     return project_dir
 
 

@@ -35,7 +35,7 @@ PROMPT = "[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? "
 INVALID = "please answer y, n, a, r or q."
 OLD_NS = 1_000_000_000_000_000_000
 BOM = b"\xef\xbb\xbf"
-LOGGERS = (module.logger.name, interactive_replacer.logger.name, batch.logger.name)
+LOGGERS = (module._logger.name, interactive_replacer._logger.name, batch._logger.name)
 
 
 @dataclass

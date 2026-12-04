@@ -19,7 +19,7 @@ from edition_tools.i18n import I18n
 from edition_tools.lib.errors import CleanError
 from edition_tools.lib.xhtml import XML_WS
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n("clean", None)
 _ = t.gettranslation
 

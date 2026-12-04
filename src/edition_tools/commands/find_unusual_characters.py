@@ -11,7 +11,7 @@ from edition_tools.commands.command import Command, register_command
 from edition_tools.i18n import I18n
 
 # Configure logging
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 # Configure i18n translations
 t = I18n("find-unusual-characters", None)
 _ = t.gettranslation

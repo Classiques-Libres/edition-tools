@@ -27,7 +27,7 @@ ANSI = ("\x1b[7m", "\x1b[0m")
 TEXT = ("[[", "]]")
 _VISIBLE = str.maketrans({"\u00a0": "⍽", "\u202f": "⎵", "\t": "→"})
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n(NS, None)
 _ = t.gettranslation
 

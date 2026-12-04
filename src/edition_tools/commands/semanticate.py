@@ -28,7 +28,7 @@ from edition_tools.lib.batch import (
 from edition_tools.lib.semanticator import is_ignored, semanticate_tree
 
 # Configure logging
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 
 # Configure i18n translations
 NS = "semanticate"
@@ -48,7 +48,7 @@ def _semanticate(tree: etree._ElementTree, path: Path) -> bool:
         SemanticateError: The ``epub`` prefix is bound to another namespace.
     """
     if is_ignored(tree):
-        logger.debug(_("debug.skip-ignored").format(path=path))
+        _logger.debug(_("debug.skip-ignored").format(path=path))
         return False
     return semanticate_tree(tree, path=path)
 
@@ -72,13 +72,13 @@ class Semanticate(Command):
         Processes every file in memory first, then writes only the changed
         ones, so an error never leaves a file rewritten.
         """
-        with exit_on_error(logger):
+        with exit_on_error(_logger):
             files = discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
             if not files:
                 return
-            outputs = transform_files(files, _semanticate, ns=NS, log=logger)
+            outputs = transform_files(files, _semanticate, ns=NS, log=_logger)
             rewritten = write_changed(outputs, ns=NS)
         for path in rewritten:
-            logger.info(_("info.file-semanticated").format(path=path))
+            _logger.info(_("info.file-semanticated").format(path=path))
         if not rewritten:
-            logger.info(_("info.no-change"))
+            _logger.info(_("info.no-change"))

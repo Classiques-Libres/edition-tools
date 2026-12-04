@@ -16,7 +16,7 @@ from edition_tools.lib.language_tag import primary_subtag, registry_key
 from edition_tools.lib.typography import english, french
 from edition_tools.lib.typography.tracked import TrackedText
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 
 RuleSet = Callable[..., bool]
 """``(text, *, quotes, elements, paragraph) -> odd_quotes``."""
@@ -67,7 +67,7 @@ def apply_typography(language_tag: str, text: str) -> str:
     """
     key = rule_key(language_tag)
     if key is None:
-        logger.info(
+        _logger.info(
             "No typography rules registered for language %r",
             primary_subtag(language_tag),
         )

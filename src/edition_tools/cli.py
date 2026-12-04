@@ -15,7 +15,7 @@ from edition_tools.version import get_version_string
 
 # Configure logging
 configure_basic_logging()
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 # Configure i18n translations
 t = I18n("cli", None)
 _ = t.gettranslation
@@ -59,10 +59,10 @@ def main() -> None:
     if args.quiet:
         logging.getLogger().setLevel(logging.WARNING)
     if (args.command is not None) and (args.command != ""):
-        logger.debug(f"Calling Command: {args.command}")
+        _logger.debug(f"Calling Command: {args.command}")
         registry.CMD_REGISTRY[args.command]().main(args)
     else:
-        logger.debug("No Command called")
+        _logger.debug("No Command called")
         parser.print_help()
 
 

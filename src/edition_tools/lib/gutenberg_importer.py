@@ -26,7 +26,7 @@ from edition_tools.lib.html_cleaner import (
     strip_gutenberg_banner,
 )
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n("create-draft", None)
 _ = t.gettranslation
 
@@ -81,7 +81,7 @@ def _fetch_metadata(book_id: int) -> tuple[str | None, str | None]:
             http_client.fetch(f"https://{GUTENBERG_HOST}/ebooks/{book_id}.rdf")
         )
     except (ImporterError, ET.ParseError) as e:
-        logger.debug("No Gutenberg metadata for %s: %s", book_id, e)
+        _logger.debug("No Gutenberg metadata for %s: %s", book_id, e)
         return None, None
     title = root.findtext(".//dcterms:title", namespaces=_RDF_NS)
     author = root.findtext(".//dcterms:creator//pgterms:name", namespaces=_RDF_NS)
@@ -94,7 +94,7 @@ def _try_html(base: str, book_id: int) -> str:
         raw = http_client.fetch(f"{base}/pg{book_id}-images.html")
         return clean_gutenberg_html(_decode(raw)).strip()
     except (ImporterError, ValueError, etree.LxmlError) as e:
-        logger.debug("No usable HTML edition for %s: %s", book_id, e)
+        _logger.debug("No usable HTML edition for %s: %s", book_id, e)
         return ""
 
 

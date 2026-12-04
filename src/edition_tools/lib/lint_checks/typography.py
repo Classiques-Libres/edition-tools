@@ -31,7 +31,7 @@ from edition_tools.lib.linter import (
 from edition_tools.lib.typography.registry import rule_key
 from edition_tools.lib.xhtml import XML_LANG, XML_WS, localname
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n("lint", None)
 _ = t.gettranslation
 

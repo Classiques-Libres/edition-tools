@@ -16,7 +16,7 @@ import re
 from lxml import etree
 from lxml import html as lxml_html
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 
 _START_RE = re.compile(r"^\*\*\* ?START OF\b")
 _END_RE = re.compile(r"^\*\*\* ?END OF\b")

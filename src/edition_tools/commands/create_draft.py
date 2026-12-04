@@ -28,8 +28,8 @@ from edition_tools.lib.metadata_writer import DraftMetadata
 from edition_tools.lib.wikibooks_importer import is_wikibooks_host
 
 # Configure logging
-logger = logging.getLogger(__name__)
-_fail = partial(fail, logger=logger)
+_logger = logging.getLogger(__name__)
+_fail = partial(fail, logger=_logger)
 # Configure i18n translations
 t = I18n("create-draft", None)
 _ = t.gettranslation
@@ -66,7 +66,7 @@ def _resolve_license(value: str | None, source_url: str | None) -> str:
     if value is None:
         if not wikibooks:
             return DEFAULT_LICENSE
-        logger.info(
+        _logger.info(
             _("info.license-wikibooks-default").format(license=WIKIBOOKS_LICENSE)
         )
         return WIKIBOOKS_LICENSE
@@ -79,7 +79,7 @@ def _resolve_license(value: str | None, source_url: str | None) -> str:
             )
         )
     if wikibooks and license_id == "cc0-1.0":
-        logger.warning(_("warning.wikibooks-cc0"))
+        _logger.warning(_("warning.wikibooks-cc0"))
     return license_id
 
 
@@ -139,7 +139,7 @@ class CreateDraft(Command):
             )
             if not ok
         ]
-        with exit_on_error(logger):
+        with exit_on_error(_logger):
             imported = None
             if missing and source_url and "--language" not in missing:
                 imported = resolve_source(source_url)
@@ -178,4 +178,4 @@ class CreateDraft(Command):
                 force=args.force,
                 imported=imported,
             )
-        logger.info(_("info.draft-created").format(path=path))
+        _logger.info(_("info.draft-created").format(path=path))

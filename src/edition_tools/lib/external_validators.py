@@ -32,7 +32,7 @@ from edition_tools.lib.command_runner import CommandRunner
 from edition_tools.lib.errors import BuildError, ReportedError
 from edition_tools.lib.xhtml import XML_WS
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n("build", None)
 _ = t.gettranslation
 
@@ -143,7 +143,7 @@ def resolve_all(
         try:
             found[tool] = resolve(tool, env=env, ns=ns)
         except BuildError as error:
-            logger.error(str(error))
+            _logger.error(str(error))
             failures.append(str(error))
     if failures:
         raise ReportedError(failures[0])
@@ -651,7 +651,7 @@ def run_selected(
     """
     result: list[ExternalMessage] = []
     for tool in sorted(set(tools), key=TOOLS.index):
-        logger.debug(_("debug.external", ns).format(tool=tool, path=epub))
+        _logger.debug(_("debug.external", ns).format(tool=tool, path=epub))
         workdir = Path(tempfile.mkdtemp(prefix=f"clt-{tool}-"))
         try:
             common = {"timeout": timeout, "workdir": workdir, "ns": ns}

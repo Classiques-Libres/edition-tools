@@ -19,7 +19,7 @@ from edition_tools.lib import lint_ignore, lint_report, linter, opf_project
 from edition_tools.lib.errors import DraftBuilderError
 
 # Configure logging
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 
 # Configure i18n translations
 NS = "lint"
@@ -69,13 +69,13 @@ class Lint(Command):
         failed = found = False
         for directory in directories:
             if not directory.is_dir():
-                logger.error(_("error.directory-missing").format(path=directory))
+                _logger.error(_("error.directory-missing").format(path=directory))
                 failed = True
                 continue
             try:
                 messages = _lint(directory, args, codes)
             except (DraftBuilderError, OSError) as error:
-                logger.error(
+                _logger.error(
                     _("error.directory-failed").format(path=directory, reason=error)
                 )
                 failed = True

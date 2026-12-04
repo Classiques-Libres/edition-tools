@@ -32,8 +32,8 @@ from edition_tools.lib.chapter_splitter import (
 from edition_tools.lib.language_tag import is_valid_language_tag
 
 # Configure logging
-logger = logging.getLogger(__name__)
-_fail = partial(fail, logger=logger)
+_logger = logging.getLogger(__name__)
+_fail = partial(fail, logger=_logger)
 # Configure i18n translations
 t = I18n("split-file", None)
 _ = t.gettranslation
@@ -147,9 +147,9 @@ class SplitFile(Command):
             if language is None:
                 _fail(_("error.language-required").format(path=source))
 
-        with exit_on_error(logger):
+        with exit_on_error(_logger):
             if SPLIT_MARKER not in text:
-                logger.warning(_("warning.no-marker").format(path=source))
+                _logger.warning(_("warning.no-marker").format(path=source))
             segments = split_into_chapters(text, source=str(source))
             chapters = plan_chapters(segments, int(start_at), filename_format)
             rendered = [
@@ -160,4 +160,4 @@ class SplitFile(Command):
                 args.output_dir, rendered, force=args.force, source=source
             )
         for path in written:
-            logger.info(_("info.file-written").format(path=path))
+            _logger.info(_("info.file-written").format(path=path))

@@ -34,7 +34,7 @@ from edition_tools.lib.xhtml import (
     localname,
 )
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n("build", None)
 _ = t.gettranslation
 

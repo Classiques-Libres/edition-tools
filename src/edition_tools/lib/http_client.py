@@ -13,7 +13,7 @@ from edition_tools.i18n import I18n
 from edition_tools.lib.errors import ImporterError, UnsupportedSourceError
 from edition_tools.version import get_version_string
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n("create-draft", None)
 _ = t.gettranslation
 
@@ -65,7 +65,7 @@ def fetch(url: str, *, timeout: float = 30.0) -> bytes:
         raise UnsupportedSourceError(_("error.unsupported-scheme").format(url=url))
     if scheme == "http":
         url = urlunsplit(parts._replace(scheme="https"))
-    logger.debug("Fetching %s", url)
+    _logger.debug("Fetching %s", url)
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with _OPENER.open(request, timeout=timeout) as response:

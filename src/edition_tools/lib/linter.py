@@ -29,7 +29,7 @@ from edition_tools.lib.files import read_text
 from edition_tools.lib.language_tag import primary_subtag
 from edition_tools.lib.xhtml import DC_NAMESPACE
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n("lint", None)
 _ = t.gettranslation
 

@@ -41,7 +41,7 @@ from edition_tools.lib.xhtml import (
 )
 
 # Configure logging
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 
 # Configure i18n translations
 NS = "build-toc"
@@ -137,7 +137,7 @@ class BuildToc(Command):
 
     def main(self, args: Namespace) -> None:
         """Entry point for the Command."""
-        run_projects(args, partial(_build, stdout=args.stdout), ns=NS, logger=logger)
+        run_projects(args, partial(_build, stdout=args.stdout), ns=NS, logger=_logger)
 
 
 def _build(directory: Path, *, stdout: bool) -> tuple[Path, etree._ElementTree] | None:

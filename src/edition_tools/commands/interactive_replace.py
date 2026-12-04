@@ -39,7 +39,7 @@ from edition_tools.lib.interactive_replacer import (
 )
 
 # Configure logging
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 # Configure i18n translations
 t = I18n(NS, None)
 _ = t.gettranslation
@@ -88,7 +88,7 @@ def _review_file(
     try:
         text, bom = read_file(path)
     except InteractiveReplaceError as error:
-        logger.error(str(error))
+        _logger.error(str(error))
         run.read_error = True
         return False
     matches = list(pattern.finditer(text))
@@ -119,11 +119,11 @@ def _review_file(
         try:
             write_file(path, new, bom=bom)
         except InteractiveReplaceError as error:
-            logger.error(str(error))
+            _logger.error(str(error))
             run.write_error = True
             return True
         count = sum(accepted)
-        logger.info(_("info.file-written").format(path=path, count=count))
+        _logger.info(_("info.file-written").format(path=path, count=count))
         run.files_written += 1
         run.total_accepted += count
     return bool(run.stop)
@@ -178,27 +178,27 @@ class InteractiveReplace(Command):
         try:
             pattern = compile_pattern(args.regex, args.replace, _flags(args))
         except InteractiveReplaceError as error:
-            logger.error(str(error))
+            _logger.error(str(error))
             sys.exit(1)
 
-        with exit_on_error(logger):
+        with exit_on_error(_logger):
             files = discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
         if not files:
             return
 
         run = _Run(markers=markers_for(stdout))
         for path in files:
-            logger.debug(_("debug.file").format(path=path))
+            _logger.debug(_("debug.file").format(path=path))
             if _review_file(path, pattern, args.replace, run, stdin, stdout):
                 break
 
         if not run.any_match and not run.write_error:
-            logger.warning(_("warning.no-match"))
-        logger.info(
+            _logger.warning(_("warning.no-match"))
+        _logger.info(
             _("info.summary").format(files=run.files_written, count=run.total_accepted)
         )
         if run.stop == "interrupt":
-            logger.warning(_("warning.interrupted"))
+            _logger.warning(_("warning.interrupted"))
         if run.write_error:
             sys.exit(1)
         if run.stop == "interrupt":

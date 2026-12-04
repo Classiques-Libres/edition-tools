@@ -21,7 +21,7 @@ from edition_tools.lib.batch import discover_files, read_files, write_changed
 from edition_tools.lib.cleaner import format_text
 
 # Configure logging
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 # Configure i18n translations
 t = I18n("clean", None)
 _ = t.gettranslation
@@ -46,16 +46,16 @@ class Clean(Command):
         Reads every file, then formats every file, then writes only the changed
         ones, so a read or format error never leaves a file rewritten.
         """
-        with exit_on_error(logger):
+        with exit_on_error(_logger):
             files = discover_files(args.targets, ns="clean")
             if not files:
                 return
             # list() first: every file is read before any is formatted.
-            read = list(read_files(files, ns="clean", log=logger))
+            read = list(read_files(files, ns="clean", log=_logger))
             outputs = [
                 (path, format_text(path, text).encode("utf-8"), data)
                 for path, text, data in read
             ]
             rewritten = write_changed(outputs, ns="clean")
         for path in rewritten:
-            logger.info(_("info.file-cleaned").format(path=path))
+            _logger.info(_("info.file-cleaned").format(path=path))

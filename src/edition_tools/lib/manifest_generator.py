@@ -19,7 +19,7 @@ from edition_tools.lib.errors import BuildError
 from edition_tools.lib.natural_order import natural_key
 from edition_tools.lib.xhtml import OPF_NAMESPACE, XHTML_NAMESPACE, epub_types
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n("build-manifest", None)
 _ = t.gettranslation
 
@@ -141,7 +141,7 @@ def generate_manifest(
             )
         seen[path.name] = path
         if not _is_ncname(path.name):
-            logger.warning(_("warning.invalid-ncname").format(path=path))
+            _logger.warning(_("warning.invalid-ncname").format(path=path))
         href = quote(path.relative_to(content_dir).as_posix(), safe="/")
         item = etree.Element(
             f"{{{OPF_NAMESPACE}}}item",

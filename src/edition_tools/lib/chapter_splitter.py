@@ -20,7 +20,7 @@ from edition_tools.i18n import I18n
 from edition_tools.lib.errors import SplitFileError
 from edition_tools.lib.language_tag import is_valid_language_tag
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 t = I18n("split-file", None)
 _ = t.gettranslation
 

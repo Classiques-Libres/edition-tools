@@ -28,7 +28,7 @@ from edition_tools.lib.batch import (
 from edition_tools.lib.typographer import typogrify_tree
 
 # Configure logging
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 
 # Configure i18n translations
 NS = "typogrify"
@@ -66,13 +66,13 @@ class Typogrify(Command):
             """Typogrify one parsed file in place."""
             return typogrify_tree(tree, path=path, quotes=quotes)
 
-        with exit_on_error(logger):
+        with exit_on_error(_logger):
             files = discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
             if not files:
                 return
-            outputs = transform_files(files, transform, ns=NS, log=logger)
+            outputs = transform_files(files, transform, ns=NS, log=_logger)
             rewritten = write_changed(outputs, ns=NS)
         for path in rewritten:
-            logger.info(_("info.file-typogrified").format(path=path))
+            _logger.info(_("info.file-typogrified").format(path=path))
         if not rewritten:
-            logger.info(_("info.no-change"))
+            _logger.info(_("info.no-change"))
