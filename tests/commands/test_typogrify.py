@@ -441,7 +441,7 @@ def test_keys_and_placeholders_match() -> None:
     used = set(CLEANER_KEYS)
     for path in (SRC, Path(typographer.__file__)):
         used |= set(pattern.findall(path.read_text(encoding="utf-8")))
-    assert {"description", "no-quotes.help", "warning.odd-quotes"} <= used
+    assert {"description.short", "no-quotes.help", "warning.odd-quotes"} <= used
     en, fr = _locale("en"), _locale("fr")
     for key in sorted(used):
         assert key in en, f"en.json: missing typogrify.{key}"

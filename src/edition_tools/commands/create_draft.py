@@ -112,9 +112,9 @@ class CreateDraft(Command):
         parser.add_argument("--force", action="store_true", help=_("force.help"))
         return parser
 
-    def get_description(self) -> str:
+    def get_description(self, short: bool = True) -> str:
         """Returns a description of the Command."""
-        return _("description")
+        return _("description.short") if short else _("description.long")
 
     def main(self, args: Namespace) -> None:
         """Entry point for the Command."""

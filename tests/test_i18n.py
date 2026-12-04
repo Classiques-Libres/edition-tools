@@ -20,6 +20,11 @@ from edition_tools.i18n import (
 )
 
 PACKAGE = "edition_tools.locales"
+DESCRIPTION_KEYS = [
+    ("cli", "description"),
+    ("clean", "description.short"),
+    ("create-draft", "description.short"),
+]
 
 
 def load(lang: str) -> dict:
@@ -29,9 +34,7 @@ def load(lang: str) -> dict:
 
 
 @pytest.mark.parametrize("lang", ["en", "fr"])
-@pytest.mark.parametrize(
-    ("ns", "key"), [("cli", "description"), ("clean", "description")]
-)
+@pytest.mark.parametrize(("ns", "key"), DESCRIPTION_KEYS)
 def test_existing_key_matches_json(lang: str, ns: str, key: str) -> None:
     """An existing key returns the JSON value, not the marker."""
     result = I18n(ns, lang).gettranslation(key)
@@ -80,7 +83,10 @@ def test_call_namespace_overrides_without_persisting() -> None:
     """A per-call namespace wins once and the constructor one stays."""
     t = I18n("cli", "en")
     en = load("en")
-    assert t.gettranslation("description", ns="clean") == en["clean"]["description"]
+    assert (
+        t.gettranslation("description.short", ns="clean")
+        == en["clean"]["description.short"]
+    )
     assert t.gettranslation("description") == en["cli"]["description"]
 
 
@@ -133,18 +139,19 @@ def test_default_language_from_locale(
 @given(
     language=st.none() | st.just(""),
     encoding=st.none() | st.just("UTF-8"),
-    ns=st.sampled_from(["cli", "clean", "create-draft"]),
+    ns_key=st.sampled_from(DESCRIPTION_KEYS),
 )
 def test_unset_locale_falls_back_to_en(
-    language: str | None, encoding: str | None, ns: str
+    language: str | None, encoding: str | None, ns_key: tuple[str, str]
 ) -> None:
     """A locale without a language part resolves to en, without raising.
 
     **Validates: Requirements 2.1**
     """
+    ns, key = ns_key
     with mock.patch("locale.getlocale", return_value=(language, encoding)):
         t = I18n(ns, None)
-        assert t.gettranslation("description") == load("en")[ns]["description"]
+        assert t.gettranslation(key) == load("en")[ns][key]
 
 
 # Feature: robustness-defects-fix, Property 2: locale selection is preserved
@@ -154,19 +161,20 @@ def test_unset_locale_falls_back_to_en(
         ["fr_FR", "fr_CA", "en_US", "C", "xx_XX", "English_United States"]
     ),
     encoding=st.none() | st.sampled_from(["UTF-8", "1252"]),
-    ns=st.sampled_from(["cli", "clean", "create-draft"]),
+    ns_key=st.sampled_from(DESCRIPTION_KEYS),
 )
 def test_locale_with_language_selects_same_file(
-    language: str, encoding: str | None, ns: str
+    language: str, encoding: str | None, ns_key: tuple[str, str]
 ) -> None:
     """A locale with a language part picks fr for ``fr_*``, en otherwise.
 
     **Validates: Requirements 3.1**
     """
     expected = "fr" if language.startswith("fr_") else "en"
+    ns, key = ns_key
     with mock.patch("locale.getlocale", return_value=(language, encoding)):
         t = I18n(ns, None)
-        assert t.gettranslation("description") == load(expected)[ns]["description"]
+        assert t.gettranslation(key) == load(expected)[ns][key]
 
 
 # --- code-quality-refactor: preservation oracle (task 2) ---------------------

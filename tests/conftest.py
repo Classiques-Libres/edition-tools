@@ -103,7 +103,7 @@ def make_command() -> Callable[..., type[Command]]:
             """Return the parser unchanged."""
             return parser
 
-        def get_description(self: Command) -> str:
+        def get_description(self: Command, short: bool = True) -> str:
             """Return the fixed description."""
             return description
 

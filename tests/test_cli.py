@@ -93,18 +93,14 @@ class TestFlags:
     """Global flags: -V, -v, -q, -h."""
 
     def test_version(
-        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        """-V logs one INFO record with the version and leaves the level alone."""
-        root = logging.getLogger()
-        level = root.level
-        caplog.set_level(logging.INFO, logger=cli.logger.name)
-        run_main(monkeypatch, "-V")
-        records = [r for r in caplog.records if r.name == cli.logger.name]
-        assert len(records) == 1
-        assert records[0].levelno == logging.INFO
-        assert get_version_string() in records[0].getMessage()
-        assert root.level == level
+        """-V prints version to stdout and exits 0."""
+        with pytest.raises(SystemExit) as excinfo:
+            run_main(monkeypatch, "-V")
+        assert excinfo.value.code == 0
+        out = capsys.readouterr().out
+        assert f"Classiques Libres CLI Version {get_version_string()}" in out
 
     @pytest.mark.parametrize(
         ("flag", "level"),

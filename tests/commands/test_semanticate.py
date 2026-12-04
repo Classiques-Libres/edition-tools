@@ -493,7 +493,7 @@ def test_keys_and_placeholders_match() -> None:
     used = set(SHARED_KEYS)
     for path in (SRC, Path(semanticator.__file__)):
         used |= set(pattern.findall(path.read_text(encoding="utf-8")))
-    assert {"description", "targets.help", "error.epub-prefix"} <= used
+    assert {"description.short", "targets.help", "error.epub-prefix"} <= used
     en, fr = _locale("en"), _locale("fr")
     assert used <= set(en), sorted(used - set(en))
     assert set(en) == set(fr), sorted(set(en) ^ set(fr))

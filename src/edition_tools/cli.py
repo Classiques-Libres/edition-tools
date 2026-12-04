@@ -27,15 +27,25 @@ def build_parser() -> ArgumentParser:
         description=_("description"), epilog=_("epilog"), add_help=False
     )
     parser.add_argument("-h", "--help", help=_("help.help"), action="help")
-    parser.add_argument("-V", "--version", help=_("version.help"), action="store_true")
+    parser.add_argument(
+        "-V",
+        "--version",
+        help=_("version.help"),
+        action="version",
+        version=f"Classiques Libres CLI Version {get_version_string()}",
+    )
     group = parser.add_mutually_exclusive_group()
     group.add_argument("-v", "--verbose", help=_("verbose.help"), action="store_true")
     group.add_argument("-q", "--quiet", help=_("quiet.help"), action="store_true")
-    sub_parsers = parser.add_subparsers(help="Commands", dest="command")
+    sub_parsers = parser.add_subparsers(help=_("commands"), dest="command")
     sorted_cmds = dict(sorted(registry.CMD_REGISTRY.items()))
     for name, cls in sorted_cmds.items():
         command = cls()
-        cmd_parser = sub_parsers.add_parser(name, help=command.get_description())
+        cmd_parser = sub_parsers.add_parser(
+            name,
+            help=command.get_description(short=True),
+            description=command.get_description(short=False),
+        )
         command.build_parser(cmd_parser)
     return parser
 
@@ -44,9 +54,6 @@ def main() -> None:
     """Entry point for the Classiques Libres Tools CLI."""
     parser = build_parser()
     args = parser.parse_args()
-    if args.version:
-        logger.info(f"Classiques Libres CLI Version {get_version_string()}")
-        return
     if args.verbose:
         logging.getLogger().setLevel(logging.DEBUG)
     if args.quiet:

@@ -337,7 +337,7 @@ def test_every_key_in_locale(lang: str) -> None:
     data = json.loads((LOCALES_DIR / f"{lang}.json").read_text(encoding="utf-8"))
     namespace = data["split-file"]
     keys = _used_keys()
-    assert {"description", "force.help", "info.file-written"} <= keys
+    assert {"description.short", "force.help", "info.file-written"} <= keys
     for key in keys:
         assert namespace.get(key), f"{lang}: {key}"
 
@@ -345,8 +345,8 @@ def test_every_key_in_locale(lang: str) -> None:
 def test_unknown_locale_falls_back_to_en() -> None:
     """An unknown user locale uses the English text."""
     en = json.loads((LOCALES_DIR / "en.json").read_text(encoding="utf-8"))
-    text = I18n("split-file", "xx").gettranslation("description")
-    assert text == en["split-file"]["description"]
+    text = I18n("split-file", "xx").gettranslation("description.short")
+    assert text == en["split-file"]["description.short"]
 
 
 def test_no_print_call() -> None:

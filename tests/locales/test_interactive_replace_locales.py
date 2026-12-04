@@ -49,7 +49,7 @@ def test_keys_and_placeholders_match() -> None:
     """
     used = _used_keys()
     # Guard against a regex that silently matches nothing.
-    assert {"description", "prompt", "error.regex", "info.summary"} <= used
+    assert {"description.short", "prompt", "error.regex", "info.summary"} <= used
     en, fr = _locale("en"), _locale("fr")
     for key in sorted(used):
         assert key in en, f"en.json: missing {NS}.{key}"

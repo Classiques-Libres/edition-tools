@@ -308,12 +308,15 @@ def test_fr_messages(
 def test_en_fallback() -> None:
     """An unknown locale, or a key missing from ``fr``, falls back to English."""
     en = _locale("en")
-    assert I18n("clean", "xx").gettranslation("description") == en["description"]
+    assert (
+        I18n("clean", "xx").gettranslation("description.short")
+        == en["description.short"]
+    )
     translator = I18n("clean", "fr")
     data = copy.deepcopy(LOCALES["fr"])
-    del data["clean"]["description"]
+    del data["clean"]["description.short"]
     LOCALES["fr"] = data
-    assert translator.gettranslation("description") == en["description"]
+    assert translator.gettranslation("description.short") == en["description.short"]
 
 
 def test_keys_and_placeholders_match() -> None:
@@ -330,7 +333,12 @@ def test_keys_and_placeholders_match() -> None:
         r"""["'](css\.[a-z-]+)["']""", LIB_SRCS[1].read_text(encoding="utf-8")
     )
     used |= set(reasons)
-    assert {"description", "targets.help", "error.write", "css.unclosed-brace"} <= used
+    assert {
+        "description.short",
+        "targets.help",
+        "error.write",
+        "css.unclosed-brace",
+    } <= used
     assert used <= en.keys()
 
 

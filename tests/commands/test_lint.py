@@ -168,9 +168,9 @@ def test_second_run_identical_and_read_only(tmp_path: Path) -> None:
 
 def test_locale_fallback_to_english() -> None:
     """A language without a locale file uses the English text; fr differs."""
-    english = I18n("lint", "en").gettranslation("description")
-    assert I18n("lint", "xx").gettranslation("description") == english
-    assert I18n("lint", "fr").gettranslation("description") != english
+    english = I18n("lint", "en").gettranslation("description.short")
+    assert I18n("lint", "xx").gettranslation("description.short") == english
+    assert I18n("lint", "fr").gettranslation("description.short") != english
 
 
 # Feature: lint-and-build-commands, Property 1: Directories are processed once,

@@ -1,6 +1,7 @@
 {
     "cli": {
         "description": "Outil CLI de Classiques Libres.",
+        "commands": "Commandes:",
         "help.help": "affiche ce message d'aide.",
         "version.help": "affiche la version de l'outil.",
         "verbose.help": "augmente la verbosité de l'outil.",
@@ -8,7 +9,8 @@
         "epilog": "Pour plus de détails, réferez-vous aux pages project: https://github.com/Classiques-Libres/tools"
     },
     "clean": {
-        "description": "Nettoie les fichiers de l'Ebook (HTML, CSS, SVG).",
+        "description.short": "Nettoie les fichiers de l'Ebook (HTML, CSS, SVG).",
+        "description.long": "Nettoie les fichiers de l'Ebook (HTML, CSS, SVG).",
         "targets.help": "un ou plusieurs fichiers ou répertoires à nettoyer (fichiers .xhtml, .svg, .opf, .ncx, .xml et .css\u00a0; les répertoires sont parcourus récursivement).",
         "error.target-missing": "la cible n'existe pas\u00a0: {path}.",
         "warning.unsupported": "fichier non pris en charge ignoré\u00a0: {path}.",
@@ -31,7 +33,8 @@
         "info.file-cleaned": "fichier nettoyé\u00a0: {path}"
     },
     "create-draft": {
-        "description": "Créé une squelette pour le nouveau Ebook.",
+        "description.short": "Créé une squelette pour le nouveau Ebook.",
+        "description.long": "Créé une squelette pour le nouveau Ebook.",
         "author.help": "auteur de l'œuvre (répétable, de 1 à 10 fois, de 1 à 200 caractères chacun).",
         "title.help": "titre de l'œuvre (de 1 à 300 caractères).",
         "language.help": "étiquette de langue BCP 47 du texte, par exemple fr ou en-GB (de 2 à 35 caractères).",
@@ -74,10 +77,12 @@
         "info.draft-created": "brouillon créé : {path}"
     },
     "find-unusual-characters": {
-        "description": "Trouve des charactères en dehors de ce qui est attendu."
+        "description.short": "Trouve des charactères en dehors de ce qui est attendu.",
+        "description.long": "Trouve des charactères en dehors de ce qui est attendu."
     },
     "interactive-replace": {
-        "description": "Recherche et remplace de façon interactive à l'aide d'une expression régulière dans les fichiers .xhtml. Pour chaque correspondance, répondez y (la remplacer), n (la garder), a (la remplacer, ainsi que toutes les suivantes du fichier), r (la garder, ainsi que toutes les suivantes du fichier) ou q (garder le reste du fichier, l'enregistrer et quitter).",
+        "description.short": "Recherche et remplace de façon interactive à l'aide d'une expression régulière dans les fichiers .xhtml.",
+        "description.long": "Recherche et remplace de façon interactive à l'aide d'une expression régulière dans les fichiers .xhtml. Pour chaque correspondance, répondez y (la remplacer), n (la garder), a (la remplacer, ainsi que toutes les suivantes du fichier), r (la garder, ainsi que toutes les suivantes du fichier) ou q (garder le reste du fichier, l'enregistrer et quitter).",
         "regex.help": "expression régulière à rechercher (syntaxe re de Python\u202f; placez -- avant un motif qui commence par -).",
         "replace.help": "modèle de remplacement (syntaxe re de Python\u00a0: \\1, \\g<1> ou \\g<nom> insèrent un groupe).",
         "targets.help": "un ou plusieurs fichiers .xhtml ou répertoires à parcourir (les répertoires sont parcourus récursivement).",
@@ -103,7 +108,8 @@
         "warning.interrupted": "interruption\u00a0: le fichier en cours a été enregistré avec les décisions déjà prises."
     },
     "semanticate": {
-        "description": "Ajoute des éléments de sémantique à l'Ebook.",
+        "description.short": "Ajoute des éléments de sémantique à l'Ebook.",
+        "description.long": "Ajoute des éléments de sémantique à l'Ebook.",
         "targets.help": "un ou plusieurs fichiers .xhtml ou répertoires à traiter (les répertoires sont parcourus récursivement).",
         "error.target-missing": "la cible n'existe pas\u00a0: {path}.",
         "warning.unsupported": "fichier non pris en charge ignoré\u00a0: {path}.",
@@ -126,7 +132,8 @@
         "info.no-change": "aucun fichier n'avait besoin de modification."
     },
     "split-file": {
-        "description": "Découpe un fichier HTML en plusieurs fichiers (chapitres).",
+        "description.short": "Découpe un fichier HTML en plusieurs fichiers (chapitres).",
+        "description.long": "Découpe un fichier HTML en plusieurs fichiers (chapitres).",
         "filename.help": "fichier HTML/XHTML à découper à chaque marqueur <!--file-split-->.",
         "filename-format.help": "format du nom des fichiers produits, %%n est remplacé par le numéro du chapitre (par défaut\u00a0: chapter-%%n.xhtml).",
         "start-at.help": "numéro du premier chapitre, un entier positif (par défaut\u00a0: 1).",
@@ -158,7 +165,8 @@
         "info.file-written": "fichier écrit\u00a0: {path}"
     },
     "typogrify": {
-        "description": "Applique des règles de typographie scriptable à l'Ebook.",
+        "description.short": "Applique des règles de typographie scriptable à l'Ebook.",
+        "description.long": "Applique des règles de typographie scriptable à l'Ebook.",
         "targets.help": "un ou plusieurs fichiers .xhtml ou répertoires à traiter (les répertoires sont parcourus récursivement).",
         "no-quotes.help": "ne pas convertir les guillemets droits en guillemets typographiques.",
         "error.target-missing": "la cible n'existe pas\u00a0: {path}.",
@@ -180,7 +188,8 @@
         "info.no-change": "aucun fichier n'avait besoin de modification."
     },
     "build-title": {
-        "description": "Génère le titre d'un fichier XHTML à partir de son contenu.",
+        "description.short": "Génère le titre d'un fichier XHTML à partir de son contenu.",
+        "description.long": "Génère le titre d'un fichier XHTML à partir de son contenu.",
         "targets.help": "un ou plusieurs fichiers .xhtml ou répertoires (les répertoires sont parcourus récursivement).",
         "stdout.help": "affiche le titre sur la sortie standard au lieu d'écrire le fichier (un seul fichier).",
         "no-newline.help": "avec --stdout, n'affiche pas de saut de ligne final.",
@@ -212,7 +221,8 @@
         "info.no-change": "aucun fichier n'avait besoin de modification."
     },
     "build-manifest": {
-        "description": "Génère le manifeste du fichier de paquet d'un Ebook.",
+        "description.short": "Génère le manifeste du fichier de paquet d'un Ebook.",
+        "description.long": "Génère le manifeste du fichier de paquet d'un Ebook.",
         "directories.help": "un ou plusieurs répertoires de projet.",
         "stdout.help": "affiche le manifeste sur la sortie standard au lieu d'écrire le fichier (un seul répertoire).",
         "error.container-missing": "impossible de trouver le fichier de paquet dans {path}\u00a0: {reason}.",
@@ -239,7 +249,8 @@
         "info.no-change": "aucun fichier n'avait besoin de modification."
     },
     "build-spine": {
-        "description": "Génère la spine du fichier de paquet d'un Ebook.",
+        "description.short": "Génère la spine du fichier de paquet d'un Ebook.",
+        "description.long": "Génère la spine du fichier de paquet d'un Ebook.",
         "directories.help": "un ou plusieurs répertoires de projet.",
         "stdout.help": "affiche la spine sur la sortie standard au lieu d'écrire le fichier (un seul répertoire).",
         "error.container-missing": "impossible de trouver le fichier de paquet dans {path}\u00a0: {reason}.",
@@ -268,7 +279,8 @@
         "info.no-change": "aucun fichier n'avait besoin de modification."
     },
     "build-toc": {
-        "description": "Génère la table des matières d'un Ebook.",
+        "description.short": "Génère la table des matières d'un Ebook.",
+        "description.long": "Génère la table des matières d'un Ebook.",
         "directories.help": "un ou plusieurs répertoires de projet.",
         "stdout.help": "affiche la table des matières sur la sortie standard au lieu d'écrire le fichier (un seul répertoire).",
         "error.container-missing": "impossible de trouver le fichier de paquet dans {path}\u00a0: {reason}.",
@@ -307,7 +319,8 @@
         "info.no-change": "aucun fichier n'avait besoin de modification."
     },
     "build": {
-        "description": "Construit un projet d'Ebook en fichier EPUB, avec une vérification préalable facultative.",
+        "description.short": "Construit un projet d'Ebook en fichier EPUB, avec une vérification préalable facultative.",
+        "description.long": "Construit un projet d'Ebook en fichier EPUB, avec une vérification préalable facultative.",
         "directories.help": "un ou plusieurs répertoires de projet.",
         "output-dir.help": "le répertoire où écrire le fichier EPUB (par défaut\u00a0: le répertoire courant).",
         "check.help": "exécute d'abord le lint intégré (seulement) et ne construit rien en cas d'erreur\u00a0; voir --epubcheck, --nu, --ace et --check-external pour les validateurs externes.",
@@ -353,7 +366,8 @@
         "debug.external": "ex\u00e9cution de {tool} sur {path}"
     },
     "lint": {
-        "description": "Vérifie la structure, les métadonnées, le balisage, la sémantique et la typographie d'un projet d'Ebook.",
+        "description.short": "Vérifie la structure, les métadonnées, le balisage, la sémantique et la typographie d'un projet d'Ebook.",
+        "description.long": "Vérifie la structure, les métadonnées, le balisage, la sémantique et la typographie d'un projet d'Ebook.",
         "directories.help": "un ou plusieurs répertoires de projet.",
         "allow.help": "un code de lint dont les messages ne sont jamais exclus par le fichier d'exclusions (répétable).",
         "skip-lint-ignore.help": "n'applique pas le fichier d'exclusions.",

@@ -286,7 +286,7 @@ def test_build_parser_instantiates_each_command_once() -> None:
             """Return the parser unchanged."""
             return parser
 
-        def get_description(self) -> str:
+        def get_description(self, short: bool = True) -> str:
             """Return a fixed description."""
             return "Counting command."
 

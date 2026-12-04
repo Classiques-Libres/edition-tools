@@ -98,9 +98,12 @@ def test_compare_locales_reports_differences() -> None:
 @pytest.mark.parametrize("name", sorted(CMD_REGISTRY))
 @pytest.mark.parametrize("lang", LANGS)
 def test_command_has_description(lang: str, name: str) -> None:
-    """Each registered command has a namespace with a description."""
-    assert "description" in load_locale(lang).get(name, {}), (
-        f"{lang}.json: missing {name}.description"
+    """Each registered command has a namespace with a description (short and long)."""
+    assert "description.short" in load_locale(lang).get(name, {}), (
+        f"{lang}.json: missing {name}.description.short"
+    )
+    assert "description.long" in load_locale(lang).get(name, {}), (
+        f"{lang}.json: missing {name}.description.long"
     )
 
 

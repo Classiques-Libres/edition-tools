@@ -97,7 +97,7 @@ class Command(ABC):
         """Builds the ArgumentParser for the Command."""
 
     @abstractmethod
-    def get_description(self) -> str:
+    def get_description(self, short: bool = True) -> str:
         """Returns a description of the Command."""
 
     @abstractmethod

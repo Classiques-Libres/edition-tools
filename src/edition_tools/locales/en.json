@@ -1,6 +1,7 @@
 {
     "cli": {
         "description": "Classiques Libres CLI Tool.",
+        "commands": "Commands:",
         "help.help": "show this help message and exit.",
         "version.help": "display version information.",
         "verbose.help": "increase output verbosity.",
@@ -8,7 +9,8 @@
         "epilog": "For more details, refer to the project page: https://github.com/Classiques-Libres/tools"
     },
     "clean": {
-        "description": "Clean up the Ebook files (HTML, CSS, SVG).",
+        "description.short": "Clean up the Ebook files (HTML, CSS, SVG).",
+        "description.long": "Clean up the Ebook files (HTML, CSS, SVG).",
         "targets.help": "one or more files or directories to clean (.xhtml, .svg, .opf, .ncx, .xml and .css files; directories are searched recursively).",
         "error.target-missing": "the target does not exist: {path}.",
         "warning.unsupported": "unsupported file skipped: {path}.",
@@ -31,7 +33,8 @@
         "info.file-cleaned": "file cleaned: {path}"
     },
     "create-draft": {
-        "description": "Create a skelton of a new Ebook.",
+        "description.short": "Create a skelton of a new Ebook.",
+        "description.long": "Create a skelton of a new Ebook.",
         "author.help": "author of the work (repeatable, 1 to 10 times, 1 to 200 characters each).",
         "title.help": "title of the work (1 to 300 characters).",
         "language.help": "BCP 47 language tag of the text, for example fr or en-GB (2 to 35 characters).",
@@ -74,10 +77,12 @@
         "info.draft-created": "draft created: {path}"
     },
     "find-unusual-characters": {
-        "description": "Find characters outside the expected range."
+        "description.short": "Find characters outside the expected range.",
+        "description.long": "Find characters outside the expected range."
     },
     "interactive-replace": {
-        "description": "Perform interactive search and replace using regex in .xhtml files. For each match, answer y (replace it), n (keep it), a (replace it and every later match of the file), r (keep it and every later match of the file) or q (keep it and the rest of the file, save the file and quit).",
+        "description.short": "Perform interactive search and replace using regex in .xhtml files.",
+        "description.long": "Perform interactive search and replace using regex in .xhtml files. For each match, answer y (replace it), n (keep it), a (replace it and every later match of the file), r (keep it and every later match of the file) or q (keep it and the rest of the file, save the file and quit).",
         "regex.help": "regular expression to search for (Python re syntax; use -- before a pattern starting with -).",
         "replace.help": "replacement template (Python re syntax: \\1, \\g<1> or \\g<name> insert a group).",
         "targets.help": "one or more .xhtml files or directories to search (directories are searched recursively).",
@@ -103,7 +108,8 @@
         "warning.interrupted": "interrupted: the current file was saved with the decisions already made."
     },
     "semanticate": {
-        "description": "Add semantics to Ebook.",
+        "description.short": "Add semantics to Ebook.",
+        "description.long": "Add semantics to Ebook.",
         "targets.help": "one or more .xhtml files or directories to semanticate (directories are searched recursively).",
         "error.target-missing": "the target does not exist: {path}.",
         "warning.unsupported": "unsupported file skipped: {path}.",
@@ -126,7 +132,8 @@
         "info.no-change": "no file needed changes."
     },
     "split-file": {
-        "description": "Split an HTML file in several files (chapters).",
+        "description.short": "Split an HTML file in several files (chapters).",
+        "description.long": "Split an HTML file in several files (chapters).",
         "filename.help": "HTML/XHTML file to split at each <!--file-split--> marker.",
         "filename-format.help": "output file name format, %%n is replaced by the chapter number (default: chapter-%%n.xhtml).",
         "start-at.help": "number of the first chapter, a positive integer (default: 1).",
@@ -158,7 +165,8 @@
         "info.file-written": "file written: {path}"
     },
     "typogrify": {
-        "description": "Apply scriptable typography rules to Ebook.",
+        "description.short": "Apply scriptable typography rules to Ebook.",
+        "description.long": "Apply scriptable typography rules to Ebook.",
         "targets.help": "one or more .xhtml files or directories to typogrify (directories are searched recursively).",
         "no-quotes.help": "do not convert straight quotes to curly quotes or guillemets.",
         "error.target-missing": "the target does not exist: {path}.",
@@ -180,7 +188,8 @@
         "info.no-change": "no file needed changes."
     },
     "build-title": {
-        "description": "Build the title of an XHTML file from its content.",
+        "description.short": "Build the title of an XHTML file from its content.",
+        "description.long": "Build the title of an XHTML file from its content.",
         "targets.help": "one or more .xhtml files or directories (directories are searched recursively).",
         "stdout.help": "print the title to standard output instead of writing the file (one file only).",
         "no-newline.help": "with --stdout, do not print a final newline.",
@@ -212,7 +221,8 @@
         "info.no-change": "no file needed changes."
     },
     "build-manifest": {
-        "description": "Generate the manifest of an Ebook package file.",
+        "description.short": "Generate the manifest of an Ebook package file.",
+        "description.long": "Generate the manifest of an Ebook package file.",
         "directories.help": "one or more project directories.",
         "stdout.help": "print the manifest to standard output instead of writing the file (one directory only).",
         "error.container-missing": "cannot find the package file in {path}: {reason}.",
@@ -239,7 +249,8 @@
         "info.no-change": "no file needed changes."
     },
     "build-spine": {
-        "description": "Generate the spine of an Ebook package file.",
+        "description.short": "Generate the spine of an Ebook package file.",
+        "description.long": "Generate the spine of an Ebook package file.",
         "directories.help": "one or more project directories.",
         "stdout.help": "print the spine to standard output instead of writing the file (one directory only).",
         "error.container-missing": "cannot find the package file in {path}: {reason}.",
@@ -268,7 +279,8 @@
         "info.no-change": "no file needed changes."
     },
     "build-toc": {
-        "description": "Generate the table of contents of an Ebook.",
+        "description.short": "Generate the table of contents of an Ebook.",
+        "description.long": "Generate the table of contents of an Ebook.",
         "directories.help": "one or more project directories.",
         "stdout.help": "print the table of contents to standard output instead of writing the file (one directory only).",
         "error.container-missing": "cannot find the package file in {path}: {reason}.",
@@ -307,7 +319,8 @@
         "info.no-change": "no file needed changes."
     },
     "build": {
-        "description": "Build an Ebook project into an EPUB file, optionally checking it first.",
+        "description.short": "Build an Ebook project into an EPUB file, optionally checking it first.",
+        "description.long": "Build an Ebook project into an EPUB file, optionally checking it first.",
         "directories.help": "one or more project directories.",
         "output-dir.help": "the directory the EPUB file is written to (default: the current directory).",
         "check.help": "run the built-in linter (only) first and build nothing if it finds an error; see --epubcheck, --nu, --ace and --check-external for the external validators.",
@@ -353,7 +366,8 @@
         "debug.external": "running {tool} on {path}"
     },
     "lint": {
-        "description": "Check an Ebook project for structure, metadata, markup, semantics and typography problems.",
+        "description.short": "Check an Ebook project for structure, metadata, markup, semantics and typography problems.",
+        "description.long": "Check an Ebook project for structure, metadata, markup, semantics and typography problems.",
         "directories.help": "one or more project directories.",
         "allow.help": "a lint code whose messages are never silenced by the ignore file (repeatable).",
         "skip-lint-ignore.help": "do not apply the ignore file.",
