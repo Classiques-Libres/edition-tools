@@ -8,6 +8,7 @@ import contextlib
 import email.message
 import io
 import urllib.error
+import urllib.parse
 import urllib.request
 import urllib.response
 from collections.abc import Iterator
@@ -224,7 +225,9 @@ def test_https_redirect_chain_followed(
     }
     with _fake_network(redirects, body) as fake:
         assert http_client.fetch(chain[0], timeout=timeout) == body
-    assert [r.full_url for r in fake.https_requests] == [*chain, targets[-1]]
+    # urllib resolves every Location with urljoin, which removes dot segments.
+    final = urllib.parse.urljoin(targets[-1], targets[-1])
+    assert [r.full_url for r in fake.https_requests] == [*chain, final]
     for req in fake.https_requests:
         assert req.get_header("User-agent") == http_client.USER_AGENT
         assert req.timeout == timeout

@@ -5,6 +5,7 @@
 """Property tests for vnu batching, safe extraction and tool resolution."""
 
 import math
+import os
 import subprocess
 import tempfile
 import zipfile
@@ -130,14 +131,18 @@ def test_extraction_safety(
 @PBT
 @given(
     tool=st.sampled_from(TOOLS),
-    variable=st.sampled_from(["unset", "executable", "plain"]),
+    # Windows has no execute bit: os.access(X_OK) is true for any file.
+    variable=st.sampled_from(
+        ["unset", "executable"] + ([] if os.name == "nt" else ["plain"])
+    ),
     on_path=st.booleans(),
 )
 def test_resolution_precedence(tool: str, variable: str, on_path: bool) -> None:
     """The variable wins when valid, fails loudly when not, else PATH decides."""
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
-        executable = base / "custom"
+        ext = ".exe" if os.name == "nt" else ""  # Windows decides by suffix
+        executable = base / f"custom{ext}"
         executable.write_text("#!/bin/sh\n")
         executable.chmod(0o755)
         plain = base / "plain"
@@ -145,7 +150,7 @@ def test_resolution_precedence(tool: str, variable: str, on_path: bool) -> None:
         plain.chmod(0o644)
         bindir = base / "bin"
         bindir.mkdir()
-        on_path_file = bindir / tool
+        on_path_file = bindir / f"{tool}{ext}"
         if on_path:
             on_path_file.write_text("#!/bin/sh\n")
             on_path_file.chmod(0o755)

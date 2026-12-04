@@ -278,10 +278,13 @@ def test_f011_reports_first_differing_line(tmp_path: Path) -> None:
     assert "a.xhtml" in {m.path.name for m in messages}
     for name in ("a.xhtml", "toc.xhtml", "content.opf"):
         path = content / name
-        path.write_text(format_text(path, path.read_text("utf-8")), "utf-8")
+        # newline="\n": no CRLF translation on Windows.
+        path.write_text(
+            format_text(path, path.read_text("utf-8")), "utf-8", newline="\n"
+        )
     assert _run(root, f_011) == []
     formatted = page.read_text("utf-8")
-    page.write_text(formatted.replace("<h2>", "  <h2>", 1), "utf-8")
+    page.write_text(formatted.replace("<h2>", "  <h2>", 1), "utf-8", newline="\n")
     (message,) = _run(root, f_011)
     assert (message.code, message.severity, message.path.name) == (
         "f-011",

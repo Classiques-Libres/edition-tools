@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Property tests of the filesystem (f-) and markup (x-) lint checks."""
 
+import os
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -133,7 +134,10 @@ def test_baseline_fires_nothing() -> None:
 
 
 SEGMENT = st.text(
-    st.characters(blacklist_categories=("Cs",), blacklist_characters="/\x00"),
+    st.characters(
+        blacklist_categories=("Cs",),
+        blacklist_characters="/\x00" + ("\\" if os.name == "nt" else ""),
+    ),
     min_size=1,
     max_size=8,
 ).filter(lambda s: s not in {".", ".."})
