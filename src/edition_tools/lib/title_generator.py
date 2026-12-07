@@ -122,7 +122,9 @@ def _from_only_child(body: etree._Element, strings: dict[str, str], lang: str) -
     only_children = [
         s
         for s in body.iter()
-        if localname(s) in _SECTIONS and len(children(s.getparent())) == 1
+        if localname(s) in _SECTIONS
+        and (parent := s.getparent()) is not None
+        and len(children(parent)) == 1
     ]
     if not only_children:
         return ""

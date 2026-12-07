@@ -48,6 +48,24 @@ _OPTIONAL_IDS = {
     "source_url": ("source", "source-credit"),
     "email": ("email",),
 }
+_UNAVAILABLE_OPF_VALUES = frozenset(
+    {
+        "TITLE_WIKI_URL",
+        "AUTHOR_FILE_AS",
+        "AUTHOR_WIKI_URL",
+        "DESCRIPTION_SHORT",
+        "DESCRIPTION_LONG",
+        "SOURCE_NAME",
+        "PRODUCER",
+        "PRODUCER_FILE_AS",
+        "ARTIST",
+        "ARTIST_FILE_AS",
+        "ARTIST_URL",
+        "SUBJECT",
+        "CREATED",
+        "CODE_REPOSITORY_URL",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -90,8 +108,10 @@ def _parse_template(name: str) -> etree._Element:
 
 def _values(metadata: DraftMetadata) -> dict[str, str]:
     """Map placeholder names to values (absent optional fields map to ``""``)."""
+    license_id = normalize_license(metadata.license)
     return {
         "TITLE": metadata.title,
+        "TITLE_FILE_AS": metadata.title,
         "AUTHOR": ", ".join(metadata.authors),
         "LANGUAGE": metadata.language_tag,
         "IDENTIFIER": f"urn:uuid:{uuid.uuid4()}",
@@ -100,7 +120,7 @@ def _values(metadata: DraftMetadata) -> dict[str, str]:
         "ILLUSTRATOR": metadata.illustrator or "",
         "SOURCE_URL": metadata.source_url or "",
         "EMAIL": metadata.email or "",
-        "LICENSE_URL": LICENSE_URLS[normalize_license(metadata.license)],
+        "LICENSE_URL": LICENSE_URLS[license_id],
     }
 
 
@@ -131,6 +151,8 @@ def _fill(
             if key not in strings:
                 raise DraftBuilderError(_("error.unresolved-key").format(key=key))
             return apply_typography(language_tag, strings[key])
+        if name == "LICENSE":
+            return apply_typography(language_tag, strings[f"license-{license_id}-name"])
         return values[name]
 
     def sub(text: str) -> str:
@@ -170,6 +192,25 @@ def _opf_with_authors(
 ) -> etree._Element:
     """Build the filled OPF tree, with one creator/role pair per author."""
     root = _render("content.opf", metadata)
+    for el in list(root.iter(etree.Element)):
+        text = " ".join((el.text or "", *el.attrib.values()))
+        if not any(
+            m.group(1) in _UNAVAILABLE_OPF_VALUES
+            for m in _PLACEHOLDER_RE.finditer(text)
+        ):
+            continue
+        el_id = el.get("id")
+        if el_id:
+            for refinement in root.xpath("//*[@refines=$ref]", ref=f"#{el_id}"):
+                refinement.getparent().remove(refinement)
+        parent = el.getparent()
+        if parent is not None:
+            parent.remove(el)
+    for el in root.xpath(
+        "//*[@id='cover.xhtml' or @idref='cover.xhtml' "
+        "or (@name='cover' and @content='cover.xhtml')]"
+    ):
+        el.getparent().remove(el)
     _fill(root, values, metadata)
     creator = root.xpath("//*[@id='author-1']")[0]
     role = creator.getnext()
@@ -237,6 +278,8 @@ def write_body(
             f'<body xmlns="{XHTML_NAMESPACE}">{body_xhtml}</body>'.encode()
         )
         body = root.find(f"{{{XHTML_NAMESPACE}}}body")
+        if body is None:
+            raise DraftBuilderError("Body template has no body element")
         for stub in list(body):
             body.remove(stub)  # drop the template's stub section
         body.text = wrapper.text

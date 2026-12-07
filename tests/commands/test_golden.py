@@ -7,9 +7,10 @@
 Each scenario runs ``cli.main()`` in process one or more times and records, per
 run, the exit code, stdout, stderr and the log records (level and message, in
 order), then the sha256 of every file left under the scenario directory. The
-record was captured once on the unrefactored code and is never regenerated:
-``CLT_WRITE_GOLDEN=1 uv run pytest tests/commands/test_golden.py`` (serially)
-writes ``golden.json`` instead of comparing.
+record was captured on the unrefactored code; scenarios are updated only when
+their output intentionally changes. ``CLT_WRITE_GOLDEN=1 uv run pytest
+tests/commands/test_golden.py`` (serially) writes ``golden.json`` instead of
+comparing.
 
 Only public, stable names are patched (``os.replace``, ``sys.argv``,
 ``sys.stdin``, ``metadata_writer.uuid``/``datetime``), so moving helpers between

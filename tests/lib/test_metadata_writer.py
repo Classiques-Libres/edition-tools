@@ -7,11 +7,14 @@
 import tempfile
 from pathlib import Path
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
+from edition_tools.lib import metadata_writer
 from edition_tools.lib.cleaner import format_text
+from edition_tools.lib.errors import DraftBuilderError
 from edition_tools.lib.metadata_writer import (
     DraftMetadata,
     write_body,
@@ -64,6 +67,29 @@ def test_full_metadata_with_special_chars(tmp_path: Path) -> None:
     ]
     assert opf.xpath("//d:creator/@id", namespaces=ns) == ["author-1", "author-2"]
     assert opf.xpath("//d:source", namespaces=ns)[0].text == "https://x.org/?a=1&b=2"
+    ns["o"] = "http://www.idpf.org/2007/opf"
+    assert opf.xpath("//d:title/text()", namespaces=ns) == ['T "x" & <y>']
+    author_roles = opf.xpath(
+        "//o:meta[@property='role' and text()='aut']/@refines", namespaces=ns
+    )
+    assert author_roles == [
+        "#author-1",
+        "#author-2",
+    ]
+    assert opf.xpath("//d:contributor[@id='translator']/text()", namespaces=ns) == [
+        "Tr & Co"
+    ]
+    assert opf.xpath("//d:contributor[@id='illustrator']/text()", namespaces=ns) == [
+        "Ill <i>"
+    ]
+    assert not opf.xpath(
+        "//*[@id='cover.xhtml' or @idref='cover.xhtml' or @name='cover']"
+    )
+    ids = set(opf.xpath("//@id"))
+    assert all(ref[1:] in ids for ref in opf.xpath("//@refines"))
+    assert not opf.xpath(
+        "//*[@id='contributor-src' or @id='contributor-prod' or @id='contributor-art']"
+    )
     toc = parse_xml((tmp_path / "toc.xhtml").read_bytes())
     assert toc.get(XML_LANG) == "fr-CA"
     body = parse_xml((tmp_path / "text" / "body.xhtml").read_bytes())
@@ -87,6 +113,17 @@ def test_mimetype_and_container(tmp_path: Path) -> None:
     write_container(tmp_path / "META-INF")
     assert (tmp_path / "mimetype").read_bytes() == b"application/epub+zip"
     assert b"epub/content.opf" in (tmp_path / "META-INF" / "container.xml").read_bytes()
+
+
+def test_body_template_without_body_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A malformed body template reports an error instead of failing implicitly."""
+    monkeypatch.setattr(
+        metadata_writer, "_parse_template", lambda _name: etree.fromstring("<html/>")
+    )
+    with pytest.raises(DraftBuilderError, match="Body template has no body element"):
+        write_body(tmp_path, DraftMetadata(["Hugo"], "Titre", "fr"), "<p>text</p>")
 
 
 XHTML_FILES = tuple(f for f in FILES if f.endswith(".xhtml"))

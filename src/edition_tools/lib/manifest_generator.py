@@ -150,9 +150,7 @@ def generate_manifest(
         href = quote(path.relative_to(content_dir).as_posix(), safe="/")
         item = etree.Element(
             f"{{{OPF_NAMESPACE}}}item",
-            href=href,
-            id=path.name,
-            **{"media-type": media_type},
+            attrib={"href": href, "id": path.name, "media-type": media_type},
         )
         ordered = [p for p in _PROPERTY_ORDER if p in properties]
         if ordered:

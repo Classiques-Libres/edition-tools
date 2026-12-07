@@ -77,6 +77,15 @@ class Rule:
 type Item = Comment | Statement | Rule
 
 
+class CssError(CleanError):
+    """A CSS formatting error with its translated underlying reason."""
+
+    def __init__(self, message: str, reason: str) -> None:
+        """Store the message and the reason used by SVG error reporting."""
+        super().__init__(message)
+        self.reason = reason
+
+
 def _error(path: Path | str, text: str, pos: int, reason: str) -> CleanError:
     """Build the ``error.css`` Clean_Error for the construct starting at ``pos``.
 
@@ -91,9 +100,8 @@ def _error(path: Path | str, text: str, pos: int, reason: str) -> CleanError:
         cause, for callers that wrap it in another message (SVG ``style``).
     """
     line = text.count("\n", 0, pos) + 1
-    error = CleanError(_("error.css").format(path=path, line=line, reason=_(reason)))
-    error.reason = _(reason)
-    return error
+    cause = _(reason)
+    return CssError(_("error.css").format(path=path, line=line, reason=cause), cause)
 
 
 def parse_css(text: str, *, path: Path | str = "") -> list[Item]:

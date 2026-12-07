@@ -14,6 +14,7 @@ from lxml import etree
 
 from edition_tools.lib.cleaner import format_tree, parse_markup
 from edition_tools.lib.errors import BuildError
+from edition_tools.lib.metadata_writer import DraftMetadata, write_metadata_files
 from edition_tools.lib.spine_generator import (
     BACK_KINDS,
     BACK_LAST_KINDS,
@@ -131,10 +132,13 @@ def test_toc_file_excluded() -> None:
     assert _order(files) == ["a.xhtml"]
 
 
-def test_template_spine_is_fresh_draft_order(project_root: Path) -> None:
-    """Req 9.9: build-spine leaves the packaged template spine unchanged."""
+def test_template_spine_is_fresh_draft_order(
+    project_root: Path, tmp_path: Path
+) -> None:
+    """Req 9.9: build-spine leaves the generated draft spine unchanged."""
     templates = project_root / "src/edition_tools/data/templates"
-    opf = etree.parse(templates / "content.opf").getroot()
+    write_metadata_files(tmp_path, DraftMetadata(["Hugo"], "Titre", "fr"))
+    opf = etree.parse(tmp_path / "content.opf").getroot()
     ns = {"o": "http://www.idpf.org/2007/opf"}
     template = [e.get("idref") for e in opf.iterfind(".//o:spine/o:itemref", ns)]
     assert template == [

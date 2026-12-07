@@ -10,6 +10,6 @@ from os.path import basename, dirname, isfile, join
 # Build list of all Modules (.py files) in this package.
 # Importing the package will register all commands in the registry.
 modules: list = glob.glob(join(dirname(__file__), "*.py"))
-__all__ = [
+__all__ = [ # pyright: ignore[reportUnsupportedDunderAll]
     basename(f)[:-3] for f in modules if isfile(f) and not f.endswith("__init__.py")
 ]

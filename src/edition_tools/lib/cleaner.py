@@ -256,7 +256,7 @@ def _normalize_attributes(
     """
     lower = xhtml and etree.QName(element).namespace == XHTML_NAMESPACE
     if lower:
-        element.tag = _lower_local(element.tag)
+        element.tag = _lower_local(etree.QName(element).text)
     attributes: dict[str, str] = {}
     for key, raw in element.attrib.items():
         name = _lower_local(key) if lower else key
@@ -498,6 +498,8 @@ def _other(node: etree._Element) -> str:
     """
     if isinstance(node, etree._Comment):
         return f"<!--{node.text or ''}-->"
+    if not isinstance(node, etree._ProcessingInstruction):
+        raise TypeError("Expected a comment or processing instruction")
     return f"<?{node.target} {node.text}?>" if node.text else f"<?{node.target}?>"
 
 
@@ -622,7 +624,7 @@ def _write_style(
     """
     indent = TAB * depth
     start = _start_tag(element, xhtml=False)
-    if not _has_text(element.text):
+    if element.text is None or not _has_text(element.text):
         lines.append(f"{indent}{start}/>")
         return
     # Drop the prefix this writer adds to every line, so the continuation lines of a

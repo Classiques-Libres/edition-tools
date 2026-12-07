@@ -18,7 +18,9 @@ Conventions:
 
 import re
 from collections.abc import Callable
-from typing import NamedTuple, Self
+from typing import Literal, NamedTuple, Self
+
+from lxml import etree
 
 PROTECTED_SENTINEL = "\x00"
 BR_SENTINEL = "\x01"
@@ -81,6 +83,8 @@ class TrackedText:
         active: Registry key of the Rule_Set being applied; :meth:`sub` only edits
             characters whose ``lang`` equals it.
     """
+
+    nodes: list[tuple[etree._Element, Literal["text", "tail"]]]
 
     def __init__(self, text: str, meta: list[Meta], active: str | None = None) -> None:
         """Build a tracked text from characters and their metadata."""

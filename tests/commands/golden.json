@@ -836,7 +836,7 @@
   "files": {
    "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/mimetype": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b",
    "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/META-INF/container.xml": "f592a9e370836e90de654534994b41d9216b6b1f046432d4d68bebce9eb6c5a2",
-   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/content.opf": "3b69de65763bae9221d143a4e3cbaf3a11530e2960d59c0581785b8990cc09b6",
+   "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/content.opf": "5defe51cc59e079c8bf73ccf858a53d31b56d95be38e383442e2045bc6bedc76",
    "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/css/core.css": "d726d8c1191e7b72c0c47c9698651ee4c6a0e6222d836e7e73b9ff4a40750c8a",
    "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/images/logo.svg": "6d1ddf87597421d826d229156a1f7a7edc8caf3d43b575caac8c721b991e97c6",
    "mary-shelley-percy-shelley_frankenstein-or-the-modern-prometheus/src/epub/text/body.xhtml": "732738e2c1934e093ef09c2fe9dedc5256b7ded2abf2ffa6a1fd4e3f312e2ff4",
@@ -932,6 +932,10 @@
      [
       "INFO",
       "No template strings for language 'de'; using English."
+     ],
+     [
+      "INFO",
+      "No typography rules registered for language 'de'"
      ],
      [
       "INFO",
@@ -1053,7 +1057,7 @@
   "files": {
    "a_t/mimetype": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b",
    "a_t/src/META-INF/container.xml": "f592a9e370836e90de654534994b41d9216b6b1f046432d4d68bebce9eb6c5a2",
-   "a_t/src/epub/content.opf": "c9f2e600c5d8d6d084a16f6314c51fe491e2c34001ceb78db3d6bb17e77ed0a0",
+   "a_t/src/epub/content.opf": "7457949a45e4faeb101309117b88586bde800110729ee760e5767dd046a5f213",
    "a_t/src/epub/css/core.css": "d726d8c1191e7b72c0c47c9698651ee4c6a0e6222d836e7e73b9ff4a40750c8a",
    "a_t/src/epub/images/logo.svg": "6d1ddf87597421d826d229156a1f7a7edc8caf3d43b575caac8c721b991e97c6",
    "a_t/src/epub/text/body.xhtml": "084ece6d38da733a64ef75d0ac3eb243b4bda7edd87331a685fc9c70f3dc027a",
@@ -1257,7 +1261,7 @@
   "files": {
    "victor-hugo_les-miserables-roman/mimetype": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b",
    "victor-hugo_les-miserables-roman/src/META-INF/container.xml": "f592a9e370836e90de654534994b41d9216b6b1f046432d4d68bebce9eb6c5a2",
-   "victor-hugo_les-miserables-roman/src/epub/content.opf": "68cfb2f42968713c372bae64498e85489fe446f3ee4e8027c418e7a087cea1b7",
+   "victor-hugo_les-miserables-roman/src/epub/content.opf": "5b119935ffeb53ab73c1a916a9efac33b20d8def2b2579f6639f71a1f6a48374",
    "victor-hugo_les-miserables-roman/src/epub/css/core.css": "d726d8c1191e7b72c0c47c9698651ee4c6a0e6222d836e7e73b9ff4a40750c8a",
    "victor-hugo_les-miserables-roman/src/epub/images/logo.svg": "6d1ddf87597421d826d229156a1f7a7edc8caf3d43b575caac8c721b991e97c6",
    "victor-hugo_les-miserables-roman/src/epub/text/body.xhtml": "c58a381a6230036393ff89cd6e8828fb48b84a72f3d332e73a2b29aaee83eca9",
@@ -2690,13 +2694,13 @@
   ],
   "files": {
    "nomarker.xhtml": "df79c2571bd7e3c96dfe1693681a723a73784a3136c6241116058724cece844a",
-   "one/chapter-1.xhtml": "3ba42128030d1c70802c7cad263757af6af4fb918e8670d84a91d64fd2e4e103",
-   "out/chapter-1.xhtml": "a82a01abc32f7b5a73d6e269af5a5bb43421e8c80800b88f299bc30ce7c9b484",
-   "out/chapter-2.xhtml": "77da394ca8b780a253eac42ea78b58f49be3d054be4f6f6d93ffb2b6b825b722",
-   "out/chapter-3.xhtml": "eb0e8f195a68d2ecd527972f24d2ed0fb6fa24fca22d06ecf0d956894e0f2ae5",
-   "out/part-3.xhtml": "bbb80d3cd1e6ae1fc887746a05e2ee6111d86773b258b8a842749002e69c9027",
-   "out/part-4.xhtml": "61447983f5a160c701ee1e7cab598be8898a51254cdbc08975124303a87d94bd",
-   "out/part-5.xhtml": "578dba3c29abf865b8f0078e847514a717d7455d9c47d1d4b547b2c771dc1a20",
+   "one/chapter-1.xhtml": "7bce5ccfed6109828253d9776ec030fc96578d584ea16b441564ab37e7fa5725",
+   "out/chapter-1.xhtml": "134373a5af9ec00d0e62d407b31061d5bc022bb597c2438bddd05662f55dd94e",
+   "out/chapter-2.xhtml": "c1c27066e5f5e7f225fbe891a9f2d7ade772d0716ebb2d9c8eb9ab196807fa69",
+   "out/chapter-3.xhtml": "24e0d528caf556e33e9231c3a325181b3a324ebe99c78d9d8c8d9701de37322d",
+   "out/part-3.xhtml": "6f02bc03a7b3e6edee26d869731413df91d31d4e4f7ebf58b924d0c9c5d043b0",
+   "out/part-4.xhtml": "bd1184cf2232a5b8806acfa6752e0a701f45dba134d19184672d2e79cab98765",
+   "out/part-5.xhtml": "8d561fda6068b339a53d80bf81500b0f874f561a11d8b24b6b09f7adac19bb72",
    "source.xhtml": "4ee913514a22ea371f7e91840a53258b1fc4175daf943bbe25a2796a85dfc7f8"
   }
  },

@@ -16,9 +16,12 @@ from edition_tools.lib.cleaner import parse_markup
 from edition_tools.lib.errors import SemanticateError
 from edition_tools.lib.semanticator import (
     NS,
+    _splice,
     is_ignored,
     semanticate_tree,
 )
+from edition_tools.lib.semantics import Edit, Piece
+from edition_tools.lib.typographer import collect_block
 
 XHTML = "http://www.w3.org/1999/xhtml"
 OPS = "http://www.idpf.org/2007/ops"
@@ -63,6 +66,34 @@ def _root(tree: etree._ElementTree) -> str:
 
 
 # --- Placement (Req 3.4 to 3.7, 3.8, 4.5, 4.6) --------------------------------
+
+
+def test_splice_multiple_mixed_pieces() -> None:
+    """Multiple edits preserve the text between inserted elements and their tails."""
+    root = etree.fromstring("<p>abcdefghij</p>")
+    block = collect_block(root, "fr")
+    edits = [
+        Edit(
+            1,
+            4,
+            (
+                Piece("B", None, (), None),
+                Piece("C", "abbr", (), None),
+                Piece("D", None, (), None),
+                Piece("E", "span", (), None),
+                Piece("F", None, (), None),
+            ),
+        ),
+        Edit(
+            6,
+            8,
+            (Piece("G", None, (), None), Piece("H", "abbr", (), None)),
+        ),
+    ]
+    assert _splice(block, edits)
+    assert etree.tostring(root, encoding="unicode") == (
+        "<p>aB<abbr>C</abbr>D<span>E</span>FefG<abbr>H</abbr>ij</p>"
+    )
 
 
 def test_match_in_text_node():

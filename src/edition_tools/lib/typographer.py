@@ -80,6 +80,8 @@ def root_language(
     if (
         not xml_blank
         and not lang_blank
+        and xml_lang is not None
+        and lang is not None
         and primary_subtag(xml_lang.strip(_XML_WHITESPACE))
         != primary_subtag(lang.strip(_XML_WHITESPACE))
     ):
@@ -214,7 +216,10 @@ def _write_back(block: Block, text: TrackedText) -> bool:
         if kind == "text":
             parent, index = element, 0
         else:
-            parent, index = element.getparent(), element.getparent().index(element) + 1
+            parent = element.getparent()
+            if parent is None:
+                raise ValueError("A tail node must have a parent")
+            index = parent.index(element) + 1
         # Runs alternate: each sup run is followed by at most one plain run.
         for value, sup in runs:
             if sup:

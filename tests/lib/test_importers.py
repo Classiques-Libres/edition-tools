@@ -41,6 +41,34 @@ def test_plain_text_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     assert result.author is None
 
 
+def test_bodyless_html_falls_back_to_plain_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An HTML edition without a body falls back rather than crashing."""
+
+    def fake(url: str, **_: object) -> bytes:
+        if url.endswith(".html"):
+            return b"<html><head><title>Title</title></head></html>"
+        if url.endswith(".txt"):
+            return TXT
+        raise ImporterError("404")
+
+    monkeypatch.setattr(http_client, "fetch", fake)
+    assert g.import_gutenberg("https://www.gutenberg.org/ebooks/12").body_xhtml == (
+        "<p>Hello</p>\n<p>World</p>"
+    )
+
+
+def test_wikibooks_bodyless_html_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An HTML document without a body becomes a user-facing importer error."""
+    data = {"parse": {"text": "<html><head><title>Title</title></head></html>"}}
+    monkeypatch.setattr(
+        http_client, "fetch", lambda *_args, **_kwargs: json.dumps(data).encode()
+    )
+    with pytest.raises(ImporterError, match="HTML document has no body"):
+        w.import_wikibooks("https://fr.wikibooks.org/wiki/A")
+
+
 def test_gutenberg_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     """No edition at all raises ImporterError."""
 

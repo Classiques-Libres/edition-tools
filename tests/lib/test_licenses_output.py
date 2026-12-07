@@ -16,6 +16,8 @@ from edition_tools.lib.draft_builder import build_draft
 from edition_tools.lib.errors import DraftBuilderError
 from edition_tools.lib.licenses import LICENSE_URLS, SUPPORTED_LICENSES
 from edition_tools.lib.metadata_writer import DraftMetadata
+from edition_tools.lib.template_strings import load_strings
+from edition_tools.lib.typography.registry import apply_typography
 
 DC_NS = "http://purl.org/dc/elements/1.1/"
 SOURCE_URL = "https://fr.wikibooks.org/wiki/Livre_exemple"
@@ -47,7 +49,7 @@ def _all_text(project: Path) -> str:
 def test_license_reflected_everywhere(
     spelling: tuple[str, str], with_source: bool, language: str
 ) -> None:
-    """URL in one dc:rights and in uncopyright; source credit only if attribution.
+    """License name and URL are in the OPF; source credit only if attribution.
 
     **Validates: Requirements 10.1, 10.2, 10.5, 10.6, 10.7**
     """
@@ -68,7 +70,9 @@ def test_license_reflected_everywhere(
         rights = [e.text for e in opf.iter(f"{{{DC_NS}}}rights")]
         uncopyright = (epub / "text" / "uncopyright.xhtml").read_text(encoding="utf-8")
         everything = _all_text(project)
-    assert rights == [url]
+    name = load_strings(language)[f"license-{license_id}-name"]
+    assert rights == [apply_typography(language, name)]
+    assert opf.xpath("//*[local-name()='link' and @rel='cc:license']/@href") == [url]
     assert url in uncopyright
     if source and license_id != "cc0-1.0":
         assert source in uncopyright

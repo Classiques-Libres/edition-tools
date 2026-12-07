@@ -17,8 +17,8 @@ LOCALES: dict[str, dict] = {}
 class I18n:
     """I18n Translation Class."""
 
-    _lang: str = None
-    _ns: str = None
+    _lang: str | None = None
+    _ns: str | None = None
 
     def __init__(self: I18n, ns: str | None, lang: str | None):
         """Constructor."""

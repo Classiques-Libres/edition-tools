@@ -39,9 +39,11 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
   "hypothesis>=6.170.26",
+  "pyright>=1.1.414",
   "pytest>=9.2.0",
   "pytest-xdist>=3.8.0",
   "ruff>=0.17.6",
+  "types-lxml>=2026.2.16",
 ]
 
 [tool.pytest.ini_options]
@@ -64,3 +66,7 @@ extend-select = [
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
+
+[tool.pyright]
+include = ["src"]
+typeCheckingMode = "basic"

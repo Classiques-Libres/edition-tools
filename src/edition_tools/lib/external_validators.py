@@ -53,6 +53,11 @@ VNU_BATCH_SIZE = 100
 """Maximum number of files given to one ``vnu`` invocation."""
 
 _SEVERITY_LABELS = {"error": "[Error]", "warning": "[Warning]"}
+_EPUBCHECK_SEVERITIES: dict[str, Literal["error", "warning"]] = {
+    "FATAL": "error",
+    "ERROR": "error",
+    "WARNING": "warning",
+}
 _DRIVE = re.compile(r"^[A-Za-z]:")
 
 
@@ -189,9 +194,7 @@ def parse_epubcheck(report: object) -> list[ExternalMessage]:
     """
     result: list[ExternalMessage] = []
     for item in _items(report, "messages"):
-        severity = {"FATAL": "error", "ERROR": "error", "WARNING": "warning"}.get(
-            _str(item.get("severity"))
-        )
+        severity = _EPUBCHECK_SEVERITIES.get(_str(item.get("severity")))
         if severity is None:
             continue
         text = _str(item.get("message"))

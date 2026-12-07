@@ -258,11 +258,10 @@ def s_006(loaded: LoadedProject) -> list[LintMessage]:
         for element in _elements(tree)
     }
     return [
-        _message(loaded, "s-006", path, element, value=element.get("data-parent"))
+        _message(loaded, "s-006", path, element, value=parent)
         for path, tree in _xhtml_trees(loaded)
         for element in _elements(tree)
-        if element.get("data-parent") is not None
-        and element.get("data-parent") not in ids
+        if (parent := element.get("data-parent")) is not None and parent not in ids
     ]
 
 

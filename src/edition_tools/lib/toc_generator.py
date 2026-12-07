@@ -120,7 +120,7 @@ def _text_of(element: etree._Element) -> str:
     brs = [e for e in work.iter() if localname(e) == "br"]
     for br in brs:
         br.tail = " " + (br.tail or "")
-    etree.strip_tags(work, *{br.tag for br in brs})
+    etree.strip_tags(work, *{br.tag for br in brs if isinstance(br.tag, str)})
     return XML_WS.sub(" ", str(work.xpath("string()"))).strip(" ")
 
 

@@ -6,7 +6,9 @@ Placeholders (whole text/attribute value, fill via lxml .text/.set):
   {{TITLE_FILE_AS}} ex: Thérèse Raquin
   {{TITLE_WIKI_URL}} ex: https://fr.wikipedia.org/wiki/Th%C3%A9r%C3%A8se_Raquin
   {{AUTHOR}} ex: Émile Zola -> dc:creator#author-1 (duplicate per extra author, ids author-N)
-  {{AUTHOR_FILE_AS}} ex: Zola, Émile
+  {{TRANSLATOR}} optional translator
+  {{ILLUSTRATOR}} optional illustrator
+  {{AUTHOR_FILE_AS}} ex: Zola, Émile (omitted from drafts when unavailable)
   {{AUTHOR_WIKI_URL}} ex: https://fr.wikipedia.org/wiki/%C3%89mile_Zola
   {{LICENSE}} ex: Creative Commons BY-SA 4.0
   {{LICENSE_URL}} ex: http://creativecommons.org/licenses/by-sa/4.0/
@@ -16,7 +18,6 @@ Placeholders (whole text/attribute value, fill via lxml .text/.set):
   {{SOURCE_NAME}} ex: Wikisource.fr
   {{PRODUCER}} ex: Marc Gimpel
   {{PRODUCER_FILE_AS}} ex: Gimpel, Marc
-  {{PRODUCER_URL}} ex: https:\\gimpel.org\
   {{ARTIST}} ex: Paul Gauguin
   {{ARTIST_FILE_AS}} ex: Gauguin, Paul
   {{ARTIST_URL}} ex: https://fr.wikipedia.org/wiki/Paul_Gauguin
@@ -25,20 +26,24 @@ Placeholders (whole text/attribute value, fill via lxml .text/.set):
   {{MODIFIED}} ex: 2026-02-08T17:58:17Z -> meta dcterms:modified
   {{LANGUAGE}} ex: fr => dc:language,  dc:identifier
   {{CODE_REPOSITORY_URL}} ex: https://github.com/Classiques-Libres/emile-zola_therese-raquin
-Optional elements to REMOVE when absent: ids translator, translator-role, illustrator,
-  illustrator-role, source.
+Draft generation removes metadata it cannot supply and the cover references;
+translator, illustrator, and source are included only when provided.
 -->
-<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" dir="ltr" xml:lang="{{LANGUAGE}}">
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" dir="ltr" xml:lang="{{LANGUAGE}}" prefix="se: https://standardebooks.org/vocab/1.0">
 	<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
 		<dc:identifier id="uid">{{IDENTIFIER}}</dc:identifier>
-		<dc:title id="titleid">{{TITLE_FILE_AS}}</dc:title>
-		<meta property="file-as" refines="#titleid">{{TITLE}}</meta>
+		<dc:title id="titleid">{{TITLE}}</dc:title>
+		<meta property="file-as" refines="#titleid">{{TITLE_FILE_AS}}</meta>
 		<meta property="title-type" refines="#titleid">main</meta>
 		<link href="{{TITLE_WIKI_URL}}" refines="#titleid" rel="schema:sameAs"/>
-		<dc:creator id="creatorid">{{AUTHOR}}</dc:creator>
-		<meta property="file-as" refines="#creatorid">{{AUTHOR_FILE_AS}}</meta>
-		<meta property="role" refines="#creatorid" scheme="marc:relators">aut</meta>
-		<link href="{{AUTHOR_WIKI_URL}}" refines="#creatorid" rel="schema:sameAs"/>
+		<dc:creator id="author-1">{{AUTHOR}}</dc:creator>
+		<meta property="file-as" refines="#author-1">{{AUTHOR_FILE_AS}}</meta>
+		<meta property="role" refines="#author-1" scheme="marc:relators">aut</meta>
+		<link href="{{AUTHOR_WIKI_URL}}" refines="#author-1" rel="schema:sameAs"/>
+		<dc:contributor id="translator">{{TRANSLATOR}}</dc:contributor>
+		<meta id="translator-role" property="role" refines="#translator" scheme="marc:relators">trl</meta>
+		<dc:contributor id="illustrator">{{ILLUSTRATOR}}</dc:contributor>
+		<meta id="illustrator-role" property="role" refines="#illustrator" scheme="marc:relators">ill</meta>
 		<dc:language>{{LANGUAGE}}</dc:language>
 		<dc:publisher id="publisherid">Classiques Libres</dc:publisher>
 		<meta property="role" refines="#publisherid" scheme="marc:relators">pbl</meta>
@@ -48,7 +53,7 @@ Optional elements to REMOVE when absent: ids translator, translator-role, illust
 		<link href="{{LICENSE_URL}}" rel="cc:license"/>
 		<dc:description>{{DESCRIPTION_LONG}}</dc:description>
 		<meta property="schema:abstract">{{DESCRIPTION_SHORT}}</meta>
-		<dc:source>{{SOURCE_URL}}</dc:source>
+		<dc:source id="source">{{SOURCE_URL}}</dc:source>
 		<dc:contributor id="contributor-src">{{SOURCE_NAME}}</dc:contributor>
 		<dc:contributor id="contributor-prod">{{PRODUCER}}</dc:contributor>
 		<meta property="file-as" refines="#contributor-prod">{{PRODUCER_FILE_AS}}</meta>
@@ -56,7 +61,7 @@ Optional elements to REMOVE when absent: ids translator, translator-role, illust
 		<dc:contributor id="contributor-art">{{ARTIST}}</dc:contributor>
 		<meta property="file-as" refines="#contributor-art">{{ARTIST_FILE_AS}}</meta>
 		<meta property="role" refines="#contributor-art" scheme="marc:relators">art</meta>
-		<link href="{{ARTIST_URL}}" refines="#artist" rel="schema:sameAs"/>
+		<link href="{{ARTIST_URL}}" refines="#contributor-art" rel="schema:sameAs"/>
 		<dc:subject>{{SUBJECT}}</dc:subject>
 		<dc:subject>{{SUBJECT}}</dc:subject>
 		<dc:date>{{CREATED}}</dc:date>

@@ -203,11 +203,9 @@ def x_007(project: LoadedProject) -> list[LintMessage]:
         for name, attribute in (("a", "href"), ("img", "src"), ("link", "href")):
             for element in _html_elements(tree, name):
                 reference = element.get(attribute)
-                resolved = (
-                    resolve_reference(path, reference)
-                    if reference is not None
-                    else None
-                )
+                if reference is None:
+                    continue
+                resolved = resolve_reference(path, reference)
                 if resolved is None:
                     continue
                 target, fragment = resolved
@@ -216,9 +214,9 @@ def x_007(project: LoadedProject) -> list[LintMessage]:
                 elif fragment and target in project.trees and target.suffix == ".xhtml":
                     if target not in ids:
                         ids[target] = {
-                            e.get("id")
+                            value
                             for e in project.trees[target].getroot().iter("*")
-                            if e.get("id") is not None
+                            if (value := e.get("id")) is not None
                         }
                     broken = fragment not in ids[target]
                 else:

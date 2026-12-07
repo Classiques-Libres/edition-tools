@@ -228,26 +228,47 @@ def _splice(block: Block, edits: list[Edit]) -> bool:
         # The rules never rewrite text.text, so the collected span is the owner's run.
         first, end = block.spans[owner]
         value = text.text[first:end]
-        # Sequence of plain strings and element Pieces, adjacent plain merged.
-        sequence: list[str | Piece] = [""]
+        head = tail = ""
+        fragments: list[tuple[Piece, str]] = []
         pos = 0
         for edit in sorted(node_edits, key=lambda e: e.start):
-            sequence[-1] += value[pos : edit.start - first]
+            tail += value[pos : edit.start - first]
             for piece in edit.pieces:
                 if piece.tag is None:
-                    sequence[-1] += piece.text
+                    tail += piece.text
                 else:
-                    sequence += [piece, ""]
+                    if fragments:
+                        previous, _ = fragments[-1]
+                        fragments[-1] = (previous, tail)
+                    else:
+                        head = tail
+                    fragments.append((piece, ""))
+                    tail = ""
             pos = edit.end - first
-        sequence[-1] += value[pos:]
+        tail += value[pos:]
+        if fragments:
+            previous, _ = fragments[-1]
+            fragments[-1] = (previous, tail)
+        else:
+            head = tail
         element, kind = block.nodes[owner]
-        setattr(element, kind, sequence[0] or None)
+        setattr(element, kind, head or None)
         if kind == "text":
             parent, index = element, 0
         else:
-            parent, index = element.getparent(), element.getparent().index(element) + 1
-        for piece, tail in zip(sequence[1::2], sequence[2::2], strict=True):
-            new = parent.makeelement(etree.QName(namespace, piece.tag).text)
+            parent = element.getparent()
+            if parent is None:
+                raise ValueError("A tail node must have a parent")
+            index = parent.index(element) + 1
+        for piece, tail in fragments:
+            if piece.tag is None:
+                raise ValueError("An inserted piece must have a tag")
+            name = (
+                etree.QName(piece.tag)
+                if namespace is None
+                else etree.QName(namespace, piece.tag)
+            )
+            new = parent.makeelement(name.text)
             if piece.epub_type:
                 new.set(EPUB_TYPE, " ".join(piece.epub_type))
             if piece.xml_lang is not None:
@@ -389,7 +410,10 @@ def _abbr_semantics(body: etree._Element, inherited: str | None) -> bool:
     for abbr in body.iter("{*}abbr"):
         chain = [abbr]
         while chain[-1] is not body:
-            chain.append(chain[-1].getparent())
+            parent = chain[-1].getparent()
+            if parent is None:
+                raise ValueError("Abbreviation is not inside the body")
+            chain.append(parent)
         chain.reverse()
         if any(is_protected(element) for element in chain):
             continue

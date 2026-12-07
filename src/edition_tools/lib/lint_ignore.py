@@ -112,10 +112,10 @@ def load_ignore_file(
             text = _("i-003", ns).format(pattern=pattern)
             messages.append(_error("i-003", path, text))
             continue
-        rules.extend(
-            IgnoreRule(pattern, ignore.findtext("code").strip(), path)
-            for ignore in file_element.findall("ignore")
-        )
+        for ignore in file_element.findall("ignore"):
+            code = ignore.findtext("code")
+            assert code is not None
+            rules.append(IgnoreRule(pattern, code.strip(), path))
     return rules, messages
 
 

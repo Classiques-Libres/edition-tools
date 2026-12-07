@@ -59,7 +59,10 @@ def _body(markup: str) -> lxml_html.HtmlElement:
     """Parse ``markup`` leniently and return its ``<body>`` element."""
     if not markup.strip():
         return lxml_html.fromstring("<body></body>")
-    return lxml_html.document_fromstring(markup).body
+    body = lxml_html.document_fromstring(markup).body
+    if body is None:
+        raise ValueError("HTML document has no body")
+    return body
 
 
 def _deepest_with(body: lxml_html.HtmlElement, pattern: re.Pattern[str], *, last: bool):
@@ -81,6 +84,8 @@ def _drop_before(el: lxml_html.HtmlElement, body: lxml_html.HtmlElement) -> None
     drop_self = True
     while el is not body:
         parent = el.getparent()
+        if parent is None:
+            raise ValueError("Element is not inside the body")
         for sib in list(parent)[: list(parent).index(el)]:
             parent.remove(sib)
         parent.text = None
@@ -95,6 +100,8 @@ def _drop_after(el: lxml_html.HtmlElement, body: lxml_html.HtmlElement) -> None:
     drop_self = True
     while el is not body:
         parent = el.getparent()
+        if parent is None:
+            raise ValueError("Element is not inside the body")
         for sib in list(parent)[list(parent).index(el) + 1 :]:
             parent.remove(sib)
         el.tail = None

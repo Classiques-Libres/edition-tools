@@ -44,6 +44,11 @@ uv run ruff format
 uv run ruff check
 ```
 
+To type-check:
+```bash
+uv run pyright
+```
+
 To run the tests:
 ```bash
 uv run pytest -n auto

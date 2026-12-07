@@ -71,7 +71,7 @@ def _metas(loaded: LoadedProject, prop: str) -> list[etree._Element]:
 def _name(element: etree._Element) -> str:
     """Return the display name of an element: ``dc:title``, ``meta``, ..."""
     local = localname(element)
-    return f"dc:{local}" if element.tag.startswith(f"{{{DC_NAMESPACE}}}") else local
+    return f"dc:{local}" if etree.QName(element).namespace == DC_NAMESPACE else local
 
 
 def _message(
@@ -131,11 +131,11 @@ def m_004(loaded: LoadedProject) -> list[LintMessage]:
     root = loaded.project.metadata_tree.getroot()
     ids = {e.get("id") for e in root.iter() if isinstance(e.tag, str) and e.get("id")}
     return [
-        _message(loaded, "m-004", "error", e, value=e.get("refines"))
+        _message(loaded, "m-004", "error", e, value=refines)
         for e in root.iter()
         if isinstance(e.tag, str)
-        and e.get("refines") is not None
-        and not (e.get("refines").startswith("#") and e.get("refines")[1:] in ids)
+        and (refines := e.get("refines")) is not None
+        and not (refines.startswith("#") and refines[1:] in ids)
     ]
 
 

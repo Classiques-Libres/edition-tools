@@ -11,6 +11,7 @@ matter follows the ``data-parent`` hierarchy.
 """
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -103,7 +104,7 @@ def scan(path: Path, tree: etree._ElementTree) -> SpineFile | None:
 
 
 def chain(
-    parents: dict[str, str | None], names: dict[str, str] | None = None
+    parents: Mapping[str, str | None], names: Mapping[str, str] | None = None
 ) -> dict[str, str]:
     """Return the root-to-self ``/``-joined id path of every id (Req 9.1).
 

@@ -8,6 +8,8 @@ from collections.abc import Callable
 from pathlib import Path
 from subprocess import CompletedProcess
 
+from lxml import etree
+
 RunCli = Callable[..., CompletedProcess[str]]
 
 
@@ -38,6 +40,10 @@ def test_build_commands_on_fresh_draft_are_idempotent(
     )
     assert result.returncode == 0, result.stderr
     (project,) = (p for p in tmp_path.iterdir() if p.is_dir())
+    epub = project / "src" / "epub"
+    opf = etree.parse(epub / "content.opf")
+    hrefs = opf.xpath("/*[local-name()='package']/*[local-name()='manifest']/*/@href")
+    assert hrefs and all((epub / href).is_file() for href in hrefs)
     text_dir = str(project / "src" / "epub" / "text")
     steps = [
         ("build-title", text_dir),
