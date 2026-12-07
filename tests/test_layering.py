@@ -84,6 +84,28 @@ def _sys_exit_in_lib() -> list[str]:
     ]
 
 
+def _command_imports_in_lib() -> list[str]:
+    """List library imports that depend on the command layer."""
+    found = []
+    for name, tree in _modules().items():
+        if not name.startswith("lib/"):
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                modules = [node.module or ""]
+            elif isinstance(node, ast.Import):
+                modules = [alias.name for alias in node.names]
+            else:
+                continue
+            found.extend(
+                f"{name}:{node.lineno}: {module}"
+                for module in modules
+                if module == "edition_tools.commands"
+                or module.startswith("edition_tools.commands.")
+            )
+    return found
+
+
 def _private_imports() -> list[str]:
     """List imports of a ``_``-prefixed name from another package module."""
     found = []
@@ -249,6 +271,7 @@ def _parser_defaults() -> list[str]:
 
 SCANS: dict[str, Callable[[], list[str]]] = {
     "no sys.exit under lib/ (1.2)": _sys_exit_in_lib,
+    "no command imports under lib/": _command_imports_in_lib,
     "no private cross-module import (1.6)": _private_imports,
     "namespaces and XML_WS only in lib/xhtml.py (1.7)": _namespace_literals,
     "one write routine (1.1)": _write_routines,

@@ -19,6 +19,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from edition_tools.commands import build
+from edition_tools.lib import build_runner
 from edition_tools.lib.external_validators import ExternalMessage
 
 CONTAINER = (
@@ -156,10 +157,11 @@ def test_directories_processed_once_in_order(names: list[str]) -> None:
     """**Validates: Requirements 10.6**: duplicates dropped, order kept."""
     seen: list[Path] = []
 
-    def record(self: object, directory: Path, *, header: bool) -> None:
+    def record(self: object, directory: Path) -> list[str]:
         """Record the directory instead of processing it."""
         seen.append(directory)
+        return []
 
-    with mock.patch.object(build._Run, "process", record):
+    with mock.patch.object(build_runner.BuildRun, "process", record):
         _run_main(*names)
     assert seen == [Path(n) for n in dict.fromkeys(names)]

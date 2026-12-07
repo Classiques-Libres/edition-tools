@@ -13,22 +13,14 @@ from argparse import ArgumentParser, Namespace
 from functools import partial
 from pathlib import Path
 
-from lxml import etree
-
 from edition_tools.commands.command import (
     Command,
     register_command,
     run_projects,
+    validate_projects,
 )
 from edition_tools.i18n import I18n
-from edition_tools.lib.cleaner import parse_markup
-from edition_tools.lib.files import read_text
-from edition_tools.lib.manifest_generator import generate_manifest
-from edition_tools.lib.opf_project import (
-    content_files,
-    load_project,
-    replace_or_insert,
-)
+from edition_tools.lib.manifest_generator import build_project
 
 # Configure logging
 _logger = logging.getLogger(__name__)
@@ -61,35 +53,16 @@ class BuildManifest(Command):
 
     def main(self, args: Namespace) -> None:
         """Entry point for the Command."""
-        run_projects(args, partial(_build, stdout=args.stdout), ns=NS, logger=_logger)
+        directories = self.validate_arguments(args)
+        run_projects(
+            directories,
+            partial(build_project, fragment=args.stdout),
+            ns=NS,
+            logger=_logger,
+            stdout=args.stdout,
+            raw=True,
+        )
 
-
-def _build(directory: Path, *, stdout: bool) -> tuple[Path, etree._ElementTree] | None:
-    """Generate the manifest of one project and splice it into its package.
-
-    Returns:
-        ``(package path, package tree)`` to write, or None after printing the
-        manifest (``--stdout``).
-    """
-    project = load_project(directory, ns=NS)
-    files = []
-    for path in content_files(project.content_dir, exclude=project.metadata_path):
-        tree = None
-        if path.suffix in PARSED_SUFFIXES:
-            text, _data = read_text(path, ns=NS)
-            tree = parse_markup(text, path=path, ns=NS)
-        files.append((path, tree))
-    manifest = generate_manifest(files, project.content_dir)
-    if stdout:
-        etree.indent(manifest, space="\t")
-        print(etree.tostring(manifest, encoding="unicode"))
-        return None
-    etree.indent(manifest, space="\t", level=1)
-    replace_or_insert(
-        project.metadata_tree.getroot(),
-        "manifest",
-        manifest,
-        after="metadata",
-        at_start=True,
-    )
-    return project.metadata_path, project.metadata_tree
+    def validate_arguments(self, args: Namespace) -> list[Path]:
+        """Validate project directories and output options."""
+        return validate_projects(args, ns=NS, logger=_logger)

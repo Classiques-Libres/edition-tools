@@ -13,8 +13,6 @@ import sys
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
 
-from lxml import etree
-
 from edition_tools.commands.command import (
     Command,
     exit_on_error,
@@ -27,16 +25,11 @@ from edition_tools.lib.batch import (
     read_files,
     write_changed,
 )
-from edition_tools.lib.cleaner import format_tree, parse_markup
 from edition_tools.lib.errors import (
-    BuildError,
     DraftBuilderError,
     ReportedError,
 )
-from edition_tools.lib.language_tag import primary_subtag
-from edition_tools.lib.template_strings import load_strings
-from edition_tools.lib.title_generator import deduce_title
-from edition_tools.lib.xhtml import XML_LANG
+from edition_tools.lib.title_generator import process_title
 
 # Configure logging
 _logger = logging.getLogger(__name__)
@@ -47,51 +40,6 @@ t = I18n(NS, None)
 _ = t.gettranslation
 
 SUFFIXES = frozenset({".xhtml"})
-
-
-def _title_elements(root: etree._Element) -> list[etree._Element]:
-    """Return every ``head/title`` element of the root (Title_Element)."""
-    return root.xpath("*[local-name()='head']/*[local-name()='title']")  # type: ignore[return-value]
-
-
-def _process(
-    path: Path, text: str, data: bytes, *, stdout: bool
-) -> tuple[str, bytes | None]:
-    """Deduce the title of one file and compute its new content in memory.
-
-    Args:
-        path: The ``.xhtml`` file.
-        text: Its decoded text.
-        data: Its bytes on disk.
-        stdout: Whether the title is only printed (the file is not rewritten).
-
-    Returns:
-        ``(title, new bytes or None if unchanged)``.
-
-    Raises:
-        DraftBuilderError: The file cannot be parsed, or has no title source.
-    """
-    tree = parse_markup(text, path=path, ns=NS)
-    root = tree.getroot()
-    lang = primary_subtag(root.get(XML_LANG) or root.get("lang") or "")
-    try:
-        title = deduce_title(root, load_strings(lang), lang)
-    except BuildError as error:
-        raise BuildError(_("error.in-file").format(path=path, reason=error)) from error
-    if not title:
-        _logger.warning(_("warning.title-not-found").format(path=path))
-        return title, None
-    elements = _title_elements(root)
-    if not elements:
-        _logger.warning(_("warning.no-title-element").format(path=path))
-    if stdout or not elements:
-        return title, None
-    for element in elements:
-        for child in list(element):
-            element.remove(child)
-        element.text = title
-    output = format_tree(tree, path=path, ns=NS).encode("utf-8")
-    return title, (output if output != data else None)
 
 
 @register_command("build-title")
@@ -121,20 +69,14 @@ class BuildTitle(Command):
         Computes every file in memory first, then writes only the changed
         ones, so an error never leaves a file rewritten.
         """
-        parser = args.command_parser
-        if args.no_newline and not args.stdout:
-            parser.error(_("error.no-newline-without-stdout"))
-        with exit_on_error(_logger):
-            files = discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
+        files = self.validate_arguments(args)
         if not files:
             return
-        if args.stdout and len(files) > 1:
-            parser.error(_("error.stdout-multiple-files"))
         outputs: list[tuple[Path, bytes, bytes]] = []
         with exit_on_error(_logger):
             try:
                 for path, text, data in read_files(files, ns=NS, log=_logger):
-                    title, encoded = _process(path, text, data, stdout=args.stdout)
+                    title, encoded = process_title(path, text, data, stdout=args.stdout)
                     if args.stdout:
                         sys.stdout.write(title + ("" if args.no_newline else "\n"))
                     elif encoded is not None:
@@ -153,3 +95,14 @@ class BuildTitle(Command):
             _logger.info(_("info.file-built").format(path=path))
         if not rewritten and not args.stdout:
             _logger.info(_("info.no-change"))
+
+    def validate_arguments(self, args: Namespace) -> list[Path]:
+        """Validate output options and discover the requested XHTML files."""
+        parser = args.command_parser
+        if args.no_newline and not args.stdout:
+            parser.error(_("error.no-newline-without-stdout"))
+        with exit_on_error(_logger):
+            files = discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
+        if args.stdout and len(files) > 1:
+            parser.error(_("error.stdout-multiple-files"))
+        return files

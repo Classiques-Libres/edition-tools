@@ -18,6 +18,7 @@ from edition_tools.commands.command import (
 )
 from edition_tools.i18n import I18n
 from edition_tools.lib.draft_builder import build_draft, resolve_source
+from edition_tools.lib.gutenberg_importer import ImportResult
 from edition_tools.lib.language_tag import is_valid_language_tag
 from edition_tools.lib.licenses import (
     DEFAULT_LICENSE,
@@ -118,6 +119,21 @@ class CreateDraft(Command):
 
     def main(self, args: Namespace) -> None:
         """Entry point for the Command."""
+        metadata, imported = self.validate_arguments(args)
+        with exit_on_error(_logger):
+            path = build_draft(
+                metadata,
+                args.output_dir,
+                source_url=metadata.source_url,
+                force=args.force,
+                imported=imported,
+            )
+        _logger.info(_("info.draft-created").format(path=path))
+
+    def validate_arguments(
+        self, args: Namespace
+    ) -> tuple[DraftMetadata, ImportResult | None]:
+        """Validate options and resolve missing source metadata."""
         authors = [a for a in (args.author or []) if a]
         title = args.title or ""
         language = (args.language or "").strip()
@@ -171,11 +187,4 @@ class CreateDraft(Command):
                 source_url=source_url,
                 license=license_id,
             )
-            path = build_draft(
-                metadata,
-                args.output_dir,
-                source_url=source_url,
-                force=args.force,
-                imported=imported,
-            )
-        _logger.info(_("info.draft-created").format(path=path))
+        return metadata, imported

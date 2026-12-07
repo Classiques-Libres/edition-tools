@@ -5,7 +5,7 @@
 """Tests for the command registry and the per-command contract."""
 
 import logging
-from argparse import ArgumentParser
+from argparse import ArgumentParser, Namespace
 from collections.abc import Callable
 from pathlib import Path
 
@@ -169,6 +169,24 @@ def test_registry_not_empty() -> None:
     """An empty registry fails instead of silently parametrizing to nothing."""
     if not CMD_REGISTRY:
         pytest.fail("CMD_REGISTRY is empty")
+
+
+@pytest.mark.parametrize("name", sorted(CMD_REGISTRY))
+def test_main_validates_before_processing(
+    name: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every command validates before reading other arguments or starting work."""
+
+    class ValidationReachedError(Exception):
+        pass
+
+    def stop_validation(self: Command, args: Namespace) -> object:
+        raise ValidationReachedError
+
+    cls = CMD_REGISTRY[name]
+    monkeypatch.setattr(cls, "validate_arguments", stop_validation)
+    with pytest.raises(ValidationReachedError):
+        cls().main(Namespace())
 
 
 LOGGER = logging.getLogger("edition_tools.commands.test_helpers")

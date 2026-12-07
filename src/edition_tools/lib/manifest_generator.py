@@ -15,14 +15,19 @@ from urllib.parse import quote
 from lxml import etree
 
 from edition_tools.i18n import I18n
+from edition_tools.lib.cleaner import parse_markup
 from edition_tools.lib.errors import BuildError
+from edition_tools.lib.files import read_text
 from edition_tools.lib.natural_order import natural_key
+from edition_tools.lib.opf_project import content_files, load_project, replace_or_insert
 from edition_tools.lib.xhtml import OPF_NAMESPACE, XHTML_NAMESPACE, epub_types
 
 _logger = logging.getLogger(__name__)
 t = I18n("build-manifest", None)
 _ = t.gettranslation
 
+NS = "build-manifest"
+PARSED_SUFFIXES = frozenset({".xhtml", ".xml"})
 _MATHML_NS = "http://www.w3.org/1998/Math/MathML"
 _SEARCH_KEY_MAP = "application/vnd.epub.search-key-map+xml"
 
@@ -159,3 +164,30 @@ def generate_manifest(
     for _href, item in sorted(items, key=lambda pair: (natural_key(pair[0]), pair[0])):
         manifest.append(item)
     return manifest
+
+
+def build_project(
+    directory: Path, *, fragment: bool = False
+) -> tuple[Path, etree._ElementTree]:
+    """Generate a manifest fragment or splice it into the package tree."""
+    project = load_project(directory, ns=NS)
+    files = []
+    for path in content_files(project.content_dir, exclude=project.metadata_path):
+        tree = None
+        if path.suffix in PARSED_SUFFIXES:
+            text, _data = read_text(path, ns=NS)
+            tree = parse_markup(text, path=path, ns=NS)
+        files.append((path, tree))
+    manifest = generate_manifest(files, project.content_dir)
+    if fragment:
+        etree.indent(manifest, space="\t")
+        return directory, etree.ElementTree(manifest)
+    etree.indent(manifest, space="\t", level=1)
+    replace_or_insert(
+        project.metadata_tree.getroot(),
+        "manifest",
+        manifest,
+        after="metadata",
+        at_start=True,
+    )
+    return project.metadata_path, project.metadata_tree

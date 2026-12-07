@@ -8,16 +8,22 @@ Adapted from ``generate_title`` of Standard Ebooks tools (``se/formatting.py``).
 """
 
 import copy
+import logging
+from pathlib import Path
 
 from lxml import etree
 
 from edition_tools.i18n import I18n
+from edition_tools.lib.cleaner import format_tree, parse_markup
 from edition_tools.lib.errors import BuildError
+from edition_tools.lib.language_tag import primary_subtag
+from edition_tools.lib.template_strings import load_strings
 from edition_tools.lib.typography.registry import (
     subtitle_separator,
     title_case,
 )
 from edition_tools.lib.xhtml import (
+    XML_LANG,
     XML_WS,
     children,
     epub_types,
@@ -25,7 +31,9 @@ from edition_tools.lib.xhtml import (
     strip_noterefs,
 )
 
-t = I18n("build-title", None)
+_command_logger = logging.getLogger("edition_tools.commands.build_title")
+NS = "build-title"
+t = I18n(NS, None)
 _ = t.gettranslation
 
 _SECTIONS = {"section", "article"}
@@ -160,3 +168,48 @@ def deduce_title(root: etree._Element, strings: dict[str, str], lang: str) -> st
             element. The caller adds the file name.
     """
     return _normalize(_deduce(root, strings, lang), lang)
+
+
+def _title_elements(root: etree._Element) -> list[etree._Element]:
+    """Return every ``head/title`` element of the root (Title_Element)."""
+    return root.xpath("*[local-name()='head']/*[local-name()='title']")  # type: ignore[return-value]
+
+
+def process_title(
+    path: Path, text: str, data: bytes, *, stdout: bool
+) -> tuple[str, bytes | None]:
+    """Deduce the title of one file and compute its new content in memory.
+
+    Args:
+        path: The ``.xhtml`` file.
+        text: Its decoded text.
+        data: Its bytes on disk.
+        stdout: Whether the title is only printed (the file is not rewritten).
+
+    Returns:
+        ``(title, new bytes or None if unchanged)``.
+
+    Raises:
+        DraftBuilderError: The file cannot be parsed, or has no title source.
+    """
+    tree = parse_markup(text, path=path, ns=NS)
+    root = tree.getroot()
+    lang = primary_subtag(root.get(XML_LANG) or root.get("lang") or "")
+    try:
+        title = deduce_title(root, load_strings(lang), lang)
+    except BuildError as error:
+        raise BuildError(_("error.in-file").format(path=path, reason=error)) from error
+    if not title:
+        _command_logger.warning(_("warning.title-not-found").format(path=path))
+        return title, None
+    elements = _title_elements(root)
+    if not elements:
+        _command_logger.warning(_("warning.no-title-element").format(path=path))
+    if stdout or not elements:
+        return title, None
+    for element in elements:
+        for child in list(element):
+            element.remove(child)
+        element.text = title
+    output = format_tree(tree, path=path, ns=NS).encode("utf-8")
+    return title, (output if output != data else None)

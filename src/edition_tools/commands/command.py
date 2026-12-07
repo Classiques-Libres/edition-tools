@@ -17,6 +17,7 @@ from lxml import etree
 
 from edition_tools.i18n import I18n
 from edition_tools.lib import opf_project
+from edition_tools.lib.cleaner import format_tree
 from edition_tools.lib.errors import DraftBuilderError, ReportedError
 
 # Messages come from the calling command's namespace (``_(key, ns)``).
@@ -47,26 +48,10 @@ def exit_on_error(logger: logging.Logger) -> Iterator[None]:
         fail(str(error), logger=logger)
 
 
-def run_projects(
-    args: Namespace,
-    build: Callable[[Path], tuple[Path, etree._ElementTree] | None],
-    *,
-    ns: str,
-    logger: logging.Logger,
-) -> None:
-    """Shared main of build-manifest, build-spine and build-toc.
-
-    Builds every project in memory first, then writes the changed files, so an
-    error never leaves a file rewritten.
-
-    Args:
-        args: Parsed arguments (``directories``, ``stdout``, ``command_parser``).
-        build: Builds one project directory; returns ``(path, tree)`` to queue,
-            or None after printing the result (``--stdout``).
-        ns: The command's translation namespace.
-        logger: The command module logger.
-    """
-    # dict keys dedupe while keeping the order given
+def validate_projects(
+    args: Namespace, *, ns: str, logger: logging.Logger
+) -> list[Path]:
+    """Validate and deduplicate project directories before processing."""
     directories = list(dict.fromkeys(Path(d) for d in args.directories))
     if args.stdout and len(directories) > 1:
         args.command_parser.error(_("error.stdout-multiple-directories", ns))
@@ -75,13 +60,45 @@ def run_projects(
         logger.error(_("error.directory-missing", ns).format(path=path))
     if missing:
         sys.exit(1)
+    return directories
+
+
+def run_projects(
+    directories: list[Path],
+    build: Callable[[Path], tuple[Path, etree._ElementTree]],
+    *,
+    ns: str,
+    logger: logging.Logger,
+    stdout: bool = False,
+    raw: bool = False,
+) -> None:
+    """Shared main of build-manifest, build-spine and build-toc.
+
+    Builds every project in memory first, then writes the changed files, so an
+    error never leaves a file rewritten.
+
+    Args:
+        directories: Validated project directories.
+        build: Builds one project directory and returns its path and tree.
+        ns: The command's translation namespace.
+        logger: The command module logger.
+        stdout: Print the result instead of rewriting a project file.
+        raw: Serialize the manifest fragment without an XML declaration.
+    """
     with exit_on_error(logger):
         queued = []
         for directory in directories:
             logger.debug(_("debug.directory", ns).format(path=directory))
-            if (item := build(directory)) is None:
+            path, tree = build(directory)
+            if stdout:
+                output = (
+                    etree.tostring(tree, encoding="unicode")
+                    if raw
+                    else format_tree(tree, path=path, ns=ns)
+                )
+                sys.stdout.write(output.rstrip("\n") + "\n")
                 return
-            queued.append(item)
+            queued.append((path, tree))
         rewritten = opf_project.write_changed(queued, ns=ns)
     for path in rewritten:
         logger.info(_("info.file-built", ns).format(path=path))
@@ -103,6 +120,10 @@ class Command(ABC):
     @abstractmethod
     def main(self, args: Namespace) -> None:
         """Entry point for the Command. This is where the code goes."""
+
+    def validate_arguments(self, args: Namespace) -> object:
+        """Validate and resolve command arguments."""
+        return args
 
 
 def register_command(name: str) -> Callable[[type[Command]], type[Command]]:

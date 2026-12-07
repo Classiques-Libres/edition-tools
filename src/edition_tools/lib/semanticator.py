@@ -44,6 +44,7 @@ from edition_tools.lib.xhtml import (
 )
 
 logger = logging.getLogger(__name__)
+_command_logger = logging.getLogger("edition_tools.commands.semanticate")
 t = I18n("semanticate", None)
 _ = t.gettranslation
 
@@ -446,3 +447,18 @@ def semanticate_tree(tree: etree._ElementTree, *, path: Path) -> bool:
     if changed:
         fix_epub_namespace(tree)
     return changed
+
+
+def semanticate_file(tree: etree._ElementTree, path: Path) -> bool:
+    """Semanticate one parsed file in place; an Ignored_File is left unchanged.
+
+    Returns:
+        Whether the tree changed.
+
+    Raises:
+        SemanticateError: The ``epub`` prefix is bound to another namespace.
+    """
+    if is_ignored(tree):
+        _command_logger.debug(_("debug.skip-ignored").format(path=path))
+        return False
+    return semanticate_tree(tree, path=path)

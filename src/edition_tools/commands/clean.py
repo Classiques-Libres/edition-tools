@@ -10,6 +10,7 @@ Adapted from ``se clean`` of Standard Ebooks tools
 
 import logging
 from argparse import ArgumentParser, Namespace
+from pathlib import Path
 
 from edition_tools.commands.command import (
     Command,
@@ -46,10 +47,10 @@ class Clean(Command):
         Reads every file, then formats every file, then writes only the changed
         ones, so a read or format error never leaves a file rewritten.
         """
+        files = self.validate_arguments(args)
+        if not files:
+            return
         with exit_on_error(_logger):
-            files = discover_files(args.targets, ns="clean")
-            if not files:
-                return
             # list() first: every file is read before any is formatted.
             read = list(read_files(files, ns="clean", log=_logger))
             outputs = [
@@ -59,3 +60,8 @@ class Clean(Command):
             rewritten = write_changed(outputs, ns="clean")
         for path in rewritten:
             _logger.info(_("info.file-cleaned").format(path=path))
+
+    def validate_arguments(self, args: Namespace) -> list[Path]:
+        """Discover the requested files."""
+        with exit_on_error(_logger):
+            return discover_files(args.targets, ns="clean")

@@ -16,17 +16,18 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from edition_tools.commands.build_toc import (
+from edition_tools.commands.build_toc import BuildToc
+from edition_tools.lib import cleaner, files
+from edition_tools.lib.opf_project import OPF_NAMESPACE
+from edition_tools.lib.toc_generator import (
     _NAV,
     _OL,
-    BuildToc,
+    Landmark,
+    TocItem,
     _landmark_list,
     _replace_ol,
     _toc_list,
 )
-from edition_tools.lib import cleaner, files
-from edition_tools.lib.opf_project import OPF_NAMESPACE
-from edition_tools.lib.toc_generator import Landmark, TocItem
 from edition_tools.lib.xhtml import fix_epub_namespace
 
 RunCli = Callable[..., CompletedProcess[str]]

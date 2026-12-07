@@ -117,6 +117,28 @@ class SplitFile(Command):
 
     def main(self, args: Namespace) -> None:
         """Entry point for the Command."""
+        start_at, filename_format, template, source, text, language = (
+            self.validate_arguments(args)
+        )
+        with exit_on_error(_logger):
+            if SPLIT_MARKER not in text:
+                _logger.warning(_("warning.no-marker").format(path=source))
+            segments = split_into_chapters(text, source=str(source))
+            chapters = plan_chapters(segments, start_at, filename_format)
+            rendered = [
+                (chapter.filename, render_chapter(template, chapter, language))
+                for chapter in chapters
+            ]
+            written = write_chapters(
+                args.output_dir, rendered, force=args.force, source=source
+            )
+        for path in written:
+            _logger.info(_("info.file-written").format(path=path))
+
+    def validate_arguments(
+        self, args: Namespace
+    ) -> tuple[int, str, str, Path, str, str]:
+        """Validate options and resolve the source, template and language."""
         start_at = args.start_at
         if not (start_at.isascii() and start_at.isdigit() and int(start_at) >= 1):
             _fail(_("error.invalid-start-at").format(value=start_at))
@@ -147,17 +169,4 @@ class SplitFile(Command):
             if language is None:
                 _fail(_("error.language-required").format(path=source))
 
-        with exit_on_error(_logger):
-            if SPLIT_MARKER not in text:
-                _logger.warning(_("warning.no-marker").format(path=source))
-            segments = split_into_chapters(text, source=str(source))
-            chapters = plan_chapters(segments, int(start_at), filename_format)
-            rendered = [
-                (chapter.filename, render_chapter(template, chapter, language))
-                for chapter in chapters
-            ]
-            written = write_chapters(
-                args.output_dir, rendered, force=args.force, source=source
-            )
-        for path in written:
-            _logger.info(_("info.file-written").format(path=path))
+        return int(start_at), filename_format, template, source, text, language

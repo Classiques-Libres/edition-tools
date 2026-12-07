@@ -19,6 +19,7 @@ import pytest
 
 from edition_tools.commands import build as build_module
 from edition_tools.commands.build import Build
+from edition_tools.lib import build_runner
 from edition_tools.lib.linter import LintMessage
 
 RunCli = Callable[..., CompletedProcess[str]]
@@ -201,7 +202,7 @@ def test_check_builds_on_review(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """``-c`` builds when only Manual Review messages are found."""
-    monkeypatch.setattr(build_module, "_lint", lambda _directory: [REVIEW])
+    monkeypatch.setattr(build_runner, "lint_for_build", lambda _directory: [REVIEW])
     project = _project(tmp_path / "p")
     out = tmp_path / "out"
     runner = FakeRunner(_warning_epubcheck)
@@ -216,7 +217,7 @@ def test_check_only_writes_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """``-y`` alone lints but writes neither an EPUB nor anything in the project."""
-    monkeypatch.setattr(build_module, "_lint", lambda _directory: [])
+    monkeypatch.setattr(build_runner, "lint_for_build", lambda _directory: [])
     project = _project(tmp_path / "p")
     cwd = tmp_path / "cwd"
     cwd.mkdir()
@@ -234,7 +235,7 @@ def test_check_only_timeout_cleans_up(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scratch: Path
 ) -> None:
     """After a timeout, ``-y`` leaves no Temporary_Epub or Validation_Directory."""
-    monkeypatch.setattr(build_module, "_lint", lambda _directory: [])
+    monkeypatch.setattr(build_runner, "lint_for_build", lambda _directory: [])
     _tools(tmp_path, monkeypatch, "epubcheck")
     project = _project(tmp_path / "p")
     cwd = tmp_path / "cwd"
@@ -308,7 +309,7 @@ def test_atomic_replace_keeps_old_file(
 
 def test_check_external_order(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The EPUB is built first, tools run in fixed order, reports follow the lint."""
-    monkeypatch.setattr(build_module, "_lint", lambda _directory: [REVIEW])
+    monkeypatch.setattr(build_runner, "lint_for_build", lambda _directory: [REVIEW])
     _tools(tmp_path, monkeypatch, "ace", "vnu", "epubcheck")
     project = _project(tmp_path / "p")
     out = tmp_path / "out"

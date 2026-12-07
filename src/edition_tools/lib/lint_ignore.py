@@ -28,6 +28,23 @@ _ = t.gettranslation
 IGNORE_FILE_NAME = "lint-ignore.xml"
 
 
+def lint_with_ignore(
+    directory: Path, *, codes: frozenset[str], allow: list[str], skip: bool, ns: str
+) -> list[LintMessage]:
+    """Lint a project, applying its ignore file and allowed codes when requested."""
+    from edition_tools.lib import linter, opf_project
+
+    messages = linter.lint_project(directory, ns=ns)
+    if skip:
+        return messages
+    rules, extra = load_ignore_file(directory, known_codes=codes, ns=ns)
+    content_dir = opf_project.load_project(directory, ns=ns).content_dir
+    kept, unused = apply_ignore_rules(
+        messages, rules, allow=allow, content_dir=content_dir, ns=ns
+    )
+    return kept + extra + unused
+
+
 @dataclass(frozen=True)
 class IgnoreRule:
     """One ``ignore`` element of the Ignore_File.

@@ -12,7 +12,6 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
 
-from edition_tools.commands.build_spine import _splice
 from edition_tools.lib.cleaner import format_tree, parse_markup
 from edition_tools.lib.errors import BuildError
 from edition_tools.lib.spine_generator import (
@@ -21,6 +20,7 @@ from edition_tools.lib.spine_generator import (
     FRONT_KINDS,
     generate_spine,
 )
+from edition_tools.lib.spine_generator import splice_spine as _splice
 
 _HTML = (
     '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">'

@@ -93,10 +93,10 @@ def _regenerate_toc(project_dir: Path) -> None:
 
     A body whose headings give no ToC entry keeps the template's ToC.
     """
-    from edition_tools.commands import build_toc
+    from edition_tools.lib.toc_generator import build_project
 
     try:
-        written = build_toc._build(project_dir, stdout=False)
+        written = build_project(project_dir)
     except BuildError:
         return
     path, tree = written

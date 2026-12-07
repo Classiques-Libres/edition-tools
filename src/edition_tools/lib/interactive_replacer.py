@@ -13,6 +13,7 @@ import logging
 import os
 import re
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
 
@@ -28,6 +29,7 @@ TEXT = ("[[", "]]")
 _VISIBLE = str.maketrans({"\u00a0": "⍽", "\u202f": "⎵", "\t": "→"})
 
 _logger = logging.getLogger(__name__)
+_command_logger = logging.getLogger("edition_tools.commands.interactive_replace")
 t = I18n(NS, None)
 _ = t.gettranslation
 
@@ -248,3 +250,73 @@ def read_answer(stdin: TextIO, stdout: TextIO) -> str:
         write_out(stdout, _("invalid-answer") + "\n")
         write_out(stdout, _("prompt"))
     return "q"
+
+
+@dataclass
+class ReviewRun:
+    """Progress of one run across files."""
+
+    markers: tuple[str, str]
+    read_error: bool = False
+    write_error: bool = False
+    any_match: bool = False
+    stop: str | None = None
+    files_written: int = 0
+    total_accepted: int = 0
+
+
+def review_file(
+    path: Path,
+    pattern: re.Pattern[str],
+    replacement: str,
+    run: ReviewRun,
+    stdin: TextIO,
+    stdout: TextIO,
+) -> bool:
+    """Prompt for each Match of one file and write it after its last Decision.
+
+    Returns:
+        ``True`` if the run must stop (the user quit or a write failed).
+    """
+    try:
+        text, bom = read_file(path)
+    except InteractiveReplaceError as error:
+        _command_logger.error(str(error))
+        run.read_error = True
+        return False
+    matches = list(pattern.finditer(text))
+    if not matches:
+        return False
+    run.any_match = True
+    expansions = [match.expand(replacement) for match in matches]
+    write_out(stdout, _("header").format(path=path, count=len(matches)) + "\n")
+
+    def ask(k: int) -> str:
+        """Show Match ``k`` and return the Answer."""
+        write_out(
+            stdout,
+            render_match(
+                text,
+                matches[k],
+                expansions[k],
+                index=k + 1,
+                total=len(matches),
+                markers=run.markers,
+            ),
+        )
+        return read_answer(stdin, stdout)
+
+    accepted, run.stop = decide(len(matches), ask)
+    new = apply_decisions(text, matches, expansions, accepted)
+    if new != text:
+        try:
+            write_file(path, new, bom=bom)
+        except InteractiveReplaceError as error:
+            _command_logger.error(str(error))
+            run.write_error = True
+            return True
+        count = sum(accepted)
+        _command_logger.info(_("info.file-written").format(path=path, count=count))
+        run.files_written += 1
+        run.total_accepted += count
+    return bool(run.stop)

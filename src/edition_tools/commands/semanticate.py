@@ -12,8 +12,6 @@ import logging
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
 
-from lxml import etree
-
 from edition_tools.commands.command import (
     Command,
     exit_on_error,
@@ -25,7 +23,9 @@ from edition_tools.lib.batch import (
     transform_files,
     write_changed,
 )
-from edition_tools.lib.semanticator import is_ignored, semanticate_tree
+from edition_tools.lib.semanticator import (
+    semanticate_file,
+)
 
 # Configure logging
 _logger = logging.getLogger(__name__)
@@ -36,21 +36,6 @@ t = I18n(NS, None)
 _ = t.gettranslation
 
 SUFFIXES = frozenset({".xhtml"})
-
-
-def _semanticate(tree: etree._ElementTree, path: Path) -> bool:
-    """Semanticate one parsed file in place; an Ignored_File is left unchanged.
-
-    Returns:
-        Whether the tree changed.
-
-    Raises:
-        SemanticateError: The ``epub`` prefix is bound to another namespace.
-    """
-    if is_ignored(tree):
-        _logger.debug(_("debug.skip-ignored").format(path=path))
-        return False
-    return semanticate_tree(tree, path=path)
 
 
 @register_command("semanticate")
@@ -72,13 +57,18 @@ class Semanticate(Command):
         Processes every file in memory first, then writes only the changed
         ones, so an error never leaves a file rewritten.
         """
+        files = self.validate_arguments(args)
+        if not files:
+            return
         with exit_on_error(_logger):
-            files = discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
-            if not files:
-                return
-            outputs = transform_files(files, _semanticate, ns=NS, log=_logger)
+            outputs = transform_files(files, semanticate_file, ns=NS, log=_logger)
             rewritten = write_changed(outputs, ns=NS)
         for path in rewritten:
             _logger.info(_("info.file-semanticated").format(path=path))
         if not rewritten:
             _logger.info(_("info.no-change"))
+
+    def validate_arguments(self, args: Namespace) -> list[Path]:
+        """Discover the requested XHTML files."""
+        with exit_on_error(_logger):
+            return discover_files(args.targets, ns=NS, suffixes=SUFFIXES)

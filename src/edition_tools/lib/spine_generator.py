@@ -18,13 +18,19 @@ from typing import Literal
 from lxml import etree
 
 from edition_tools.i18n import I18n
+from edition_tools.lib.cleaner import parse_markup
 from edition_tools.lib.errors import BuildError
+from edition_tools.lib.files import read_text
 from edition_tools.lib.natural_order import natural_key
+from edition_tools.lib.opf_project import content_files, load_project, replace_or_insert
 from edition_tools.lib.xhtml import OPF_NAMESPACE, XHTML_NAMESPACE, epub_types
 
 logger = logging.getLogger(__name__)
 t = I18n("build-spine", None)
 _ = t.gettranslation
+
+NS = "build-spine"
+_OPF = f"{{{OPF_NAMESPACE}}}"
 
 FRONT_KINDS = (
     "titlepage",
@@ -203,3 +209,43 @@ def generate_spine(files: list[tuple[Path, etree._ElementTree]]) -> etree._Eleme
         # spine as mixed content (one line).
         itemref.tail = "\n"
     return spine
+
+
+def splice_spine(package: etree._Element, spine: etree._Element) -> None:
+    """Put the generated spine into the package, keeping existing attributes.
+
+    The new ``spine`` takes the attributes of the first replaced ``spine``, and
+    each new ``itemref`` the non-``idref`` attributes of an existing ``itemref``
+    with the same ``idref`` (Req 9.5).
+    """
+    old = package.find(f"{_OPF}spine")
+    if old is not None:
+        for name, value in old.attrib.items():
+            spine.set(name, value)
+        previous = {}
+        for itemref in package.iterfind(f"{_OPF}spine/{_OPF}itemref"):
+            previous.setdefault(itemref.get("idref"), itemref)
+        for itemref in spine:
+            existing = previous.get(itemref.get("idref"))
+            if existing is not None:
+                for name, value in existing.attrib.items():
+                    if name != "idref":
+                        itemref.set(name, value)
+    replace_or_insert(package, "spine", spine, after=("manifest", "metadata"))
+
+
+def build_project(
+    directory: Path, *, fragment: bool = False
+) -> tuple[Path, etree._ElementTree]:
+    """Generate a spine fragment or splice it into the package tree."""
+    project = load_project(directory, ns=NS)
+    files = []
+    for path in content_files(project.content_dir, exclude=project.metadata_path):
+        if path.suffix == ".xhtml":
+            text, _data = read_text(path, ns=NS)
+            files.append((path, parse_markup(text, path=path, ns=NS)))
+    spine = generate_spine(files)
+    if fragment:
+        return directory, etree.ElementTree(spine)
+    splice_spine(project.metadata_tree.getroot(), spine)
+    return project.metadata_path, project.metadata_tree

@@ -33,4 +33,5 @@ class FindUnusualCharacter(Command):
 
     def main(self, args: Namespace) -> None:
         """Entry point for the Command."""
+        self.validate_arguments(args)
         print(args)

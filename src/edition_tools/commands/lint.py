@@ -15,7 +15,7 @@ from pathlib import Path
 
 from edition_tools.commands.command import Command, register_command
 from edition_tools.i18n import I18n
-from edition_tools.lib import lint_ignore, lint_report, linter, opf_project
+from edition_tools.lib import lint_ignore, lint_report, linter
 from edition_tools.lib.errors import DraftBuilderError
 
 # Configure logging
@@ -57,14 +57,7 @@ class Lint(Command):
         Each directory is independent: a failure is logged and the others still
         run. The exit status is 1 if any directory failed or kept a message.
         """
-        if args.allow and args.skip_lint_ignore:
-            args.command_parser.error(_("error.allow-and-skip"))
-        codes = linter.known_codes()
-        for code in args.allow:
-            if code not in codes:
-                args.command_parser.error(_("error.unknown-code").format(code=code))
-        # dict keys dedupe while keeping the order given
-        directories = list(dict.fromkeys(Path(d) for d in args.directories))
+        codes, directories = self.validate_arguments(args)
         verbose = getattr(args, "verbose", False)
         failed = found = False
         for directory in directories:
@@ -73,7 +66,13 @@ class Lint(Command):
                 failed = True
                 continue
             try:
-                messages = _lint(directory, args, codes)
+                messages = lint_ignore.lint_with_ignore(
+                    directory,
+                    codes=codes,
+                    allow=args.allow,
+                    skip=args.skip_lint_ignore,
+                    ns=NS,
+                )
             except (DraftBuilderError, OSError) as error:
                 _logger.error(
                     _("error.directory-failed").format(path=directory, reason=error)
@@ -90,21 +89,12 @@ class Lint(Command):
         if status := lint_report.exit_status(failed, found):
             sys.exit(status)
 
-
-def _lint(
-    directory: Path, args: Namespace, codes: frozenset[str]
-) -> list[linter.LintMessage]:
-    """Lint one directory and apply its Ignore_File.
-
-    Raises:
-        DraftBuilderError: The directory cannot be loaded.
-    """
-    messages = linter.lint_project(directory, ns=NS)
-    if args.skip_lint_ignore:
-        return messages
-    rules, extra = lint_ignore.load_ignore_file(directory, known_codes=codes, ns=NS)
-    content_dir = opf_project.load_project(directory, ns=NS).content_dir
-    kept, unused = lint_ignore.apply_ignore_rules(
-        messages, rules, allow=args.allow, content_dir=content_dir, ns=NS
-    )
-    return kept + extra + unused
+    def validate_arguments(self, args: Namespace) -> tuple[frozenset[str], list[Path]]:
+        """Validate lint options and deduplicate project directories."""
+        if args.allow and args.skip_lint_ignore:
+            args.command_parser.error(_("error.allow-and-skip"))
+        codes = linter.known_codes()
+        for code in args.allow:
+            if code not in codes:
+                args.command_parser.error(_("error.unknown-code").format(code=code))
+        return codes, list(dict.fromkeys(Path(d) for d in args.directories))

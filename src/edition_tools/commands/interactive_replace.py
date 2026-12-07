@@ -13,7 +13,6 @@ import logging
 import re
 import sys
 from argparse import ArgumentParser, Namespace
-from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
 
@@ -27,15 +26,10 @@ from edition_tools.lib.batch import discover_files
 from edition_tools.lib.errors import InteractiveReplaceError
 from edition_tools.lib.interactive_replacer import (
     NS,
-    apply_decisions,
+    ReviewRun,
     compile_pattern,
-    decide,
     markers_for,
-    read_answer,
-    read_file,
-    render_match,
-    write_file,
-    write_out,
+    review_file,
 )
 
 # Configure logging
@@ -45,19 +39,6 @@ t = I18n(NS, None)
 _ = t.gettranslation
 
 SUFFIXES = frozenset({".xhtml"})
-
-
-@dataclass
-class _Run:
-    """Progress of one run across files."""
-
-    markers: tuple[str, str]
-    read_error: bool = False
-    write_error: bool = False
-    any_match: bool = False
-    stop: str | None = None
-    files_written: int = 0
-    total_accepted: int = 0
 
 
 def _flags(args: Namespace) -> re.RegexFlag:
@@ -70,63 +51,6 @@ def _flags(args: Namespace) -> re.RegexFlag:
     if args.multiline:
         flags |= re.MULTILINE
     return flags
-
-
-def _review_file(
-    path: Path,
-    pattern: re.Pattern[str],
-    replacement: str,
-    run: _Run,
-    stdin: TextIO,
-    stdout: TextIO,
-) -> bool:
-    """Prompt for each Match of one file and write it after its last Decision.
-
-    Returns:
-        ``True`` if the run must stop (the user quit or a write failed).
-    """
-    try:
-        text, bom = read_file(path)
-    except InteractiveReplaceError as error:
-        _logger.error(str(error))
-        run.read_error = True
-        return False
-    matches = list(pattern.finditer(text))
-    if not matches:
-        return False
-    run.any_match = True
-    expansions = [match.expand(replacement) for match in matches]
-    write_out(stdout, _("header").format(path=path, count=len(matches)) + "\n")
-
-    def ask(k: int) -> str:
-        """Show Match ``k`` and return the Answer."""
-        write_out(
-            stdout,
-            render_match(
-                text,
-                matches[k],
-                expansions[k],
-                index=k + 1,
-                total=len(matches),
-                markers=run.markers,
-            ),
-        )
-        return read_answer(stdin, stdout)
-
-    accepted, run.stop = decide(len(matches), ask)
-    new = apply_decisions(text, matches, expansions, accepted)
-    if new != text:
-        try:
-            write_file(path, new, bom=bom)
-        except InteractiveReplaceError as error:
-            _logger.error(str(error))
-            run.write_error = True
-            return True
-        count = sum(accepted)
-        _logger.info(_("info.file-written").format(path=path, count=count))
-        run.files_written += 1
-        run.total_accepted += count
-    return bool(run.stop)
 
 
 @register_command("interactive-replace")
@@ -173,23 +97,15 @@ class InteractiveReplace(Command):
         Prompts for each Match file by file and writes each file right after
         its last Decision, so earlier files keep their changes if the user quits.
         """
-        stdin = self.stdin or sys.stdin
-        stdout = self.stdout or sys.stdout
-        try:
-            pattern = compile_pattern(args.regex, args.replace, _flags(args))
-        except InteractiveReplaceError as error:
-            _logger.error(str(error))
-            sys.exit(1)
-
-        with exit_on_error(_logger):
-            files = discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
+        pattern, files = self.validate_arguments(args)
         if not files:
             return
-
-        run = _Run(markers=markers_for(stdout))
+        stdin = self.stdin or sys.stdin
+        stdout = self.stdout or sys.stdout
+        run = ReviewRun(markers=markers_for(stdout))
         for path in files:
             _logger.debug(_("debug.file").format(path=path))
-            if _review_file(path, pattern, args.replace, run, stdin, stdout):
+            if review_file(path, pattern, args.replace, run, stdin, stdout):
                 break
 
         if not run.any_match and not run.write_error:
@@ -205,3 +121,14 @@ class InteractiveReplace(Command):
             sys.exit(130)
         if run.read_error:
             sys.exit(1)
+
+    def validate_arguments(self, args: Namespace) -> tuple[re.Pattern[str], list[Path]]:
+        """Validate the expression and replacement and discover target files."""
+        try:
+            pattern = compile_pattern(args.regex, args.replace, _flags(args))
+        except InteractiveReplaceError as error:
+            _logger.error(str(error))
+            sys.exit(1)
+        with exit_on_error(_logger):
+            files = discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
+        return pattern, files

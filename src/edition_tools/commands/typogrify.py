@@ -60,6 +60,9 @@ class Typogrify(Command):
         Processes every file in memory first, then writes only the changed
         ones, so an error never leaves a file rewritten.
         """
+        files = self.validate_arguments(args)
+        if not files:
+            return
         quotes = not args.no_quotes
 
         def transform(tree: etree._ElementTree, path: Path) -> bool:
@@ -67,12 +70,14 @@ class Typogrify(Command):
             return typogrify_tree(tree, path=path, quotes=quotes)
 
         with exit_on_error(_logger):
-            files = discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
-            if not files:
-                return
             outputs = transform_files(files, transform, ns=NS, log=_logger)
             rewritten = write_changed(outputs, ns=NS)
         for path in rewritten:
             _logger.info(_("info.file-typogrified").format(path=path))
         if not rewritten:
             _logger.info(_("info.no-change"))
+
+    def validate_arguments(self, args: Namespace) -> list[Path]:
+        """Discover the requested XHTML files."""
+        with exit_on_error(_logger):
+            return discover_files(args.targets, ns=NS, suffixes=SUFFIXES)
