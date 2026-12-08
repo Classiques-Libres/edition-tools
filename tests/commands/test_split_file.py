@@ -15,7 +15,7 @@ from subprocess import CompletedProcess
 import pytest
 
 from edition_tools.commands import split_file as module
-from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.clef_command import CMD_REGISTRY
 from edition_tools.commands.split_file import SplitFile
 from edition_tools.i18n import I18n
 
@@ -39,6 +39,7 @@ def _main(argv: list[str]) -> int:
     try:
         SplitFile().main(_parse(argv))
     except SystemExit as exc:
+        assert isinstance(exc.code, int)
         return exc.code
     return 0
 

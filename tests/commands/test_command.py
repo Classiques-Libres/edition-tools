@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from edition_tools.commands import command as command_module
-from edition_tools.commands.command import (
+from edition_tools.commands import clef_command as command_module
+from edition_tools.commands.clef_command import (
     CMD_REGISTRY,
-    Command,
+    ClefCommand,
     exit_on_error,
     fail,
     register_command,
@@ -38,7 +38,7 @@ EXPECTED_NAMES = [
 
 
 def test_register_maps_name_to_class(
-    make_command: Callable[..., type[Command]],
+    make_command: Callable[..., type[ClefCommand]],
 ) -> None:
     """The decorated name maps to the exact class."""
     cls = make_command("alpha")
@@ -48,14 +48,14 @@ def test_register_maps_name_to_class(
 def test_register_returns_same_class() -> None:
     """The decorator returns the class it was given."""
 
-    class Dummy(Command):
-        """Complete Command."""
+    class Dummy(ClefCommand):
+        """Complete ClefCommand."""
 
         def build_parser(self, parser: ArgumentParser) -> ArgumentParser:
             """Return the parser."""
             return parser
 
-        def get_description(self) -> str:
+        def get_description(self, short: bool = True) -> str:
             """Return a description."""
             return "d"
 
@@ -68,32 +68,32 @@ def test_register_returns_same_class() -> None:
 def test_incomplete_subclass_raises_type_error() -> None:
     """A subclass missing abstract methods cannot be instantiated."""
 
-    class Incomplete(Command):
+    class Incomplete(ClefCommand):
         """Only implements one method."""
 
-        def get_description(self) -> str:
+        def get_description(self, short: bool = True) -> str:
             """Return a description."""
             return "d"
 
     with pytest.raises(TypeError):
-        Incomplete()
+        Incomplete()  # pyright: ignore[reportAbstractUsage]
 
 
 @pytest.mark.parametrize("name", EXPECTED_NAMES)
 def test_expected_commands_registered(name: str) -> None:
-    """Each expected name is a registered Command subclass."""
+    """Each expected name is a registered ClefCommand subclass."""
     assert name in CMD_REGISTRY
-    assert issubclass(CMD_REGISTRY[name], Command)
+    assert issubclass(CMD_REGISTRY[name], ClefCommand)
 
 
 @pytest.mark.parametrize("name", EXPECTED_NAMES)
 def test_expected_commands_instantiate(name: str) -> None:
     """Each expected command instantiates with zero arguments."""
-    assert isinstance(CMD_REGISTRY[name](), Command)
+    assert isinstance(CMD_REGISTRY[name](), ClefCommand)
 
 
 def test_reregister_replaces_mapping(
-    make_command: Callable[..., type[Command]],
+    make_command: Callable[..., type[ClefCommand]],
 ) -> None:
     """Registering a name twice keeps one entry holding the newer class."""
     make_command("alpha")
@@ -104,7 +104,7 @@ def test_reregister_replaces_mapping(
     assert list(CMD_REGISTRY).count("alpha") == 1
 
 
-def check_description(name: str, cls: type[Command]) -> None:
+def check_description(name: str, cls: type[ClefCommand]) -> None:
     """Description is a non-blank string and not the missing marker."""
     description = cls().get_description()
     assert isinstance(description, str)
@@ -112,13 +112,13 @@ def check_description(name: str, cls: type[Command]) -> None:
     assert description != MISSING_TRANSLATION
 
 
-def check_parser_identity(name: str, cls: type[Command]) -> None:
+def check_parser_identity(name: str, cls: type[ClefCommand]) -> None:
     """build_parser returns the very parser it was given."""
     parser = ArgumentParser()
     assert cls().build_parser(parser) is parser
 
 
-def check_main_returns_none(name: str, cls: type[Command]) -> None:
+def check_main_returns_none(name: str, cls: type[ClefCommand]) -> None:
     """Calling main with the empty-argument Namespace returns None."""
     command = cls()
     if name.startswith("build-") or name in {
@@ -143,7 +143,7 @@ def check_main_returns_none(name: str, cls: type[Command]) -> None:
     assert command.main(args) is None
 
 
-def check_module_name(name: str, cls: type[Command]) -> None:
+def check_module_name(name: str, cls: type[ClefCommand]) -> None:
     """The module file name matches the kebab-case command name."""
     module = cls.__module__.rsplit(".", 1)[-1]
     assert module == name.replace("-", "_")
@@ -180,7 +180,7 @@ def test_main_validates_before_processing(
     class ValidationReachedError(Exception):
         pass
 
-    def stop_validation(self: Command, args: Namespace) -> object:
+    def stop_validation(self: ClefCommand, args: Namespace) -> object:
         raise ValidationReachedError
 
     cls = CMD_REGISTRY[name]

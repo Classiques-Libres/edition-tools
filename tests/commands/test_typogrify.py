@@ -18,7 +18,7 @@ from subprocess import CompletedProcess
 import pytest
 
 from edition_tools.commands import typogrify as module
-from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.clef_command import CMD_REGISTRY
 from edition_tools.commands.typogrify import Typogrify
 from edition_tools.lib import cleaner, typographer
 from edition_tools.lib import files as file_io
@@ -48,6 +48,7 @@ def _main(argv: list[str]) -> int:
     try:
         Typogrify().main(args)
     except SystemExit as exc:
+        assert isinstance(exc.code, int)
         return exc.code
     return 0
 

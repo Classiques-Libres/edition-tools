@@ -56,6 +56,7 @@ def _main(argv: list[str]) -> int:
     try:
         BuildManifest().main(args)
     except SystemExit as exc:
+        assert isinstance(exc.code, int)
         return exc.code
     return 0
 

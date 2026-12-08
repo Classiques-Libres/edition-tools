@@ -14,8 +14,8 @@ from pathlib import Path
 
 from lxml import etree
 
-from edition_tools.commands.command import (
-    Command,
+from edition_tools.commands.clef_command import (
+    ClefCommand,
     exit_on_error,
     register_command,
 )
@@ -39,7 +39,7 @@ SUFFIXES = frozenset({".xhtml"})
 
 
 @register_command("typogrify")
-class Typogrify(Command):
+class Typogrify(ClefCommand):
     """Typogrify Command."""
 
     def build_parser(self, parser: ArgumentParser) -> ArgumentParser:

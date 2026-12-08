@@ -13,8 +13,8 @@ from argparse import ArgumentParser, Namespace
 from functools import partial
 from pathlib import Path
 
-from edition_tools.commands.command import (
-    Command,
+from edition_tools.commands.clef_command import (
+    ClefCommand,
     register_command,
     run_projects,
     validate_projects,
@@ -34,7 +34,7 @@ PARSED_SUFFIXES = frozenset({".xhtml", ".xml"})
 
 
 @register_command("build-manifest")
-class BuildManifest(Command):
+class BuildManifest(ClefCommand):
     """Build Manifest Command."""
 
     def build_parser(self, parser: ArgumentParser) -> ArgumentParser:

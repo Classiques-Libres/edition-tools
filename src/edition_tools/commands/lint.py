@@ -13,7 +13,7 @@ import sys
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
 
-from edition_tools.commands.command import Command, register_command
+from edition_tools.commands.clef_command import ClefCommand, register_command
 from edition_tools.i18n import I18n
 from edition_tools.lib import lint_ignore, lint_report, linter
 from edition_tools.lib.errors import DraftBuilderError
@@ -28,7 +28,7 @@ _ = t.gettranslation
 
 
 @register_command("lint")
-class Lint(Command):
+class Lint(ClefCommand):
     """Lint Command."""
 
     def build_parser(self, parser: ArgumentParser) -> ArgumentParser:

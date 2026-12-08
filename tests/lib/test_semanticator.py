@@ -360,7 +360,9 @@ def test_protected_url_head_and_foreign_passage_unchanged():
         '<p xml:lang="de">Ludwig XIV und <span xml:lang="fr">Louis XIV</span></p>'
     )
     tree = _tree(_doc(body, head="<meta name='x' content='XIV'/>"))
-    tree.getroot().find(f"{{{XHTML}}}head/{{{XHTML}}}title").text = "Louis XIV"
+    title = tree.getroot().find(f"{{{XHTML}}}head/{{{XHTML}}}title")
+    assert title is not None
+    title.text = "Louis XIV"
     assert semanticate_tree(tree, path=PATH)
     assert [_first(tree, "p", i) for i in range(2)] == [
         "<p>Voir <code>Louis XIV</code> et https://exemple.org/Louis_XIV ici.</p>",

@@ -600,7 +600,9 @@ def _own_language(element: etree._Element, inherited: str | None) -> str | None:
 
 
 def _fixed_nodes(
-    element: etree._Element, lang: str | None, out: list[tuple[object, str, str]]
+    element: etree._Element,
+    lang: str | None,
+    out: list[tuple[etree._Element, str, str]],
 ) -> None:
     """Record the nodes below ``element`` that Property 4 says must not change.
 
@@ -628,7 +630,7 @@ def _protected_text(element: etree._Element) -> str:
 
 def _block_roots(element: etree._Element) -> list[etree._Element]:
     """Return the Block_Text roots below ``element`` (topmost mixed elements)."""
-    if element.tag.rsplit("}", 1)[-1] in PROTECTED:
+    if etree.QName(element).localname in PROTECTED:
         return []
     if is_mixed(element):
         return [element]
@@ -657,7 +659,7 @@ def check_fixed_text(document: str, *, quotes: bool) -> None:
     """
     tree = parse_markup(document, path=XHTML, ns="typogrify")
     root = tree.getroot()
-    fixed: list[tuple[object, str, str]] = []
+    fixed: list[tuple[etree._Element, str, str]] = []
     _fixed_nodes(root, _own_language(root, None), fixed)
     blocks = _block_roots(root)
     tokens = [_url_tokens(_nfc(_block_text(b))) for b in blocks]
@@ -747,6 +749,7 @@ def _remove_sup(sup: etree._Element) -> None:
     """Remove an inserted ``sup``, merging its text and tail into the neighbour."""
     content = (sup.text or "") + (sup.tail or "")
     previous, parent = sup.getprevious(), sup.getparent()
+    assert parent is not None
     if previous is not None:
         previous.tail = (previous.tail or "") + content
     else:

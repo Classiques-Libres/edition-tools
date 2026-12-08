@@ -45,12 +45,14 @@ def _raw(lang: str) -> dict[str, str]:
 def _h2(epub: Path, name: str) -> str:
     """Return the heading text of ``text/<name>.xhtml``."""
     root = parse_xml((epub / "text" / f"{name}.xhtml").read_bytes())
-    return "".join(root.find(f".//{_XHTML}h2").itertext())
+    heading = root.find(f".//{_XHTML}h2")
+    assert heading is not None
+    return "".join(heading.itertext())
 
 
-def _write(epub: Path, tag: str, **kwargs: object) -> None:
+def _write(epub: Path, tag: str) -> None:
     """Write the metadata files for language ``tag``."""
-    write_metadata_files(epub, DraftMetadata(["Auteur"], "Titre", tag, **kwargs))
+    write_metadata_files(epub, DraftMetadata(["Auteur"], "Titre", tag))
 
 
 _tags = st.one_of(

@@ -5,6 +5,7 @@
 """Property tests of the external report parsers and report formatting."""
 
 import json
+from typing import Literal
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -25,7 +26,11 @@ _PATH = st.text(alphabet="abc/-.", min_size=1, max_size=8)
 _LINE = st.integers(min_value=1, max_value=500)
 
 _EPUBCHECK_SEVERITIES = ["FATAL", "ERROR", "WARNING", "INFO", "USAGE", "SUPPRESSED"]
-_EPUBCHECK_MAP = {"FATAL": "error", "ERROR": "error", "WARNING": "warning"}
+_EPUBCHECK_MAP: dict[str, Literal["error", "warning"]] = {
+    "FATAL": "error",
+    "ERROR": "error",
+    "WARNING": "warning",
+}
 
 
 def _roundtrip(report: object) -> object:

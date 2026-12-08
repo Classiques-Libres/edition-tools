@@ -15,7 +15,7 @@ from argparse import ArgumentParser, Namespace
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from edition_tools.commands.command import Command, register_command
+from edition_tools.commands.clef_command import ClefCommand, register_command
 from edition_tools.i18n import I18n
 from edition_tools.lib import (
     epub_builder,
@@ -40,7 +40,7 @@ DEFAULT_TIMEOUT = 600
 
 
 @register_command("build")
-class Build(Command):
+class Build(ClefCommand):
     """Build Command."""
 
     def __init__(self, runner: CommandRunner | None = None) -> None:

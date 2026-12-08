@@ -13,8 +13,8 @@ import sys
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
 
-from edition_tools.commands.command import (
-    Command,
+from edition_tools.commands.clef_command import (
+    ClefCommand,
     exit_on_error,
     register_command,
 )
@@ -43,7 +43,7 @@ SUFFIXES = frozenset({".xhtml"})
 
 
 @register_command("build-title")
-class BuildTitle(Command):
+class BuildTitle(ClefCommand):
     """Build-title Command."""
 
     def build_parser(self, parser: ArgumentParser) -> ArgumentParser:

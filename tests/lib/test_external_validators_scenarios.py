@@ -10,6 +10,7 @@ No real process is started and no network is used.
 import json
 import subprocess
 import zipfile
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
@@ -31,7 +32,7 @@ class FakeRunner:
     def __init__(self, handler):
         """Store the handler (returns a CompletedProcess or raises)."""
         self.handler = handler
-        self.calls: list[tuple[object, float]] = []
+        self.calls: list[tuple[Sequence[str], float]] = []
 
     def run(self, args, *, timeout):
         """Record the call and answer through the handler."""

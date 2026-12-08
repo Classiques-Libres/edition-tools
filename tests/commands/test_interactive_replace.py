@@ -22,7 +22,7 @@ import pytest
 
 from edition_tools import cli
 from edition_tools.commands import interactive_replace as module
-from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.clef_command import CMD_REGISTRY
 from edition_tools.commands.interactive_replace import InteractiveReplace
 from edition_tools.lib import batch, interactive_replacer
 from edition_tools.lib import files as file_io
@@ -79,6 +79,7 @@ def run(
         try:
             cli.main()
         except SystemExit as exc:
+            assert isinstance(exc.code, int)
             return Result(exc.code, out.getvalue())
         return Result(0, out.getvalue())
 

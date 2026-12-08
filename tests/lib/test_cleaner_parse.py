@@ -7,6 +7,7 @@
 import contextlib
 import re
 import socket
+from collections.abc import Callable
 from html.entities import html5
 from pathlib import Path
 
@@ -112,8 +113,11 @@ def test_external_dtd_is_not_loaded() -> None:
     )
     tree = parse_markup(text, path=Path("cover.svg"))
     assert tree.getroot().text == "v"
+    assert tree.docinfo.system_url is not None
     assert tree.docinfo.system_url.endswith("svg11.dtd")
-    assert tree.getroot().getprevious().target == "xml-stylesheet"
+    previous = tree.getroot().getprevious()
+    assert isinstance(previous, etree._ProcessingInstruction)
+    assert previous.target == "xml-stylesheet"
 
 
 def test_external_entity_is_never_read(tmp_path: Path) -> None:
@@ -297,7 +301,7 @@ def _xhtml_texts(draw: st.DrawFn) -> str:
     )
 
 
-def _outcome(parse: object, text: str) -> tuple:
+def _outcome(parse: Callable[..., etree._ElementTree], text: str) -> tuple:
     """Return a comparable summary of parsing ``text`` with ``parse``.
 
     Either ``("error", message)``, or the Formatted_Output (or its error), the

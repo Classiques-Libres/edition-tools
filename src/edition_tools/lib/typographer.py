@@ -221,6 +221,7 @@ def _write_back(block: Block, text: TrackedText) -> bool:
                 raise ValueError("A tail node must have a parent")
             index = parent.index(element) + 1
         # Runs alternate: each sup run is followed by at most one plain run.
+        new: etree._Element | None = None
         for value, sup in runs:
             if sup:
                 new = parent.makeelement(sup_tag)
@@ -229,6 +230,8 @@ def _write_back(block: Block, text: TrackedText) -> bool:
                 index += 1
                 changed = True
             else:
+                if new is None:
+                    raise ValueError("A plain run must follow a superscript run")
                 new.tail = value
     return changed
 

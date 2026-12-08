@@ -66,6 +66,7 @@ def test_ignore_filtering_matches_exactly_the_rules_that_apply(
     def hits(message: LintMessage) -> list[int]:
         if message.code.startswith("i-") or message.code in allow:
             return []
+        assert message.path is not None
         name = message.path.relative_to(SRC).as_posix()
         return [
             i

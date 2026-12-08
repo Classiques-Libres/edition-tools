@@ -13,8 +13,8 @@ from argparse import ArgumentParser, Namespace
 from functools import partial
 from pathlib import Path
 
-from edition_tools.commands.command import (
-    Command,
+from edition_tools.commands.clef_command import (
+    ClefCommand,
     register_command,
     run_projects,
     validate_projects,
@@ -35,7 +35,7 @@ _OPF = f"{{{OPF_NAMESPACE}}}"
 
 
 @register_command("build-spine")
-class BuildSpine(Command):
+class BuildSpine(ClefCommand):
     """Build Spine Command."""
 
     def build_parser(self, parser: ArgumentParser) -> ArgumentParser:

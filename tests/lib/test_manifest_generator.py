@@ -143,7 +143,10 @@ def test_items_in_natural_order_of_href() -> None:
 
 def test_duplicate_names_raise() -> None:
     """Two files with the same name raise a BuildError naming both (6.13)."""
-    files = [(ROOT / "a" / "x.png", None), (ROOT / "b" / "x.png", None)]
+    files: list[tuple[Path, etree._ElementTree | None]] = [
+        (ROOT / "a" / "x.png", None),
+        (ROOT / "b" / "x.png", None),
+    ]
     with pytest.raises(BuildError) as info:
         generate_manifest(files, ROOT)
     message = str(info.value)
@@ -171,7 +174,9 @@ def test_subdirectory_href_is_percent_encoded() -> None:
 
 def test_independent_of_input_order() -> None:
     """The same files in another order give the same manifest (6.15)."""
-    files = [(ROOT / n, None) for n in ("b.png", "a.css", "c.gif")]
+    files: list[tuple[Path, etree._ElementTree | None]] = [
+        (ROOT / n, None) for n in ("b.png", "a.css", "c.gif")
+    ]
     first = etree.tostring(generate_manifest(files, ROOT))
     second = etree.tostring(generate_manifest(files[::-1], ROOT))
     assert first == second
@@ -311,10 +316,15 @@ def test_property_manifest_href_and_ordering(paths: list[str], data: st.DataObje
     """
     shuffled = data.draw(st.permutations(paths))
     items = _items([(ROOT / p, None) for p in shuffled])
-    hrefs = [i.get("href") for i in items]
+    hrefs: list[str] = []
+    for item in items:
+        href = item.get("href")
+        assert href is not None
+        hrefs.append(href)
     assert sorted(unquote(h) for h in hrefs) == sorted(paths)
     for item in items:
         href = item.get("href")
+        assert href is not None
         assert "%2F" not in href
         assert item.get("id") == unquote(href).rsplit("/", 1)[-1]
     assert all(_p6_less_or_equal(a, b) for a, b in itertools.pairwise(hrefs))
@@ -374,7 +384,7 @@ def test_property_manifest_duplicate_file_name_guard(case: tuple) -> None:
     **Validates: Requirements 6.13**
     """
     paths, pairs = case
-    files = [(p, None) for p in paths]
+    files: list[tuple[Path, etree._ElementTree | None]] = [(p, None) for p in paths]
     if not pairs:
         generate_manifest(files, ROOT)
         return

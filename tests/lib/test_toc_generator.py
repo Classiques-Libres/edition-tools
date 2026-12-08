@@ -6,8 +6,9 @@
 
 import re
 import tempfile
+from collections.abc import Mapping
 from pathlib import Path
-from types import SimpleNamespace
+from typing import Literal
 from urllib.parse import quote
 
 import pytest
@@ -17,7 +18,7 @@ from lxml import etree
 
 from edition_tools.lib import toc_generator as tg
 from edition_tools.lib.errors import BuildError
-from edition_tools.lib.opf_project import load_project
+from edition_tools.lib.opf_project import Project, load_project
 from edition_tools.lib.toc_generator import _OL, _toc_list
 
 _NSDECL = (
@@ -44,7 +45,7 @@ def _page(inner: str, body: str = "", title: str | None = "T") -> str:
 
 def _make(
     tmp_path: Path,
-    files: dict[str, str | bytes | None],
+    files: Mapping[str, str | bytes | None],
     *,
     spine: list[str] | None = None,
     language: str | None = "fr",
@@ -92,7 +93,7 @@ def _make(
     return project
 
 
-def _gen(tmp_path: Path, files: dict[str, str | bytes | None], **kwargs):
+def _gen(tmp_path: Path, files: Mapping[str, str | bytes | None], **kwargs):
     """Run ``load_spine`` then ``generate_toc`` on a small project."""
     project = _make(tmp_path, files, **kwargs)
     return tg.generate_toc(project, tg.load_spine(project), _STRINGS)
@@ -429,7 +430,12 @@ def _run(files):
         ' xmlns:dc="http://purl.org/dc/elements/1.1/"><metadata>'
         "<dc:title>Le Livre</dc:title></metadata></package>"
     )
-    project = SimpleNamespace(metadata_tree=etree.ElementTree(etree.fromstring(opf)))
+    project = Project(
+        Path("/p"),
+        Path("/p/src/epub/content.opf"),
+        etree.ElementTree(etree.fromstring(opf)),
+        Path("/p/src/epub"),
+    )
     toc = Path("/p/src/epub/toc.xhtml")
     return tg._landmarks(project, files, toc, {"title-titlepage": "Page de titre"})
 
@@ -506,13 +512,17 @@ def _section(inner: str, ident: str, parent: str | None, kind: str = "chapter") 
     return f'<section id="{ident}"{dp} epub:type="{kind}">{inner}</section>'
 
 
-def _build_property_case(half: bool, spec):
+def _build_property_case(
+    half: bool, spec: list[tuple[str, bool, list[tuple[int, bool, int | None]]]]
+):
     """Build files and the expected ``(file, id, level)`` list, by the spec's rules."""
     files: dict[str, str] = {}
     expected: list[tuple[str, str | None, int, bool]] = []
     levels: dict[str, int] = {}  # own id -> level before the half title boost
     boost = 0
-    entries = [("front", None, "half")] if half else []
+    entries: list[
+        tuple[str, bool | None, list[tuple[int, bool, int | None]] | Literal["half"]]
+    ] = [("front", None, "half")] if half else []
     entries += [(m, h, b) for m, h, b in spec]
     for n, (matter, headless, blocks) in enumerate(entries):
         name = f"f{n}.xhtml"
@@ -551,7 +561,7 @@ def _build_property_case(half: bool, spec):
             for d in range(depth - 1):
                 core = _section(core, f"{ident}o{d}", None)
             inner += core
-            lvl = depth + levels.get(parent, 0)
+            lvl = depth + (levels.get(parent, 0) if parent is not None else 0)
             levels.setdefault(ident, lvl)
             file_items.append((ident, lvl))
         files[name] = _page(inner, _MATTER_ATTR[matter])

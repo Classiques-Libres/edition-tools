@@ -19,7 +19,7 @@ import pytest
 
 from edition_tools.commands import clean as module
 from edition_tools.commands.clean import Clean
-from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.clef_command import CMD_REGISTRY
 from edition_tools.i18n import LOCALES, I18n
 from edition_tools.lib import batch, cleaner, css_formatter
 from edition_tools.lib import files as file_io
@@ -43,6 +43,7 @@ def _main(argv: list[str]) -> int:
     try:
         Clean().main(args)
     except SystemExit as exc:
+        assert isinstance(exc.code, int)
         return exc.code
     return 0
 

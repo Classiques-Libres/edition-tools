@@ -12,8 +12,8 @@ import logging
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
 
-from edition_tools.commands.command import (
-    Command,
+from edition_tools.commands.clef_command import (
+    ClefCommand,
     exit_on_error,
     register_command,
 )
@@ -29,7 +29,7 @@ _ = t.gettranslation
 
 
 @register_command("clean")
-class Clean(Command):
+class Clean(ClefCommand):
     """Clean Command."""
 
     def build_parser(self, parser: ArgumentParser) -> ArgumentParser:

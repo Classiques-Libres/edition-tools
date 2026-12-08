@@ -19,7 +19,7 @@ from lxml import etree
 
 from edition_tools.commands import build_title as module
 from edition_tools.commands.build_title import BuildTitle
-from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.clef_command import CMD_REGISTRY
 from edition_tools.lib import files as file_io
 from edition_tools.lib.cleaner import format_tree, parse_markup
 
@@ -51,6 +51,7 @@ def _main(argv: list[str]) -> int:
     try:
         BuildTitle().main(args)
     except SystemExit as exc:
+        assert isinstance(exc.code, int)
         return exc.code
     return 0
 
@@ -411,7 +412,7 @@ def test_property_write_idempotent_touches_only_titles(
         # Nothing but title content changed: blank every title on both sides.
         assert _blank_titles(built) == _blank_titles(source)
         # Second run: no change at all.
-        os.utime(path, ns=(1_000_000_000_000_000_000,) * 2)
+        os.utime(path, ns=(1_000_000_000_000_000_000, 1_000_000_000_000_000_000))
         before = path.stat().st_mtime_ns
         assert _main([str(path)]) == 0
         assert path.read_bytes() == built

@@ -9,7 +9,7 @@ import logging
 import re
 import tempfile
 from argparse import ArgumentParser
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from subprocess import CompletedProcess
 
@@ -18,7 +18,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from edition_tools.commands import create_draft as module
-from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.clef_command import CMD_REGISTRY
 from edition_tools.commands.create_draft import CreateDraft
 from edition_tools.lib.gutenberg_importer import ImportResult
 from edition_tools.lib.licenses import SUPPORTED_LICENSES
@@ -49,7 +49,7 @@ def _parse(argv: list[str]):
     return CreateDraft().build_parser(ArgumentParser()).parse_args(argv)
 
 
-def _argv(values: dict[str, str | None]) -> list[str]:
+def _argv(values: Mapping[str, str | None]) -> list[str]:
     """Build an argv list, omitting options whose value is ``None``."""
     return [x for k, v in values.items() if v is not None for x in (k, v)]
 

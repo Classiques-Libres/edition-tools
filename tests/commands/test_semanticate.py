@@ -19,7 +19,7 @@ from subprocess import CompletedProcess
 import pytest
 
 from edition_tools.commands import semanticate as module
-from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.clef_command import CMD_REGISTRY
 from edition_tools.commands.semanticate import Semanticate
 from edition_tools.lib import cleaner, semanticator
 from edition_tools.lib import files as file_io
@@ -51,6 +51,7 @@ def _main(argv: list[str]) -> int:
     try:
         Semanticate().main(args)
     except SystemExit as exc:
+        assert isinstance(exc.code, int)
         return exc.code
     return 0
 

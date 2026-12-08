@@ -7,7 +7,7 @@
 import logging
 from argparse import ArgumentParser
 
-import edition_tools.commands.command as registry
+import edition_tools.commands.clef_command as registry
 from edition_tools.commands import *  # noqa: F403
 from edition_tools.i18n import I18n
 from edition_tools.logging import configure_basic_logging

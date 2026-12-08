@@ -186,9 +186,10 @@ def test_f009_for_each_read_type(tmp_path: Path, name: str, data: bytes) -> None
     root = _make(tmp_path, _opf(manifest))
     (root / "src" / "epub" / name).write_bytes(data)
     loaded, messages = linter.load(root)
-    assert [(m.code, m.severity, m.path.name) for m in messages] == [
-        ("f-009", "error", name)
-    ]
+    assert all(m.path is not None for m in messages)
+    assert [
+        (m.code, m.severity, m.path.name if m.path else None) for m in messages
+    ] == [("f-009", "error", name)]
     assert name in messages[0].text
     assert root / "src" / "epub" / name not in loaded.trees
 
@@ -201,7 +202,7 @@ def test_f009_does_not_cascade_to_f005_or_f011(tmp_path: Path) -> None:
     loaded, messages = linter.load(root)
     assert [m.code for m in messages] == ["f-009"]
     assert f_005(loaded) == []
-    assert "a.xhtml" not in {m.path.name for m in f_011(loaded)}
+    assert "a.xhtml" not in {m.path.name if m.path else None for m in f_011(loaded)}
 
 
 def test_f005_clean_manifest_has_no_message(tmp_path: Path) -> None:
@@ -223,7 +224,7 @@ def test_f005_one_message_per_difference(tmp_path: Path) -> None:
     root = _make(tmp_path, _opf(manifest), extra__css=".x { a: b }\n")
     messages = _run(root, f_005)
     assert all(m.code == "f-005" and m.severity == "error" for m in messages)
-    assert all(m.path.name == "content.opf" for m in messages)
+    assert all(m.path is not None and m.path.name == "content.opf" for m in messages)
     texts = " | ".join(m.text for m in messages)
     assert len(messages) == 4
     assert "extra.css" in texts  # missing from the manifest
@@ -239,9 +240,9 @@ def test_f010_matching_toc_is_silent_and_differing_is_review(tmp_path: Path) -> 
     root = _make(tmp_path)
     toc = root / "src" / "epub" / "toc.xhtml"
     messages = _run(root, f_010)
-    assert [(m.code, m.severity, m.path.name) for m in messages] == [
-        ("f-010", "review", "toc.xhtml")
-    ]
+    assert [
+        (m.code, m.severity, m.path.name if m.path else None) for m in messages
+    ] == [("f-010", "review", "toc.xhtml")]
     # Write the generated ToC entries into the nav, then expect silence.
     from edition_tools.lib import opf_project, toc_generator
     from edition_tools.lib.template_strings import load_strings
@@ -275,7 +276,7 @@ def test_f011_reports_first_differing_line(tmp_path: Path) -> None:
     content = root / "src" / "epub"
     page = content / "a.xhtml"
     messages = _run(root, f_011)
-    assert "a.xhtml" in {m.path.name for m in messages}
+    assert "a.xhtml" in {m.path.name if m.path else None for m in messages}
     for name in ("a.xhtml", "toc.xhtml", "content.opf"):
         path = content / name
         # newline="\n": no CRLF translation on Windows.
@@ -286,6 +287,7 @@ def test_f011_reports_first_differing_line(tmp_path: Path) -> None:
     formatted = page.read_text("utf-8")
     page.write_text(formatted.replace("<h2>", "  <h2>", 1), "utf-8", newline="\n")
     (message,) = _run(root, f_011)
+    assert message.path is not None
     assert (message.code, message.severity, message.path.name) == (
         "f-011",
         "error",

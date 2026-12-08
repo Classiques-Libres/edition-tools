@@ -9,7 +9,7 @@ import json
 
 import pytest
 
-from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.clef_command import CMD_REGISTRY
 
 LANGS = ["en", "fr"]
 CLI_KEYS = [

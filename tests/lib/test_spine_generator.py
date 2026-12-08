@@ -52,7 +52,7 @@ def _file(
 
 def _order(files: list[tuple[Path, etree._ElementTree]]) -> list[str]:
     """Return the idref sequence of the generated spine."""
-    return [e.get("idref") for e in generate_spine(files)]
+    return [e.attrib["idref"] for e in generate_spine(files)]
 
 
 def test_front_kinds_sequence() -> None:
@@ -235,7 +235,7 @@ def test_property_spine_completeness_and_grouping(
     ]
     expected = {s[0]: _RANK[s[1]] for s in specs if not s[2]}
     spine = generate_spine(files)
-    idrefs = [e.get("idref") for e in spine]
+    idrefs = [e.attrib["idref"] for e in spine]
     assert sorted(idrefs) == sorted(expected)
     assert all(set(e.attrib) == {"idref"} for e in spine)
     ranks = [expected[i] for i in idrefs]
@@ -464,7 +464,9 @@ def test_property_spine_splice_touches_only_spine(case: tuple) -> None:
     old_attrs = dict(old[0].attrib) if old else {}
     previous: dict[str, dict[str, str]] = {}
     for ref in root.iterfind(f"{q}spine/{q}itemref"):
-        previous.setdefault(ref.get("idref"), dict(ref.attrib))
+        idref = ref.get("idref")
+        assert idref is not None
+        previous.setdefault(idref, dict(ref.attrib))
     others_before = [etree.tostring(c, with_tail=False) for c in root if c not in old]
     if old:
         expected = []
@@ -483,7 +485,9 @@ def test_property_spine_splice_touches_only_spine(case: tuple) -> None:
     assert [etree.QName(c).localname for c in root] == expected
     assert dict(spine.attrib) == old_attrs
     for ref in spine:
-        want = {**previous.get(ref.get("idref"), {}), "idref": ref.get("idref")}
+        idref = ref.get("idref")
+        assert idref is not None
+        want = {**previous.get(idref, {}), "idref": idref}
         assert dict(ref.attrib) == want
     others_after = [etree.tostring(c, with_tail=False) for c in root if c is not spine]
     assert others_after == others_before

@@ -85,6 +85,7 @@ def _run_main(*argv: str) -> tuple[int, str]:
         try:
             Lint().main(args)
         except SystemExit as exit_:
+            assert exit_.code is None or isinstance(exit_.code, int)
             status = exit_.code or 0
     return status, out.getvalue()
 

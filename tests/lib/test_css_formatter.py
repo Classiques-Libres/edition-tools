@@ -5,6 +5,7 @@
 """Tests for the CSS scanner and formatter."""
 
 import re
+from collections.abc import Sequence
 
 import pytest
 from hypothesis import given, settings
@@ -221,7 +222,7 @@ _declaration = st.tuples(_ws, _name, _ws, _ws, _value, _ws, _important).map(
 )
 
 
-def _body(items: list[tuple[bool, str]], last_semicolon: bool) -> str:
+def _body(items: Sequence[tuple[bool, str]], last_semicolon: bool) -> str:
     """Join ``(is_declaration, text)`` items, ending declarations with ``;``.
 
     The last item's ``;`` is left out unless ``last_semicolon``.

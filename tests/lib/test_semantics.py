@@ -152,7 +152,9 @@ def _semanticate_fr(inner: str, lang: str = "fr") -> tuple[bool, str]:
     source = f"{_HTML_OPEN.format(lang=lang)}{inner}</p></body></html>"
     tree = etree.ElementTree(etree.fromstring(source))
     changed = semanticate_tree(tree, path=Path("chapter-1.xhtml"))
-    markup = etree.tostring(tree.find(".//{*}p"), encoding="unicode")
+    paragraph = tree.find(".//{*}p")
+    assert paragraph is not None
+    markup = etree.tostring(paragraph, encoding="unicode")
     assert markup.startswith(_P_OPEN)
     assert markup.endswith("</p>")
     return changed, markup[len(_P_OPEN) : -len("</p>")]

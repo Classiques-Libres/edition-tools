@@ -86,6 +86,7 @@ def _run(name: str, argv: list[str]) -> int:
     try:
         command.main(args)
     except SystemExit as exc:
+        assert isinstance(exc.code, int)
         return exc.code
     return 0
 

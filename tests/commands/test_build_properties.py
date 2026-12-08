@@ -75,6 +75,7 @@ def _run_main(*argv: str) -> int:
         try:
             build.Build(FakeRunner()).main(args)
         except SystemExit as exit_:
+            assert exit_.code is None or isinstance(exit_.code, int)
             status = exit_.code or 0
     return status
 

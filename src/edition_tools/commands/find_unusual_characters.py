@@ -7,7 +7,7 @@
 import logging
 from argparse import ArgumentParser, Namespace
 
-from edition_tools.commands.command import Command, register_command
+from edition_tools.commands.clef_command import ClefCommand, register_command
 from edition_tools.i18n import I18n
 
 # Configure logging
@@ -18,7 +18,7 @@ _ = t.gettranslation
 
 
 @register_command("find-unusual-characters")
-class FindUnusualCharacter(Command):
+class FindUnusualCharacter(ClefCommand):
     """Find-unusual-character Command."""
 
     def build_parser(self, parser: ArgumentParser) -> ArgumentParser:

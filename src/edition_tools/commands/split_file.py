@@ -14,8 +14,8 @@ from functools import partial
 from importlib.resources import files
 from pathlib import Path
 
-from edition_tools.commands.command import (
-    Command,
+from edition_tools.commands.clef_command import (
+    ClefCommand,
     exit_on_error,
     fail,
     register_command,
@@ -85,7 +85,7 @@ def _read_text(path: Path, messages: tuple[str, str, str]) -> str:
 
 
 @register_command("split-file")
-class SplitFile(Command):
+class SplitFile(ClefCommand):
     """Split-file Command."""
 
     def build_parser(self, parser: ArgumentParser) -> ArgumentParser:

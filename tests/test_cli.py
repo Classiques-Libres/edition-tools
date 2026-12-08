@@ -14,7 +14,7 @@ from unittest import mock
 import pytest
 
 from edition_tools import cli
-from edition_tools.commands.command import CMD_REGISTRY
+from edition_tools.commands.clef_command import CMD_REGISTRY
 from edition_tools.i18n import I18n
 from edition_tools.version import get_version_string
 

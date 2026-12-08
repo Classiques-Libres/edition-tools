@@ -16,8 +16,8 @@ from argparse import ArgumentParser, Namespace
 from pathlib import Path
 from typing import TextIO
 
-from edition_tools.commands.command import (
-    Command,
+from edition_tools.commands.clef_command import (
+    ClefCommand,
     exit_on_error,
     register_command,
 )
@@ -54,7 +54,7 @@ def _flags(args: Namespace) -> re.RegexFlag:
 
 
 @register_command("interactive-replace")
-class InteractiveReplace(Command):
+class InteractiveReplace(ClefCommand):
     """Interactive-replace Command."""
 
     def __init__(self, stdin: TextIO | None = None, stdout: TextIO | None = None):

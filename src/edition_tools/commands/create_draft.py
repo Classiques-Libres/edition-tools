@@ -10,8 +10,8 @@ from functools import partial
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from edition_tools.commands.command import (
-    Command,
+from edition_tools.commands.clef_command import (
+    ClefCommand,
     exit_on_error,
     fail,
     register_command,
@@ -85,7 +85,7 @@ def _resolve_license(value: str | None, source_url: str | None) -> str:
 
 
 @register_command("create-draft")
-class CreateDraft(Command):
+class CreateDraft(ClefCommand):
     """Create-draft Command."""
 
     def build_parser(self, parser: ArgumentParser) -> ArgumentParser:

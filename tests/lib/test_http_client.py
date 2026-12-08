@@ -128,7 +128,7 @@ class _FakeNetwork(urllib.request.BaseHandler):
         if location is not None:
             headers["Location"] = location
         resp = urllib.response.addinfourl(io.BytesIO(body), headers, req.full_url, code)
-        resp.msg = "Moved Permanently" if location is not None else "OK"
+        resp.msg = "Moved Permanently" if location is not None else "OK"  # pyright: ignore[reportAttributeAccessIssue]
         return resp
 
     def https_open(self, req: urllib.request.Request) -> urllib.response.addinfourl:

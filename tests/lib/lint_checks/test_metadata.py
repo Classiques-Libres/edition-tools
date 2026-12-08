@@ -104,7 +104,9 @@ def test_m001_missing_required_element(name: str) -> None:
         else (f"//dc:{name}")
     )
     element = _find(root, path)
-    element.getparent().remove(element)
+    parent = element.getparent()
+    assert parent is not None
+    parent.remove(element)
     _only(_run(root), "m-001")
 
 

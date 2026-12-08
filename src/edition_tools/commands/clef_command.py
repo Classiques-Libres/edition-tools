@@ -24,7 +24,7 @@ from edition_tools.lib.errors import DraftBuilderError, ReportedError
 t = I18n(None, None)
 _ = t.gettranslation
 
-CMD_REGISTRY: dict[str, type[Command]] = {}
+CMD_REGISTRY: dict[str, type[ClefCommand]] = {}
 
 
 def fail(message: str, *, logger: logging.Logger) -> NoReturn:
@@ -106,7 +106,7 @@ def run_projects(
         logger.info(_("info.no-change", ns))
 
 
-class Command(ABC):
+class ClefCommand(ABC):
     """Interface for CLI Commands."""
 
     @abstractmethod
@@ -126,10 +126,10 @@ class Command(ABC):
         return args
 
 
-def register_command(name: str) -> Callable[[type[Command]], type[Command]]:
+def register_command[C: ClefCommand](name: str) -> Callable[[type[C]], type[C]]:
     """Command Registry decorator."""
 
-    def decorator(cls: type[Command]) -> type[Command]:
+    def decorator(cls: type[C]) -> type[C]:
         CMD_REGISTRY[name] = cls
         return cls
 

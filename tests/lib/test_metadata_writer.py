@@ -104,7 +104,7 @@ def test_optional_elements_removed(tmp_path: Path) -> None:
     for needle in ("translator", "illustrator", 'id="source"', "mailto", "<dc:source"):
         assert needle not in text
     body = etree.parse(str(tmp_path / "text" / "body.xhtml")).getroot()
-    assert [c.tag.rpartition("}")[2] for c in body[1][0]] == ["h2"]  # stub section
+    assert [etree.QName(c).localname for c in body[1][0]] == ["h2"]  # stub section
 
 
 def test_mimetype_and_container(tmp_path: Path) -> None:

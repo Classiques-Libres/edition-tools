@@ -75,6 +75,17 @@ def test_sup_inserted_in_tail_position():
     assert _inner(p) == "<i>a</i> 2<sup>e</sup> et 3<sup>e</sup> <b>c</b>"
 
 
+def test_invalid_plain_run_reports_invariant(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A malformed run sequence cannot attach text to an unrelated element."""
+    monkeypatch.setattr(
+        typographer, "_runs", lambda _chars: [("a", False), ("b", False)]
+    )
+    with pytest.raises(ValueError, match="plain run must follow a superscript run"):
+        _apply(_paragraph("ab"), re.compile("absent"), "x")
+
+
 def test_nfc_only_difference_is_not_a_change():
     """A node whose only difference is NFC keeps its original string."""
     decomposed = "Cafe\u0301 noir"
@@ -90,7 +101,7 @@ def test_changed_value_is_nfc():
     assert p.text == "Café blanc"
 
 
-def _alt_doc(body: str, *, quotes: bool = True) -> tuple[bool, list[str]]:
+def _alt_doc(body: str, *, quotes: bool = True) -> tuple[bool, list[str | None]]:
     """Typogrify a French document with ``body``; return changed and ``alt`` values."""
     tree = etree.ElementTree(
         etree.fromstring(
@@ -406,6 +417,7 @@ def test_walk_blocks_on_fixed_document() -> None:
     """Both walks visit the expected roots of a hand-written document."""
     root = etree.fromstring(_WALK_DOCUMENT)
     body = root.find(f"{{{XHTML}}}body")
+    assert body is not None
     old: Visited = []
     _old_typographer_walk(root, None, old)
     assert _walk_new(root, None, semantic=False)[0] == old
@@ -466,6 +478,7 @@ def test_walk_blocks_matches_old_walkers_property(markup: str) -> None:
     """
     root = etree.fromstring(markup)
     body = root.find(f"{{{XHTML}}}body")
+    assert body is not None
     for start, inherited, semantic, old_walk in (
         (root, None, False, _old_typographer_walk),
         (body, "fr", True, _old_semanticator_walk),

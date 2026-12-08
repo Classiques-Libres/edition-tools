@@ -6,6 +6,7 @@
 
 import importlib.resources
 import json
+from collections.abc import Callable
 from unittest import mock
 
 import pytest
@@ -97,7 +98,7 @@ def test_cache_returns_same_object_without_reopening(
     real_open = importlib.resources.open_text
     opened: list[tuple] = []
 
-    def counting(*args: object, **kwargs: object) -> object:
+    def counting(*args, **kwargs):
         """Record the call arguments, then delegate to the real open."""
         opened.append(args)
         return real_open(*args, **kwargs)
@@ -226,7 +227,7 @@ _LANGS = ["en", "fr", "xx", None]
 def _call(
     ctor_ns: str | None,
     ctor_lang: str | None,
-    lookup: object,
+    lookup: Callable[[I18n, str, str | None, str | None], str],
     key: str,
     ns: str | None,
     lang: str | None,

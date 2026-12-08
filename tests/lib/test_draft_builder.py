@@ -286,7 +286,7 @@ def test_draft_files_are_clean_fixed_points(
     """
     md = dataclasses.replace(md, license=license_id)
     url = f"https://www.gutenberg.org/ebooks/{num}" if body else None
-    imported = ImportResult(body_xhtml=body, source_url=url) if body else None
+    imported = ImportResult(body_xhtml=body, source_url=url) if body and url else None
     with tempfile.TemporaryDirectory() as d:
         project = build_draft(
             md, Path(d), source_url=url, force=False, imported=imported
@@ -335,7 +335,7 @@ def test_draft_content_preserved(
     """
     md = dataclasses.replace(md, license=license_id)
     url = f"https://www.gutenberg.org/ebooks/{num}" if body else None
-    imported = ImportResult(body_xhtml=body, source_url=url) if body else None
+    imported = ImportResult(body_xhtml=body, source_url=url) if body and url else None
     name = (
         "_write_markup"
         if hasattr(metadata_writer, "_write_markup")

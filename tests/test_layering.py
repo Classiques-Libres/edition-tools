@@ -25,9 +25,9 @@ from lxml import etree
 
 import edition_tools
 from edition_tools import cli
-from edition_tools.commands.command import (
+from edition_tools.commands.clef_command import (
     CMD_REGISTRY,
-    Command,
+    ClefCommand,
     register_command,
 )
 from edition_tools.lib.title_generator import deduce_title
@@ -144,7 +144,9 @@ def _namespace_literals() -> list[str]:
     return found
 
 
-def _top_level_defs(tree: ast.Module) -> list[ast.stmt]:
+def _top_level_defs(
+    tree: ast.Module,
+) -> list[ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef]:
     """Return the top-level function and class definitions of a module."""
     return [
         node
@@ -202,7 +204,7 @@ def _is_empty(function: ast.FunctionDef) -> bool:
 
 
 def _command_boilerplate() -> list[str]:
-    """List empty ``__init__`` methods and ``self: Command`` annotations."""
+    """List empty ``__init__`` methods and ``self: ClefCommand`` annotations."""
     found = []
     for name, tree in _modules().items():
         if not name.startswith("commands/"):
@@ -217,9 +219,9 @@ def _command_boilerplate() -> list[str]:
                 args
                 and args[0].arg == "self"
                 and args[0].annotation is not None
-                and ast.unparse(args[0].annotation) == "Command"
+                and ast.unparse(args[0].annotation) == "ClefCommand"
             ):
-                found.append(f"{name}:{node.lineno}: self: Command in {node.name}")
+                found.append(f"{name}:{node.lineno}: self: ClefCommand in {node.name}")
     return found
 
 
@@ -240,8 +242,8 @@ def _file_helpers() -> list[str]:
 
 
 def _registry_annotation() -> list[str]:
-    """Report unless ``CMD_REGISTRY`` is annotated ``dict[str, type[Command]]``."""
-    tree = _modules()["commands/command.py"]
+    """Report unless ``CMD_REGISTRY`` is annotated ``dict[str, type[ClefCommand]]``."""
+    tree = _modules()["commands/clef_command.py"]
     for node in tree.body:
         if (
             isinstance(node, ast.AnnAssign)
@@ -249,10 +251,12 @@ def _registry_annotation() -> list[str]:
             and node.target.id == "CMD_REGISTRY"
         ):
             annotation = ast.unparse(node.annotation)
-            if annotation == "dict[str, type[Command]]":
+            if annotation == "dict[str, type[ClefCommand]]":
                 return []
-            return [f"commands/command.py:{node.lineno}: CMD_REGISTRY: {annotation}"]
-    return ["commands/command.py: CMD_REGISTRY not annotated"]
+            return [
+                f"commands/clef_command.py:{node.lineno}: CMD_REGISTRY: {annotation}"
+            ]
+    return ["commands/clef_command.py: CMD_REGISTRY not annotated"]
 
 
 def _parser_defaults() -> list[str]:
@@ -277,7 +281,7 @@ SCANS: dict[str, Callable[[], list[str]]] = {
     "one write routine (1.1)": _write_routines,
     "no _Block (1.9)": _block_classes,
     "exactly one walk_blocks (1.10)": _walkers,
-    "no empty __init__ or self: Command (1.16)": _command_boilerplate,
+    "no empty __init__ or self: ClefCommand (1.16)": _command_boilerplate,
     "file helpers only in lib/files.py (1.20)": _file_helpers,
     "CMD_REGISTRY typed with classes (1.14)": _registry_annotation,
     "no set_defaults(<cmd>_parser=...) (1.17)": _parser_defaults,
@@ -298,7 +302,7 @@ def test_build_parser_instantiates_each_command_once() -> None:
     created = []
 
     @register_command("zz-counting")
-    class Counting(Command):
+    class Counting(ClefCommand):
         """Command counting its instantiations."""
 
         def __init__(self) -> None:

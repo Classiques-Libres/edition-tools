@@ -29,9 +29,9 @@ _real_getlocale = locale.getlocale
 locale.getlocale = lambda *_a, **_k: ("en_US", "UTF-8")
 try:
     from edition_tools.commands import *  # noqa: F403  (populates the registry)
-    from edition_tools.commands.command import (
+    from edition_tools.commands.clef_command import (
         CMD_REGISTRY,
-        Command,
+        ClefCommand,
         register_command,
     )
     from edition_tools.i18n import LOCALES
@@ -88,33 +88,33 @@ def isolate_root_logger() -> Iterator[logging.Logger]:
 
 
 @pytest.fixture
-def make_command() -> Callable[..., type[Command]]:
-    """Return a factory for concrete Command subclasses, optionally registered."""
+def make_command() -> Callable[..., type[ClefCommand]]:
+    """Return a factory for concrete ClefCommand subclasses, optionally registered."""
 
     def factory(
         name: str,
         main: Callable | None = None,
         description: str = "A test command.",
         register: bool = True,
-    ) -> type[Command]:
-        """Build a Command subclass and register it under ``name``."""
+    ) -> type[ClefCommand]:
+        """Build a ClefCommand subclass and register it under ``name``."""
 
-        def build_parser(self: Command, parser: ArgumentParser) -> ArgumentParser:
+        def build_parser(self: ClefCommand, parser: ArgumentParser) -> ArgumentParser:
             """Return the parser unchanged."""
             return parser
 
-        def get_description(self: Command, short: bool = True) -> str:
+        def get_description(self: ClefCommand, short: bool = True) -> str:
             """Return the fixed description."""
             return description
 
-        def run(self: Command, args: object) -> None:
+        def run(self: ClefCommand, args: object) -> None:
             """Delegate to the given main callable, if any."""
             if main is not None:
                 main(args)
 
         cls = type(
             f"Fake_{name.replace('-', '_')}",
-            (Command,),
+            (ClefCommand,),
             {
                 "build_parser": build_parser,
                 "get_description": get_description,

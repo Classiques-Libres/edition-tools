@@ -12,8 +12,8 @@ import logging
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
 
-from edition_tools.commands.command import (
-    Command,
+from edition_tools.commands.clef_command import (
+    ClefCommand,
     register_command,
     run_projects,
     validate_projects,
@@ -40,7 +40,7 @@ _NAV = f"{{{XHTML_NAMESPACE}}}nav"
 
 
 @register_command("build-toc")
-class BuildToc(Command):
+class BuildToc(ClefCommand):
     """Build ToC Command."""
 
     def build_parser(self, parser: ArgumentParser) -> ArgumentParser:

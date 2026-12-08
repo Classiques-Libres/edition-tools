@@ -288,6 +288,7 @@ def _paragraph_text(tree: etree._ElementTree) -> str:
     Each ``br`` counts as one U+0000, as it is a separator of the Block_Text.
     """
     p = copy.deepcopy(tree.find(".//{http://www.w3.org/1999/xhtml}p"))
+    assert p is not None
     for br in p.iter("{*}br"):
         br.text = "\ue000"  # lxml rejects U+0000 in text: swap it in afterwards
     return "".join(p.itertext()).replace("\ue000", "\x00")
@@ -409,7 +410,9 @@ def _check_unchanged(
     characters and gain no descendant; unregistered elements keep their own text,
     their children and the tails of those children.
     """
-    out = after[before.get(P4_ID)]
+    ident = before.get(P4_ID)
+    assert ident is not None
+    out = after[ident]
     if is_protected(before):
         # lxml prints in-scope declarations of ancestors: drop the root xmlns:epub
         # that semanticate may add (Req 8), which is not a change of the element.
@@ -444,9 +447,14 @@ def test_protected_url_foreign_unchanged_property(markup: str) -> None:
         element.set(P4_ID, str(i))
     before = copy.deepcopy(tree)
     semanticate_tree(tree, path=XHTML)
-    after = {e.get(P4_ID): e for e in tree.getroot().iter(etree.Element)}
+    after: dict[str, etree._Element] = {}
+    for element in tree.getroot().iter(etree.Element):
+        ident = element.get(P4_ID)
+        if ident is not None:
+            after[ident] = element
     body_before = before.find(f"{{{XHTML_NAMESPACE}}}body")
     body_after = tree.find(f"{{{XHTML_NAMESPACE}}}body")
+    assert body_before is not None and body_after is not None
     assert _url_tokens(body_after) == [_nfc(u) for u in _url_tokens(body_before)]
     _check_unchanged(body_before, after, language(before.getroot(), None))
 
@@ -482,6 +490,7 @@ def _is_semantic(element: etree._Element) -> bool:
 def _strip(element: etree._Element) -> None:
     """Remove ``element``, merging its text and tail into the preceding text."""
     parent = element.getparent()
+    assert parent is not None
     joined = (element.text or "") + (element.tail or "")
     previous = element.getprevious()
     if previous is None:
@@ -506,6 +515,7 @@ def _assert_same_structure(before: etree._Element, after: etree._Element) -> Non
             assert key in (EPUB_TYPE, "class"), key
             assert localname(before) == "abbr", key
             tokens = (old or "").split()
+            assert new is not None
             assert new.split()[: len(tokens)] == tokens
     else:
         assert after.text == before.text
@@ -656,6 +666,7 @@ def test_old_offsets_agree_with_semanticator_property(markup: str) -> None:
     """
     tree = parse_markup(markup, path=XHTML, ns=NS)
     p = tree.find(f".//{{{XHTML_NAMESPACE}}}p")
+    assert p is not None
     block = collect_block(p, "fr")
     text = block.text.text
     for k, original in enumerate(block.originals):

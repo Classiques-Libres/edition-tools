@@ -68,5 +68,10 @@ extend-select = [
 convention = "google"
 
 [tool.pyright]
-include = ["src"]
-typeCheckingMode = "basic"
+include = ["src", "tests"]
+exclude = ["**/__pycache__", "**/.*"]
+pythonVersion = "3.15"
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+reportMissingTypeStubs = false
