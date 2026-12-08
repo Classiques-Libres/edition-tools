@@ -18,12 +18,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from lxml import etree
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib import opf_project
 from edition_tools.lib.cleaner import parse_markup
-from edition_tools.lib.css_formatter import Rule, parse_css
+from edition_tools.lib.css_formatter import Item, Rule, parse_css
 from edition_tools.lib.errors import BuildError, CleanError
 from edition_tools.lib.files import read_text
 from edition_tools.lib.language_tag import primary_subtag
@@ -95,7 +95,7 @@ class LoadedProject:
     project: opf_project.Project
     files: tuple[Path, ...]
     texts: dict[Path, str]
-    trees: dict[Path, etree._ElementTree]
+    trees: dict[Path, LxmlElementTree]
     book_language: str | None
     css_classes: frozenset[str]
     spine: tuple[tuple[str, Path], ...]
@@ -141,7 +141,7 @@ def _register_checks() -> None:
     importlib.import_module("edition_tools.lib.lint_checks")
 
 
-def _class_names(items: list, found: set[str]) -> None:
+def _class_names(items: list[Item], found: set[str]) -> None:
     """Collect the class selectors of the style rules of ``items``."""
     for item in items:
         if isinstance(item, Rule):
@@ -187,7 +187,7 @@ def load(
     except BuildError:  # a missing spine is a later check's finding
         spine = ()
     texts: dict[Path, str] = {}
-    trees: dict[Path, etree._ElementTree] = {}
+    trees: dict[Path, LxmlElementTree] = {}
     messages: list[LintMessage] = []
     classes: set[str] = set()
     # load_project just read it; a race here is not worth a message.

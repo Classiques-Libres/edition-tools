@@ -33,8 +33,9 @@ import re
 import sys
 import uuid
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, tzinfo
 from pathlib import Path
+from typing import TypedDict, cast
 
 import pytest
 
@@ -44,7 +45,13 @@ from edition_tools.version import get_version_string
 # ``cli`` builds its ``I18n`` at import time: pin English whatever the machine
 # locale (the golden record is English), as ``conftest`` does for the commands.
 _real_getlocale = locale.getlocale
-locale.getlocale = lambda *_a, **_k: ("en_US", "UTF-8")
+
+
+def _english_locale(category: int = locale.LC_CTYPE) -> tuple[str, str]:
+    return "en_US", "UTF-8"
+
+
+locale.getlocale = _english_locale
 try:
     from edition_tools import cli
 finally:
@@ -67,7 +74,24 @@ def _xhtml(body: str, lang: str | None = "fr", head: str = "<title>T</title>") -
     )
 
 
-def _mask_columns(run: dict) -> str:
+class RunRecord(TypedDict):
+    """Recorded output from one command invocation."""
+
+    argv: list[str]
+    exit: object
+    stdout: str
+    stderr: str
+    records: list[list[str]]
+
+
+class ScenarioRecord(TypedDict):
+    """Recorded runs and files for one scenario."""
+
+    runs: list[RunRecord]
+    files: dict[str, str]
+
+
+def _mask_columns(run: RunRecord) -> str:
     """Return ``run`` as JSON without lxml's ``column N``.
 
     The column counts the generated entity doctype, whose length depends on the
@@ -79,13 +103,19 @@ def _mask_columns(run: dict) -> str:
 class Ctx:
     """One scenario: its directory and a runner recording each CLI run."""
 
-    def __init__(self, tmp: Path, monkeypatch: pytest.MonkeyPatch, capsys, caplog):
+    def __init__(
+        self,
+        tmp: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        caplog: pytest.LogCaptureFixture,
+    ):
         """Keep the fixtures used by :meth:`run`."""
         self.tmp = tmp
         self.mp = monkeypatch
         self.capsys = capsys
         self.caplog = caplog
-        self.runs: list[dict] = []
+        self.runs: list[RunRecord] = []
 
     def write(self, name: str, content: str | bytes) -> Path:
         """Write ``content`` (UTF-8 if text, no newline translation) at ``name``."""
@@ -104,12 +134,18 @@ class Ctx:
         original = os.replace
         count = {"n": 0}
 
-        def replace(src, dst, *args, **kwargs):
+        def replace(
+            src: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+            dst: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+            *,
+            src_dir_fd: int | None = None,
+            dst_dir_fd: int | None = None,
+        ) -> None:
             """Fail on the chosen call, delegate otherwise."""
             count["n"] += 1
             if count["n"] == call:
                 raise OSError(errno.EACCES, "Permission denied", str(dst))
-            return original(src, dst, *args, **kwargs)
+            return original(src, dst, src_dir_fd=src_dir_fd, dst_dir_fd=dst_dir_fd)
 
         self.mp.setattr(os, "replace", replace)
         self._replace = original
@@ -528,7 +564,7 @@ def frozen_draft(monkeypatch: pytest.MonkeyPatch) -> None:
         """Stand-in for ``datetime`` with a fixed ``now``."""
 
         @staticmethod
-        def now(tz=None) -> datetime:
+        def now(tz: tzinfo | None = None) -> datetime:
             """Return 2026-01-02T03:04:05Z."""
             return datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC)
 
@@ -929,9 +965,13 @@ def test_golden(
     root.mkdir()
     ctx = Ctx(root, monkeypatch, capsys, caplog)
     SCENARIOS[name](ctx)
-    result = {"runs": ctx.runs, "files": ctx.files()}
+    result: ScenarioRecord = {"runs": ctx.runs, "files": ctx.files()}
     if WRITE:
-        golden = json.loads(GOLDEN.read_text("utf-8")) if GOLDEN.exists() else {}
+        golden = (
+            cast(dict[str, ScenarioRecord], json.loads(GOLDEN.read_text("utf-8")))
+            if GOLDEN.exists()
+            else {}
+        )
         golden[name] = result
         GOLDEN.write_text(
             json.dumps(dict(sorted(golden.items())), indent=1, ensure_ascii=False)
@@ -939,7 +979,7 @@ def test_golden(
             "utf-8",
         )
         return
-    golden = json.loads(GOLDEN.read_text("utf-8"))
+    golden = cast(dict[str, ScenarioRecord], json.loads(GOLDEN.read_text("utf-8")))
     assert name in golden, f"no golden record for {name}"
     expected = golden[name]
     assert len(result["runs"]) == len(expected["runs"])

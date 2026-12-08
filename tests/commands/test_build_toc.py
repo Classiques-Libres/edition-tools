@@ -15,18 +15,19 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.commands.build_toc import BuildToc
 from edition_tools.lib import cleaner, files
 from edition_tools.lib.opf_project import OPF_NAMESPACE
 from edition_tools.lib.toc_generator import (
-    _NAV,
-    _OL,
+    _NAV,  # pyright: ignore[reportPrivateUsage]
+    _OL,  # pyright: ignore[reportPrivateUsage]
     Landmark,
     TocItem,
-    _landmark_list,
-    _replace_ol,
-    _toc_list,
+    _landmark_list,  # pyright: ignore[reportPrivateUsage]
+    _replace_ol,  # pyright: ignore[reportPrivateUsage]
+    _toc_list,  # pyright: ignore[reportPrivateUsage]
 )
 from edition_tools.lib.xhtml import fix_epub_namespace
 
@@ -388,9 +389,11 @@ _LANDMARKS = st.lists(
 )
 
 
-def _splice(tree: etree._ElementTree, levels, marks) -> None:
+def _splice(
+    tree: LxmlElementTree, levels: list[tuple[int, str]], marks: list[tuple[str, str]]
+) -> None:
     """Splice freshly generated lists into the first two ``nav``, like ``main``."""
-    items = []
+    items: list[TocItem] = []
     for level, word in levels:
         a = etree.Element("{http://www.w3.org/1999/xhtml}a")
         a.text = word
@@ -402,7 +405,7 @@ def _splice(tree: etree._ElementTree, levels, marks) -> None:
     fix_epub_namespace(tree)
 
 
-def _stripped(tree: etree._ElementTree) -> bytes:
+def _stripped(tree: LxmlElementTree) -> bytes:
     """Serialize a copy of the tree without the ``ol`` of its first two ``nav``."""
     root = etree.fromstring(etree.tostring(tree.getroot()))
     for nav in list(root.iter(_NAV))[:2]:
@@ -414,7 +417,9 @@ def _stripped(tree: etree._ElementTree) -> bytes:
 # Feature: build-commands, Property 17: ToC splice touches only its two nav ol children
 @settings(max_examples=100, deadline=None)
 @given(text=_TOC_FILE, levels=_LEVELS, marks=_LANDMARKS)
-def test_property_toc_splice_touches_only_two_ol(text, levels, marks) -> None:
+def test_property_toc_splice_touches_only_two_ol(
+    text: str, levels: list[tuple[int, str]], marks: list[tuple[str, str]]
+) -> None:
     """**Validates: Requirements 14.1, 14.4**.
 
     Only the ``ol`` children of the first two ``nav`` change, they hold exactly

@@ -9,6 +9,7 @@ import logging
 import subprocess
 import sys
 from collections.abc import Callable
+from typing import cast
 from unittest import mock
 
 import pytest
@@ -28,8 +29,12 @@ def subcommand_names(parser: argparse.ArgumentParser) -> list[str]:
     touches the private ``_SubParsersAction``.
     """
     for action in parser._actions:
-        if isinstance(action, argparse._SubParsersAction):
-            return list(action.choices)
+        if isinstance(action, argparse._SubParsersAction):  # pyright: ignore[reportPrivateUsage]
+            typed_action = cast(
+                "argparse._SubParsersAction[argparse.ArgumentParser]",  # pyright: ignore[reportPrivateUsage]
+                action,
+            )
+            return list(typed_action.choices)
     pytest.fail("parser has no subcommands")
 
 

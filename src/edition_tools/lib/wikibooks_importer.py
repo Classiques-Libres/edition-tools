@@ -6,6 +6,7 @@
 
 import json
 import logging
+from typing import cast
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from lxml import etree
@@ -66,19 +67,23 @@ def import_wikibooks(url: str) -> ImportResult:
     )
     raw = http_client.fetch(api, timeout=30.0)
     try:
-        data = json.loads(raw)
+        data: object = json.loads(raw)
     except ValueError as e:
         raise ImporterError(
             _("error.wikibooks-invalid").format(url=url, reason=e)
         ) from e
     if not isinstance(data, dict):
         raise ImporterError(_("error.wikibooks-invalid-type").format(url=url))
+    data = cast(dict[str, object], data)
     if "error" in data:
         err = data["error"]
-        info = err.get("info") or err.get("code") if isinstance(err, dict) else err
+        error = cast(dict[str, object], err)
+        info = error.get("info") or error.get("code") if isinstance(err, dict) else err
         raise ImporterError(_("error.wikibooks-api").format(url=url, reason=info))
     parse = data.get("parse")
-    html_text = parse.get("text") if isinstance(parse, dict) else None
+    html_text = (
+        cast(dict[str, object], parse).get("text") if isinstance(parse, dict) else None
+    )
     if not isinstance(html_text, str):
         raise ImporterError(_("error.wikibooks-not-found").format(url=url))
     try:

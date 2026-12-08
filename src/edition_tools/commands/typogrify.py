@@ -12,7 +12,7 @@ import logging
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
 
-from lxml import etree
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.commands.clef_command import (
     ClefCommand,
@@ -65,7 +65,7 @@ class Typogrify(ClefCommand):
             return
         quotes = not args.no_quotes
 
-        def transform(tree: etree._ElementTree, path: Path) -> bool:
+        def transform(tree: LxmlElementTree, path: Path) -> bool:
             """Typogrify one parsed file in place."""
             return typogrify_tree(tree, path=path, quotes=quotes)
 

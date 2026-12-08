@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Property tests for edition_tools.lib.natural_order."""
 
+import random
+
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -32,7 +34,9 @@ def _alternating(draw: st.DrawFn) -> str:
     seed=st.randoms(use_true_random=False),
 )
 @settings(max_examples=100)
-def test_sort_is_order_independent_and_idempotent(items, seed):
+def test_sort_is_order_independent_and_idempotent(
+    items: list[str], seed: random.Random
+):
     """Sorting by natural_key ignores input order and is idempotent."""
     shuffled = list(items)
     seed.shuffle(shuffled)
@@ -51,7 +55,7 @@ def test_sort_is_order_independent_and_idempotent(items, seed):
     ).filter(lambda p: p[0] < p[1]),
 )
 @settings(max_examples=100)
-def test_numeric_run_compares_by_value(prefix, suffix, pair):
+def test_numeric_run_compares_by_value(prefix: str, suffix: str, pair: tuple[int, int]):
     """Strings differing only in a numeric run order by that run's value."""
     low, high = pair
     assert natural_key(f"{prefix}{low}{suffix}") < natural_key(

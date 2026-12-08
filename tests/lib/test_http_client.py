@@ -11,11 +11,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.response
-from collections.abc import Iterator
+from collections.abc import Generator
 from unittest import mock
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from edition_tools.lib import http_client
@@ -45,7 +45,9 @@ def test_http_upgraded_to_https(host: str, path: str, query: str) -> None:
     """
     suffix = f"{host}{path}" + (f"?{query}" if query else "")
     with mock.patch.object(
-        http_client._OPENER, "open", return_value=_ok_response()
+        http_client._OPENER,  # pyright: ignore[reportPrivateUsage]
+        "open",
+        return_value=_ok_response(),
     ) as m:
         http_client.fetch("http://" + suffix)
     assert m.call_args.args[0].full_url == "https://" + suffix
@@ -65,7 +67,7 @@ def test_non_http_schemes_rejected(scheme: str, rest: str) -> None:
     **Validates: Requirements 6.4**
     """
     with (
-        mock.patch.object(http_client._OPENER, "open") as m,
+        mock.patch.object(http_client._OPENER, "open") as m,  # pyright: ignore[reportPrivateUsage]
         pytest.raises(UnsupportedSourceError),
     ):
         http_client.fetch(f"{scheme}://{rest}")
@@ -78,7 +80,9 @@ def test_fetch_request_parameters() -> None:
     **Validates: Requirements 6.2, 6.5**
     """
     with mock.patch.object(
-        http_client._OPENER, "open", return_value=_ok_response(b"body")
+        http_client._OPENER,  # pyright: ignore[reportPrivateUsage]
+        "open",
+        return_value=_ok_response(b"body"),
     ) as m:
         assert http_client.fetch("https://example.org/a") == b"body"
     assert m.call_count == 1
@@ -98,7 +102,7 @@ def test_fetch_failure_raises_importer_error(exc: Exception) -> None:
     **Validates: Requirements 6.5**
     """
     with (
-        mock.patch.object(http_client._OPENER, "open", side_effect=exc),
+        mock.patch.object(http_client._OPENER, "open", side_effect=exc),  # pyright: ignore[reportPrivateUsage]
         pytest.raises(ImporterError),
     ):
         http_client.fetch("https://example.org/")
@@ -150,7 +154,7 @@ class _FakeNetwork(urllib.request.BaseHandler):
 @contextlib.contextmanager
 def _fake_network(
     redirects: dict[str, str], body: bytes = b"final"
-) -> Iterator[_FakeNetwork]:
+) -> Generator[_FakeNetwork]:
     """Route ``fetch`` through an opener whose protocol handlers are fakes.
 
     The opener keeps the module's redirect handler and replaces
@@ -158,7 +162,9 @@ def _fake_network(
     """
     fake = _FakeNetwork(redirects, body)
     opener = urllib.request.build_opener(
-        urllib.request.ProxyHandler({}), http_client._HttpsOnlyRedirectHandler, fake
+        urllib.request.ProxyHandler({}),
+        http_client._HttpsOnlyRedirectHandler,  # pyright: ignore[reportPrivateUsage]
+        fake,
     )
     with mock.patch.object(http_client, "_OPENER", opener):
         yield fake
@@ -196,6 +202,8 @@ def test_non_https_redirect_refused(
 
 # Feature: robustness-defects-fix, Property 2: https-to-https redirects followed
 @settings(max_examples=100)
+@example(host="a.aa", path="/.", query="", relative=[True], body=b"", timeout=5.0)
+@example(host="a.aa", path="/.", query="", relative=[False], body=b"", timeout=5.0)
 @given(
     host=_HOST,
     path=_PATH,
@@ -225,8 +233,7 @@ def test_https_redirect_chain_followed(
     }
     with _fake_network(redirects, body) as fake:
         assert http_client.fetch(chain[0], timeout=timeout) == body
-    # urllib resolves every Location with urljoin, which removes dot segments.
-    final = urllib.parse.urljoin(targets[-1], targets[-1])
+    final = urllib.parse.urljoin(chain[-1], redirects[chain[-1]])
     assert [r.full_url for r in fake.https_requests] == [*chain, final]
     for req in fake.https_requests:
         assert req.get_header("User-agent") == http_client.USER_AGENT

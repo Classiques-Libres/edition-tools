@@ -14,6 +14,8 @@ from pathlib import Path
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.lib import epub_builder
 from edition_tools.lib.xhtml import OPF_NAMESPACE, XHTML_NAMESPACE
@@ -38,8 +40,14 @@ _OPF_TEXT = (
     "</metadata><manifest/><spine/></package>\n"
 )
 _NAME = st.text("abcdefghij", min_size=1, max_size=4)
+
+
+def _path(dirs: list[str], name: str, dot: bool) -> str:
+    return "/".join([*dirs, ("." + name if dot else name + ".bin")])
+
+
 _PATHS = st.builds(
-    lambda dirs, name, dot: "/".join([*dirs, ("." + name if dot else name + ".bin")]),
+    _path,
     st.lists(_NAME, max_size=2),
     _NAME,
     st.booleans(),
@@ -78,7 +86,9 @@ def _write_project(root: Path, tree: dict[str, bytes]) -> dict[str, bytes]:
     }
 
 
-def _outline(tree: etree._ElementTree) -> list[tuple]:
+def _outline(
+    tree: LxmlElementTree,
+) -> list[tuple[object, list[tuple[str, str]], str | None]]:
     """Describe every node but the text of ``dcterms:modified`` metas."""
     return [
         (
@@ -93,7 +103,9 @@ def _outline(tree: etree._ElementTree) -> list[tuple]:
 # Feature: lint-and-build-commands, Property 23: EPUB archive round trip and determinism
 @_SETTINGS
 @given(tree=_TREES, proof=st.booleans(), timestamp=st.integers(0, 2**32))
-def test_property_23_archive_round_trip(tree, proof, timestamp) -> None:
+def test_property_23_archive_round_trip(
+    tree: dict[str, bytes], proof: bool, timestamp: int
+) -> None:
     """The archive keeps every file, drops dot entries, and is deterministic.
 
     **Validates: Requirements 12.5, 13.1, 13.2, 13.3, 13.5, 13.6, 13.7, 13.8**
@@ -137,7 +149,9 @@ _OTHER_METAS = st.lists(
     modified=st.integers(0, 3),
     timestamp=st.integers(0, 2**32),
 )
-def test_property_24_stamp_preserves_other_nodes(others, modified, timestamp) -> None:
+def test_property_24_stamp_preserves_other_nodes(
+    others: list[tuple[str, dict[str, str]]], modified: int, timestamp: int
+) -> None:
     """Stamping sets every dcterms:modified text and leaves all else unchanged.
 
     **Validates: Requirements 14.1, 14.2, 14.4, 14.5**
@@ -145,7 +159,7 @@ def test_property_24_stamp_preserves_other_nodes(others, modified, timestamp) ->
     root = etree.Element(f"{_OPF}package", nsmap={None: OPF_NAMESPACE})
     metadata = etree.SubElement(root, f"{_OPF}metadata")
     for prop, attrs in others:
-        meta = etree.SubElement(metadata, f"{_OPF}meta", property=prop, **attrs)
+        meta = etree.SubElement(metadata, f"{_OPF}meta", {"property": prop, **attrs})
         meta.text = "keep"
     for _i in range(modified):
         meta = etree.SubElement(metadata, f"{_OPF}meta")
@@ -155,7 +169,7 @@ def test_property_24_stamp_preserves_other_nodes(others, modified, timestamp) ->
     before = copy.deepcopy(tree)
     moment = datetime.datetime.fromtimestamp(timestamp, datetime.UTC)
     text = moment.strftime("%Y-%m-%dT%H:%M:%SZ")
-    epub_builder._stamp(tree, text, path=Path("content.opf"), ns="build")
+    epub_builder._stamp(tree, text, path=Path("content.opf"), ns="build")  # pyright: ignore[reportPrivateUsage]
     stamped = [
         m for m in root.iter(f"{_OPF}meta") if m.get("property") == "dcterms:modified"
     ]
@@ -174,7 +188,7 @@ _BLOCKS = st.lists(
 )
 
 
-def _proof_spans(root: etree._Element) -> list[etree._Element]:
+def _proof_spans(root: LxmlElement) -> list[LxmlElement]:
     """Return every ``proof-*`` span below ``root``."""
     return [
         e
@@ -186,7 +200,9 @@ def _proof_spans(root: etree._Element) -> list[etree._Element]:
 # Feature: lint-and-build-commands, Property 25: Proof_Mode wrapping round-trips
 @_SETTINGS
 @given(blocks=_BLOCKS, title=_TEXT)
-def test_property_25_proof_mode_round_trips(blocks, title) -> None:
+def test_property_25_proof_mode_round_trips(
+    blocks: list[tuple[str, list[tuple[str, str]]]], title: str
+) -> None:
     """Every no-break character is wrapped; unwrapping recovers the text.
 
     **Validates: Requirements 15.2, 15.5**

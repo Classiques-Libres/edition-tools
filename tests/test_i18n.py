@@ -7,6 +7,7 @@
 import importlib.resources
 import json
 from collections.abc import Callable
+from typing import Any, cast
 from unittest import mock
 
 import pytest
@@ -28,7 +29,7 @@ DESCRIPTION_KEYS = [
 ]
 
 
-def load(lang: str) -> dict:
+def load(lang: str) -> dict[str, Any]:
     """Read a locale file straight from the package."""
     with importlib.resources.open_text(PACKAGE, f"{lang}.json") as file:
         return json.load(file)
@@ -96,9 +97,9 @@ def test_cache_returns_same_object_without_reopening(
 ) -> None:
     """The second geti18n hits the cache and opens no file."""
     real_open = importlib.resources.open_text
-    opened: list[tuple] = []
+    opened: list[tuple[Any, ...]] = []
 
-    def counting(*args, **kwargs):
+    def counting(*args: Any, **kwargs: Any) -> Any:
         """Record the call arguments, then delegate to the real open."""
         opened.append(args)
         return real_open(*args, **kwargs)
@@ -189,7 +190,7 @@ def _old_gettranslation(
     self: I18n, key: str, ns: str | None = None, lang: str | None = None
 ) -> str:
     """Return a translation exactly as F's ``I18n.gettranslation`` did."""
-    if ns is None and self._ns is None:
+    if ns is None and self._ns is None:  # pyright: ignore[reportPrivateUsage]
         try:
             return self.geti18n(lang)[key]
         except KeyError:
@@ -199,7 +200,8 @@ def _old_gettranslation(
                 return MISSING_TRANSLATION
     else:
         if ns is None:
-            ns = self._ns
+            ns = self._ns  # pyright: ignore[reportPrivateUsage]
+        assert ns is not None
         try:
             return self.geti18n(lang)[ns][key]
         except KeyError:
@@ -216,7 +218,7 @@ def _all_keys() -> list[str]:
         for name, table in load(lang).items():
             keys.add(name)
             if isinstance(table, dict):
-                keys.update(table)
+                keys.update(cast(dict[str, object], table))
     return sorted(keys)
 
 

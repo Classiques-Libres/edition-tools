@@ -6,6 +6,7 @@
 
 import logging
 import re
+from types import ModuleType
 
 import pytest
 from hypothesis import given, settings
@@ -29,7 +30,7 @@ _text = st.text(
 )
 
 
-def _run(module, key: str, text: str) -> str:
+def _run(module: ModuleType, key: str, text: str) -> str:
     """Apply ``module.typogrify`` directly to a one-node tracked text."""
     tracked = TrackedText.from_string(text, key)
     module.typogrify(tracked, elements=False, paragraph=False)

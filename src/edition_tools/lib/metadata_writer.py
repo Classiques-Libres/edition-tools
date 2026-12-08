@@ -18,6 +18,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib.cleaner import format_markup
@@ -87,7 +88,7 @@ def _load(name: str) -> bytes:
     return (files("edition_tools") / "data" / "templates" / name).read_bytes()
 
 
-def _write_markup(path: Path, root: etree._Element) -> None:
+def _write_markup(path: Path, root: LxmlElement) -> None:
     """Write ``root`` to ``path`` in ``clean``'s formatted output.
 
     The tree is serialized then re-parsed by ``format_markup`` (rules chosen by
@@ -101,7 +102,7 @@ def _write_markup(path: Path, root: etree._Element) -> None:
     path.write_bytes(text.encode("utf-8"))
 
 
-def _parse_template(name: str) -> etree._Element:
+def _parse_template(name: str) -> LxmlElement:
     """Parse template ``name``; the leading comment lies outside the root."""
     return parse_xml(_load(name))
 
@@ -124,9 +125,7 @@ def _values(metadata: DraftMetadata) -> dict[str, str]:
     }
 
 
-def _fill(
-    root: etree._Element, values: dict[str, str], metadata: DraftMetadata
-) -> None:
+def _fill(root: LxmlElement, values: dict[str, str], metadata: DraftMetadata) -> None:
     """Replace every ``{{NAME}}`` and ``{{T:key}}`` in one pass.
 
     Covers element text, tails and attribute values. Values are inserted as is;
@@ -167,7 +166,7 @@ def _fill(
             el.set(key, sub(val))
 
 
-def _remove_absent(root: etree._Element, metadata: DraftMetadata) -> None:
+def _remove_absent(root: LxmlElement, metadata: DraftMetadata) -> None:
     """Remove optional elements whose field is empty, and the CC0 source credit."""
     for field, ids in _OPTIONAL_IDS.items():
         if getattr(metadata, field):
@@ -180,16 +179,14 @@ def _remove_absent(root: etree._Element, metadata: DraftMetadata) -> None:
             el.getparent().remove(el)
 
 
-def _render(name: str, metadata: DraftMetadata) -> etree._Element:
+def _render(name: str, metadata: DraftMetadata) -> LxmlElement:
     """Return template ``name`` with optional elements pruned and values filled."""
     root = _parse_template(name)
     _remove_absent(root, metadata)
     return root
 
 
-def _opf_with_authors(
-    metadata: DraftMetadata, values: dict[str, str]
-) -> etree._Element:
+def _opf_with_authors(metadata: DraftMetadata, values: dict[str, str]) -> LxmlElement:
     """Build the filled OPF tree, with one creator/role pair per author."""
     root = _render("content.opf", metadata)
     for el in list(root.iter(etree.Element)):

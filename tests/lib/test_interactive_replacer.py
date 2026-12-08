@@ -4,9 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Property and example tests for edition_tools.lib.interactive_replacer."""
 
-import functools
 import io
-import operator
 import re
 from collections.abc import Callable
 
@@ -97,7 +95,9 @@ def pattern_and_template(draw: st.DrawFn) -> tuple[str, str, re.RegexFlag]:
     )
 
     chosen = draw(st.sets(st.sampled_from(_FLAGS)))
-    flags = functools.reduce(operator.or_, chosen, re.NOFLAG)
+    flags = re.NOFLAG
+    for flag in chosen:
+        flags |= flag
     return regex, template, flags
 
 

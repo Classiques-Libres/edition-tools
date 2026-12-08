@@ -18,6 +18,12 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from lxml import etree
+from lxml.etree import _Comment as LxmlComment  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import (
+    _ProcessingInstruction as LxmlProcessingInstruction,  # pyright: ignore[reportPrivateUsage]
+)
 
 from edition_tools.lib.cleaner import format_tree, is_mixed, parse_markup
 from edition_tools.lib.typographer import PROTECTED, typogrify_tree
@@ -237,7 +243,7 @@ def _letters(value: str) -> str:
     return "".join(c for c in value if _is_letter_or_digit(c))
 
 
-def _block_text(element: etree._Element) -> str:
+def _block_text(element: LxmlElement) -> str:
     """Return the Block_Text of ``element``, marking Protected_Elements and ``br``.
 
     Comments contribute only their tails; ``sup`` elements are inline elements, so
@@ -327,7 +333,7 @@ def _ligature_rewrites(
 
     A word with a character in a URL_Token (``mask``) gets none (Req 3.4).
     """
-    rewrites = []
+    rewrites: list[tuple[int, int, tuple[str, ...]]] = []
     for start, end in _runs(block, _is_letter):
         word = block[start:end]
         folded = word.casefold()
@@ -346,7 +352,7 @@ def _ligature_rewrites(
 
 def _ordinal_rewrites(block: str) -> list[tuple[int, int, tuple[str, ...]]]:
     """Allowed suffix rewrites of ordinals (Req 7.1, 7.2; 7.3 keeps the letters)."""
-    rewrites = []
+    rewrites: list[tuple[int, int, tuple[str, ...]]] = []
     numbers = [(s, e, True) for s, e in _runs(block, _is_digit)]
     numbers += [
         (s, e, False) for s, e in _runs(block, lambda c: c in "IVXLCDM") if e - s >= 2
@@ -365,7 +371,7 @@ def _ordinal_rewrites(block: str) -> list[tuple[int, int, tuple[str, ...]]]:
 
 def _numero_rewrites(block: str) -> list[tuple[int, int, tuple[str, ...]]]:
     """Allowed ``°``/``º`` to ``o`` rewrites of ``N°`` before a digit (Req 7.4)."""
-    rewrites = []
+    rewrites: list[tuple[int, int, tuple[str, ...]]] = []
     for i in range(len(block) - 1):
         if block[i] in "Nn" and block[i + 1] in "\u00b0\u00ba":
             j = i + 2
@@ -382,7 +388,7 @@ def _mr_rewrites(block: str) -> list[tuple[int, int, tuple[str, ...]]]:
     Also allowed before ``; ! ? : »``: the French Rule_Set inserts a Space_Run
     there (Req 4.1 to 4.7), so a second pass would see ``Mr`` followed by one.
     """
-    rewrites = []
+    rewrites: list[tuple[int, int, tuple[str, ...]]] = []
     for i in range(len(block) - 1):
         if block.startswith("Mr", i) and _not_letter_or_digit(block, i - 1):
             after = i + 3 if _char(block, i + 2) == "." else i + 2
@@ -410,13 +416,13 @@ def _allowed_letters(block: str) -> re.Pattern[str]:
         )
         if not any(mask[start:end])
     )
-    by_start = {}
+    by_start: dict[int, tuple[int, tuple[str, ...]]] = {}
     last_end = 0
     for start, end, alternatives in rewrites:
         assert start >= last_end, f"overlapping rewrites in {block!r}"
         by_start[start] = (end, alternatives)
         last_end = end
-    pattern = []
+    pattern: list[str] = []
     i = 0
     while i < len(block):
         if i in by_start:
@@ -430,7 +436,7 @@ def _allowed_letters(block: str) -> re.Pattern[str]:
     return re.compile("".join(pattern))
 
 
-def _paragraph(tree: etree._ElementTree) -> etree._Element:
+def _paragraph(tree: LxmlElementTree) -> LxmlElement:
     """Return the only ``p`` element of a generated document."""
     return next(tree.getroot().iter("{http://www.w3.org/1999/xhtml}p"))
 
@@ -497,7 +503,7 @@ def _ordinary_space_errors(block: str) -> list[int]:
     Protected_Elements are a single :data:`PROTECTED_MARK` in ``block``.
     """
     mask = _url_mask(block)
-    errors = []
+    errors: list[int] = []
     for i, char in enumerate(block):
         if char not in XML_WHITESPACE:
             continue
@@ -591,7 +597,7 @@ def _nfc(value: str | None) -> str:
     return unicodedata.normalize("NFC", value or "")
 
 
-def _own_language(element: etree._Element, inherited: str | None) -> str | None:
+def _own_language(element: LxmlElement, inherited: str | None) -> str | None:
     """Return the Element_Language: ``xml:lang``, else ``lang``, else inherited."""
     value = element.get("{http://www.w3.org/XML/1998/namespace}lang")
     if value is None:
@@ -600,9 +606,9 @@ def _own_language(element: etree._Element, inherited: str | None) -> str | None:
 
 
 def _fixed_nodes(
-    element: etree._Element,
+    element: LxmlElement,
     lang: str | None,
-    out: list[tuple[etree._Element, str, str]],
+    out: list[tuple[LxmlElement, str, str]],
 ) -> None:
     """Record the nodes below ``element`` that Property 4 says must not change.
 
@@ -623,12 +629,12 @@ def _fixed_nodes(
             out.append((child, "tail", _nfc(child.tail)))
 
 
-def _protected_text(element: etree._Element) -> str:
+def _protected_text(element: LxmlElement) -> str:
     """Return the raw text and tails inside a Protected_Element, as one ``repr``."""
     return repr([(e.text, None if e is element else e.tail) for e in element.iter()])
 
 
-def _block_roots(element: etree._Element) -> list[etree._Element]:
+def _block_roots(element: LxmlElement) -> list[LxmlElement]:
     """Return the Block_Text roots below ``element`` (topmost mixed elements)."""
     if etree.QName(element).localname in PROTECTED:
         return []
@@ -659,7 +665,7 @@ def check_fixed_text(document: str, *, quotes: bool) -> None:
     """
     tree = parse_markup(document, path=XHTML, ns="typogrify")
     root = tree.getroot()
-    fixed: list[tuple[etree._Element, str, str]] = []
+    fixed: list[tuple[LxmlElement, str, str]] = []
     _fixed_nodes(root, _own_language(root, None), fixed)
     blocks = _block_roots(root)
     tokens = [_url_tokens(_nfc(_block_text(b))) for b in blocks]
@@ -729,14 +735,14 @@ structure_documents = st.lists(
 """Strategy for documents exercising Property 5."""
 
 
-def _shape(node: etree._Element) -> tuple[object, ...]:
+def _shape(node: LxmlElement) -> tuple[object, ...]:
     """Return the structure of ``node``, without text, tails or ``img`` ``alt``.
 
     Elements, attributes, comments and processing instructions, in order.
     """
-    if isinstance(node, etree._Comment):
+    if isinstance(node, LxmlComment):
         return ("comment", node.text)
-    if isinstance(node, etree._ProcessingInstruction):
+    if isinstance(node, LxmlProcessingInstruction):
         return ("pi", node.target, node.text)
     is_img = etree.QName(node).localname == "img"
     attrs = sorted(
@@ -745,7 +751,7 @@ def _shape(node: etree._Element) -> tuple[object, ...]:
     return (node.tag, attrs, [_shape(child) for child in node])
 
 
-def _remove_sup(sup: etree._Element) -> None:
+def _remove_sup(sup: LxmlElement) -> None:
     """Remove an inserted ``sup``, merging its text and tail into the neighbour."""
     content = (sup.text or "") + (sup.tail or "")
     previous, parent = sup.getprevious(), sup.getparent()
@@ -762,7 +768,7 @@ def _assert_nfc(value: str | None) -> None:
     assert unicodedata.is_normalized("NFC", value or ""), repr(value)
 
 
-def check_structure(document: str, *, quotes: bool) -> etree._ElementTree:
+def check_structure(document: str, *, quotes: bool) -> LxmlElementTree:
     """Typogrify ``document`` and check Property 5 on it; return the output tree.
 
     Inserted ``sup`` elements are told from existing ones by identity (the
@@ -818,7 +824,7 @@ def test_structure_example() -> None:
     p = _paragraph(tree)
     assert p.text == "Mémoire\u00a0: «\u202f1"
     # check_structure removed the inserted sup: existing sup, PI, img remain.
-    assert isinstance(p[1], etree._ProcessingInstruction)
+    assert isinstance(p[1], LxmlProcessingInstruction)
     assert p[0].get("class") == "x"
     assert p[2].get("alt") == "ça\u202f?"
     assert "XIX<sup>e</sup>" in typogrify_markup(document, quotes=True)

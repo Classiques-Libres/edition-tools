@@ -196,7 +196,8 @@ def _spans(text: str) -> list[tuple[str, bool]]:
     Returns:
         ``(chunk, is_atomic)`` pairs covering the whole text, in order.
     """
-    spans, pos = [], 0
+    spans: list[tuple[str, bool]] = []
+    pos = 0
     for match in _ATOMIC.finditer(text):
         spans += [(text[pos : match.start()], False), (match.group(), True)]
         pos = match.end()
@@ -214,7 +215,7 @@ def _collapse(text: str, *, lower: bool = False) -> str:
     Returns:
         The collapsed text.
     """
-    out = []
+    out: list[str] = []
     for chunk, atomic in _spans(text):
         plain = chunk if atomic else XML_WS.sub(" ", chunk)
         out.append(plain.lower() if lower and not atomic else plain)

@@ -44,7 +44,7 @@ from edition_tools.lib.semantics.registry import rule_key, rule_set
         (None, None),
     ],
 )
-def test_rule_key(tag, key):
+def test_rule_key(tag: str | None, key: str | None):
     """Primary subtag dispatch is case-insensitive; unknown or blank gives None."""
     assert rule_key(tag) == key
 
@@ -78,7 +78,7 @@ def test_character_classes():
         ("\x01Mme", 1, True),
     ],
 )
-def test_boundary_before(text, start, expected):
+def test_boundary_before(text: str, start: int, expected: bool):
     """A boundary precedes ``text[start]`` at the start or after a non-word char."""
     assert boundary_before(text, start) is expected
 
@@ -93,7 +93,7 @@ def test_boundary_before(text, start, expected):
         ("Mme7", 3, False),
     ],
 )
-def test_boundary_after(text, end, expected):
+def test_boundary_after(text: str, end: int, expected: bool):
     """A boundary follows ``text[:end]`` at the end or before a non-word char."""
     assert boundary_after(text, end) is expected
 
@@ -112,7 +112,7 @@ def test_boundary_after(text, end, expected):
         ("XIV\x00", 3, False),
     ],
 )
-def test_blocked_after(text, end, expected):
+def test_blocked_after(text: str, end: int, expected: bool):
     """A word char, apostrophe or hyphen after the Match rejects it (Req 4.4)."""
     assert blocked_after(text, end) is expected
 
@@ -121,13 +121,13 @@ def test_blocked_after(text, end, expected):
 
 
 @pytest.mark.parametrize("numeral", ["I", "IV", "XIX", "MCMXIV", "MMMMCMXCIX"])
-def test_roman_contains_canonical(numeral):
+def test_roman_contains_canonical(numeral: str):
     """Canonical subtractive numerals of 1..4999 are in ROMAN."""
     assert numeral in ROMAN
 
 
 @pytest.mark.parametrize("numeral", ["IIII", "VX", "IC", "", "iv"])
-def test_roman_rejects_non_canonical(numeral):
+def test_roman_rejects_non_canonical(numeral: str):
     """Non-canonical forms, empty and lowercase strings are not in ROMAN."""
     assert numeral not in ROMAN
 
@@ -238,7 +238,7 @@ _ROM = '<span epub:type="z3998:roman">'
         ("voir t. II. Puis", f"voir <abbr>t.</abbr> {_ROM}II</span>. Puis"),
     ],
 )
-def test_french_rules_wrap(source, expected):
+def test_french_rules_wrap(source: str, expected: str):
     """French rules produce the exact markup of their WHEN clause."""
     changed, markup = _semanticate_fr(source)
     assert markup == expected
@@ -293,7 +293,7 @@ def test_french_rules_wrap(source, expected):
         "5<i> km</i>",
     ],
 )
-def test_french_rules_leave_unchanged(source):
+def test_french_rules_leave_unchanged(source: str):
     """French "leave unchanged" clauses keep the markup and report no change."""
     changed, markup = _semanticate_fr(source)
     assert markup == source
@@ -376,7 +376,7 @@ _ERA = '<abbr epub:type="se:era z3998:initialism">'
         ("and i here", f"and {_ROM}i</span> here"),
     ],
 )
-def test_english_rules_wrap(source, expected):
+def test_english_rules_wrap(source: str, expected: str):
     """English rules produce the exact markup of their WHEN clause."""
     changed, markup = _semanticate_en(source)
     assert markup == expected
@@ -419,7 +419,7 @@ def test_english_rules_wrap(source, expected):
         "V\u2060\u2e3a here",
     ],
 )
-def test_english_rules_leave_unchanged(source):
+def test_english_rules_leave_unchanged(source: str):
     """English "leave unchanged" clauses keep the markup and report no change."""
     changed, markup = _semanticate_en(source)
     assert markup == source

@@ -90,7 +90,7 @@ def _marker_alone_on_line(before: str, after: str) -> bool:
 # Feature: split-file-command, Property 1: Segment round trip
 @settings(max_examples=100, deadline=None)
 @given(st.lists(_SEGMENTS, min_size=1, max_size=50))
-def test_split_round_trips_segments_joined_by_markers(segments):
+def test_split_round_trips_segments_joined_by_markers(segments: list[str]):
     """Joining non-blank segments with markers and splitting gives them back.
 
     **Validates: Requirements 4.1, 4.2, 4.3, 4.9, 8.2**
@@ -139,7 +139,7 @@ def test_consecutive_markers_on_one_line_raise_with_that_line():
 
 
 @pytest.mark.parametrize("eol", ["\n", "\r\n"])
-def test_lone_marker_line_drops_its_line_break(eol):
+def test_lone_marker_line_drops_its_line_break(eol: str):
     """A marker alone on its line is removed with its LF or CRLF line break."""
     text = f"<p>Un</p>{eol}{M}{eol}<p>Deux</p>{eol}"
     assert split_into_chapters(text) == [f"<p>Un</p>{eol}", f"<p>Deux</p>{eol}"]
@@ -152,7 +152,7 @@ def test_no_marker_gives_one_segment_with_whole_text():
 
 
 @pytest.mark.parametrize("text", ["", "  \n\t\r\n"])
-def test_whitespace_only_input_raises_naming_source(text):
+def test_whitespace_only_input_raises_naming_source(text: str):
     """Empty or whitespace-only input without markers raises naming the source."""
     with pytest.raises(SplitFileError, match=r"vide\.html"):
         split_into_chapters(text, source="vide.html")
@@ -172,7 +172,7 @@ def _parse_roman(numeral: str) -> int:
 # Feature: split-file-command, Property 5: Roman numeral round trip
 @settings(max_examples=100, deadline=None)
 @given(st.integers(min_value=1, max_value=3999))
-def test_to_roman_round_trips_through_reference_parser(number):
+def test_to_roman_round_trips_through_reference_parser(number: int):
     """to_roman uses only IVXLCDM and parses back to the same integer.
 
     **Validates: Requirements 5.5, 8.3, 8.6**
@@ -194,7 +194,7 @@ _FORMAT_PIECES = st.lists(
 
 
 @st.composite
-def _plan_inputs(draw):
+def _plan_inputs(draw: st.DrawFn) -> tuple[int, list[str], list[str], str]:
     """Draw (start, segments, pieces, suffix) with start + N - 1 <= 3999."""
     start = draw(st.integers(min_value=1, max_value=3999))
     segments = draw(st.lists(st.text(max_size=10), max_size=min(20, 4000 - start)))
@@ -206,7 +206,9 @@ def _plan_inputs(draw):
 # Feature: split-file-command, Property 3: Numbering and filename formatting
 @settings(max_examples=100, deadline=None)
 @given(_plan_inputs())
-def test_plan_chapters_numbers_in_order_and_formats_filenames(inputs):
+def test_plan_chapters_numbers_in_order_and_formats_filenames(
+    inputs: tuple[int, list[str], list[str], str],
+):
     """Numbers run from start by 1, and every %n becomes the decimal number.
 
     **Validates: Requirements 5.1, 5.2, 8.6**
@@ -225,9 +227,15 @@ def test_plan_chapters_numbers_in_order_and_formats_filenames(inputs):
 # --- Language in rendered chapters (Req 3.1) ---
 
 _ASCII_LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+
+def _language_tag(primary: str, subtags: list[str]) -> str:
+    return "-".join([primary, *subtags])
+
+
 # Mixed-case primary subtag plus optional subtags (region, script, variant...).
 _LANGUAGE_TAGS = st.builds(
-    lambda primary, subtags: "-".join([primary, *subtags]),
+    _language_tag,
     st.text(st.sampled_from(_ASCII_LETTERS), min_size=2, max_size=3),
     st.lists(
         st.text(st.sampled_from(_ASCII_LETTERS + "0123456789"), min_size=1, max_size=8),
@@ -242,7 +250,7 @@ _SIMPLE_SEGMENTS = st.text(min_size=1, max_size=20).filter(
 # Feature: split-file-command, Property 2: Language used verbatim in every chapter
 @settings(max_examples=100, deadline=None)
 @given(_LANGUAGE_TAGS, st.lists(_SIMPLE_SEGMENTS, min_size=1, max_size=10))
-def test_rendered_chapters_carry_language_tag_verbatim(tag, segments):
+def test_rendered_chapters_carry_language_tag_verbatim(tag: str, segments: list[str]):
     """Every chapter rendered with the packaged template carries the exact tag.
 
     **Validates: Requirements 3.1, 8.6**
@@ -272,7 +280,7 @@ _PLACEHOLDER_TEXTS = (
 # Feature: split-file-command, Property 4: Single-pass rendering preserves chapter text
 @settings(max_examples=100, deadline=None)
 @given(_PLACEHOLDER_TEXTS)
-def test_render_chapter_keeps_placeholder_like_text_unchanged(text):
+def test_render_chapter_keeps_placeholder_like_text_unchanged(text: str):
     """Placeholder-like tokens in the chapter text survive rendering verbatim.
 
     **Validates: Requirements 5.3, 5.7, 5.8, 8.4, 8.6**
@@ -309,7 +317,7 @@ def test_render_chapter_keeps_unknown_placeholder():
     ("number", "numeral"),
     [(1, "I"), (4, "IV"), (9, "IX"), (1994, "MCMXCIV"), (3999, "MMMCMXCIX")],
 )
-def test_to_roman_known_values(number, numeral):
+def test_to_roman_known_values(number: int, numeral: str):
     """Standard subtractive numerals for reference values."""
     assert to_roman(number) == numeral
 
@@ -320,7 +328,7 @@ def test_to_roman_accepts_4999():
 
 
 @pytest.mark.parametrize("number", [0, 5000])
-def test_to_roman_out_of_range_raises_naming_number(number):
+def test_to_roman_out_of_range_raises_naming_number(number: int):
     """Numbers outside 1..4999 raise, naming the number."""
     with pytest.raises(SplitFileError, match=str(number)):
         to_roman(number)
@@ -356,7 +364,7 @@ def test_plan_chapters_past_3999_raises_naming_4000():
         ("", None),
     ],
 )
-def test_detect_language(text, expected):
+def test_detect_language(text: str, expected: str | None):
     """Root xml:lang wins over lang; malformed or child values are ignored."""
     assert detect_language(text) == expected
 
@@ -375,12 +383,12 @@ def _snapshot(directory: Path) -> dict[str, bytes]:
     }
 
 
-def _fail_on_call(monkeypatch, call: int) -> None:
+def _fail_on_call(monkeypatch: pytest.MonkeyPatch, call: int) -> None:
     """Make ``Path.write_bytes`` raise ``OSError`` on its ``call``-th invocation."""
     original = Path.write_bytes
-    calls = []
+    calls: list[Path] = []
 
-    def write_bytes(self, data):
+    def write_bytes(self: Path, data: bytes) -> int:
         calls.append(self)
         if len(calls) == call:
             raise OSError(errno.EIO, "simulated I/O error")
@@ -389,7 +397,7 @@ def _fail_on_call(monkeypatch, call: int) -> None:
     monkeypatch.setattr(Path, "write_bytes", write_bytes)
 
 
-def test_write_chapters_writes_utf8_lf_without_bom(tmp_path):
+def test_write_chapters_writes_utf8_lf_without_bom(tmp_path: Path):
     """CRLF and lone CR become LF; the files are UTF-8 with no BOM (Req 6.1)."""
     rendered = [("a.xhtml", "<p>é</p>\r\n<p>«»</p>\r"), ("b.xhtml", "x\ry\r\nz")]
     paths = write_chapters(tmp_path, rendered, force=False)
@@ -403,14 +411,14 @@ def test_write_chapters_writes_utf8_lf_without_bom(tmp_path):
         assert not data.startswith(b"\xef\xbb\xbf")
 
 
-def test_write_chapters_creates_nested_output_dir(tmp_path):
+def test_write_chapters_creates_nested_output_dir(tmp_path: Path):
     """Missing output directories are created with their parents (Req 6.2)."""
     out = tmp_path / "a" / "b" / "c"
     write_chapters(out, _RENDERED, force=False)
     assert sorted(_snapshot(out)) == ["chapter-1.xhtml", "chapter-2.xhtml"]
 
 
-def test_write_chapters_output_dir_is_a_file_raises(tmp_path):
+def test_write_chapters_output_dir_is_a_file_raises(tmp_path: Path):
     """An output path that is a regular file raises, naming it (Req 6.3)."""
     out = tmp_path / "out"
     out.write_bytes(b"not a dir")
@@ -419,7 +427,7 @@ def test_write_chapters_output_dir_is_a_file_raises(tmp_path):
     assert _snapshot(tmp_path) == {"out": b"not a dir"}
 
 
-def test_write_chapters_existing_target_without_force_changes_nothing(tmp_path):
+def test_write_chapters_existing_target_without_force_changes_nothing(tmp_path: Path):
     """Without force, the first existing target in chapter order is named (Req 6.4)."""
     (tmp_path / "chapter-2.xhtml").write_bytes(b"old 2")
     (tmp_path / "chapter-3.xhtml").write_bytes(b"old 3")
@@ -434,7 +442,7 @@ def test_write_chapters_existing_target_without_force_changes_nothing(tmp_path):
     assert _snapshot(tmp_path) == before
 
 
-def test_write_chapters_force_overwrites_and_leaves_no_backup(tmp_path):
+def test_write_chapters_force_overwrites_and_leaves_no_backup(tmp_path: Path):
     """With force, existing targets are overwritten and backups removed (Req 6.5)."""
     (tmp_path / "chapter-1.xhtml").write_bytes(b"old")
     write_chapters(tmp_path, _RENDERED, force=True)
@@ -445,7 +453,7 @@ def test_write_chapters_force_overwrites_and_leaves_no_backup(tmp_path):
 
 
 @pytest.mark.parametrize("force", [False, True])
-def test_write_chapters_rejects_source_as_target(tmp_path, force):
+def test_write_chapters_rejects_source_as_target(tmp_path: Path, force: bool):
     """The source file is never a target, with or without force (Req 6.11)."""
     source = tmp_path / "chapter-2.xhtml"
     source.write_bytes(b"source")
@@ -454,7 +462,9 @@ def test_write_chapters_rejects_source_as_target(tmp_path, force):
     assert _snapshot(tmp_path) == {"chapter-2.xhtml": b"source"}
 
 
-def test_write_failure_removes_created_files_and_new_dir(tmp_path, monkeypatch):
+def test_write_failure_removes_created_files_and_new_dir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
     """A failed write removes the files and directory created this run (Req 6.8)."""
     out = tmp_path / "out"
     _fail_on_call(monkeypatch, 2)
@@ -465,7 +475,9 @@ def test_write_failure_removes_created_files_and_new_dir(tmp_path, monkeypatch):
     assert not out.exists()
 
 
-def test_write_failure_with_force_restores_backups(tmp_path, monkeypatch):
+def test_write_failure_with_force_restores_backups(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
     """A failed forced write restores the overwritten files (Req 6.8)."""
     (tmp_path / "chapter-1.xhtml").write_bytes(b"old 1")
     (tmp_path / "keep.txt").write_bytes(b"keep")
@@ -479,14 +491,19 @@ def test_write_failure_with_force_restores_backups(tmp_path, monkeypatch):
     assert _snapshot(tmp_path) == before
 
 
-def test_write_failure_reports_unrestorable_backup(tmp_path, monkeypatch):
+def test_write_failure_reports_unrestorable_backup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
     """A backup that cannot be moved back is named in the error (Req 6.9)."""
     target = tmp_path / "chapter-1.xhtml"
     target.write_bytes(b"old 1")
     _fail_on_call(monkeypatch, 2)
     original_replace = os.replace
 
-    def replace(src, dst):
+    def replace(
+        src: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+        dst: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+    ):
         if str(src).endswith(".split-file-backup"):
             raise OSError(errno.EACCES, "simulated restore error")
         return original_replace(src, dst)

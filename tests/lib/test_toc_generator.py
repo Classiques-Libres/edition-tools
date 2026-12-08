@@ -8,18 +8,38 @@ import re
 import tempfile
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Literal
+from typing import Literal, TypedDict, Unpack, cast
 from urllib.parse import quote
 
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.lib import toc_generator as tg
 from edition_tools.lib.errors import BuildError
 from edition_tools.lib.opf_project import Project, load_project
-from edition_tools.lib.toc_generator import _OL, _toc_list
+from edition_tools.lib.spine_generator import SpineFile
+from edition_tools.lib.toc_generator import _OL, _toc_list  # pyright: ignore[reportPrivateUsage]
+
+
+class ProjectOptions(TypedDict, total=False):
+    """Optional arguments for the project-building helper."""
+
+    spine: list[str] | None
+    language: str | None
+    toc: str | None
+    nav: bool
+    has_spine: bool
+
+
+type TestFile = tuple[Path, LxmlElement, LxmlElement, SpineFile | None]
+type BlockSpec = tuple[int, bool, int | None]
+type FileSpec = tuple[str, bool, list[BlockSpec]]
+type Parts = list[tuple[str, str]]
+type Kid = tuple[str, Parts | tuple[Parts, Parts], str | None]
+type Heading = tuple[str, list[str], Parts, list[Kid]]
 
 _NSDECL = (
     'xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"'
@@ -52,7 +72,7 @@ def _make(
     toc: str | None = _TOC,
     nav: bool = True,
     has_spine: bool = True,
-):
+) -> Project:
     """Write a small project and return ``(project, spine)`` as the command does.
 
     A ``None`` file is listed in the manifest but not written.
@@ -93,7 +113,11 @@ def _make(
     return project
 
 
-def _gen(tmp_path: Path, files: Mapping[str, str | bytes | None], **kwargs):
+def _gen(
+    tmp_path: Path,
+    files: Mapping[str, str | bytes | None],
+    **kwargs: Unpack[ProjectOptions],
+) -> tuple[list[tg.TocItem], list[tg.Landmark]]:
     """Run ``load_spine`` then ``generate_toc`` on a small project."""
     project = _make(tmp_path, files, **kwargs)
     return tg.generate_toc(project, tg.load_spine(project), _STRINGS)
@@ -413,7 +437,7 @@ def test_href_with_and_without_id(tmp_path: Path) -> None:
 # --- Landmarks (Req 13) ---
 
 
-def _file(name: str, body_attrs: str, inner: str, title: str = "T"):
+def _file(name: str, body_attrs: str, inner: str, title: str = "T") -> TestFile:
     """Return a ``(path, root, body, None)`` tuple for a small XHTML file."""
     root = etree.fromstring(
         '<html xmlns="http://www.w3.org/1999/xhtml"'
@@ -423,7 +447,7 @@ def _file(name: str, body_attrs: str, inner: str, title: str = "T"):
     return Path("/p/src/epub/text") / name, root, root[1], None
 
 
-def _run(files):
+def _run(files: list[TestFile]) -> list[tg.Landmark]:
     """Run the landmarks pass on ``files``."""
     opf = (
         '<package xmlns="http://www.idpf.org/2007/opf"'
@@ -437,7 +461,7 @@ def _run(files):
         Path("/p/src/epub"),
     )
     toc = Path("/p/src/epub/toc.xhtml")
-    return tg._landmarks(project, files, toc, {"title-titlepage": "Page de titre"})
+    return tg._landmarks(project, files, toc, {"title-titlepage": "Page de titre"})  # pyright: ignore[reportPrivateUsage]
 
 
 def test_landmarks_selection_and_order() -> None:
@@ -513,8 +537,8 @@ def _section(inner: str, ident: str, parent: str | None, kind: str = "chapter") 
 
 
 def _build_property_case(
-    half: bool, spec: list[tuple[str, bool, list[tuple[int, bool, int | None]]]]
-):
+    half: bool, spec: list[FileSpec]
+) -> tuple[dict[str, str], list[tuple[str, str | None, int, bool]], bool]:
     """Build files and the expected ``(file, id, level)`` list, by the spec's rules."""
     files: dict[str, str] = {}
     expected: list[tuple[str, str | None, int, bool]] = []
@@ -537,7 +561,8 @@ def _build_property_case(
             continue
         if headless:
             blocks = [(1, False, blocks[0][2])]
-        inner, file_items = "", []
+        inner = ""
+        file_items: list[tuple[str, int]] = []
         for b, (depth, hgroup, pick) in enumerate(blocks):
             ident = f"i{n}x{b}"
             hgroup = hgroup and not headless
@@ -573,7 +598,7 @@ def _build_property_case(
 
 @settings(max_examples=100, deadline=None)
 @given(half=st.booleans(), spec=st.lists(_FILE, min_size=1, max_size=4))
-def test_property_toc_items_and_nesting(half, spec) -> None:
+def test_property_toc_items_and_nesting(half: bool, spec: list[FileSpec]) -> None:
     """Property 14: item order, levels, hrefs and ol/li nesting depth."""
     # Feature: build-commands, Property 14: ToC item extraction and nesting
     # Validates: Requirements 10.4, 10.5, 10.8, 12.1, 12.2, 12.3, 12.4
@@ -599,13 +624,13 @@ def test_property_toc_items_and_nesting(half, spec) -> None:
 _ROMAN_OK = ["I", "IV", "XII", "MCM", "XLIX"]
 _ROMAN_BAD = ["ABC", "IIII", "VX"]
 _WORDS = ["abc", "é", "Un", "1", " ", "\n", "  ", "« »"]
-_TEXT_PART = st.one_of(
+_TEXT_PART: st.SearchStrategy[tuple[str, str]] = st.one_of(
     st.sampled_from(_WORDS).map(lambda w: ("t", w)),
     st.just(("br", "")),
     st.just(("note", "")),
 )
-_PARTS = st.lists(_TEXT_PART, min_size=1, max_size=4)
-_EXTRAS = st.lists(
+_PARTS = cast(st.SearchStrategy[Parts], st.lists(_TEXT_PART, min_size=1, max_size=4))
+_EXTRAS: st.SearchStrategy[Parts] = st.lists(
     st.one_of(
         st.just(("br", "")),
         st.just(("note", "")),
@@ -614,14 +639,20 @@ _EXTRAS = st.lists(
     ),
     max_size=3,
 )
+
+
+def _roman_parts(lead: Parts, numeral: str, tail: Parts) -> Parts:
+    return [*lead, ("t", numeral), *tail]
+
+
 _ROMAN_PARTS = st.builds(
-    lambda lead, numeral, tail: [*lead, ("t", numeral), *tail],
+    _roman_parts,
     _EXTRAS,
     st.sampled_from(_ROMAN_OK + _ROMAN_BAD),
     _EXTRAS,
 )
 _LANG = st.sampled_from([None, "en", "la"])
-_KID = st.one_of(
+_KID: st.SearchStrategy[Kid] = st.one_of(
     st.tuples(
         st.sampled_from(["plain", "subtitle", "title", "ordinal", "other"]),
         _PARTS,
@@ -631,7 +662,7 @@ _KID = st.one_of(
     st.tuples(st.just("label"), st.tuples(_PARTS, _PARTS), _LANG),
     st.tuples(st.just("skip"), _PARTS, _LANG),
 )
-_HEADING_TOKENS = st.sampled_from(
+_HEADING_TOKENS: st.SearchStrategy[list[str]] = st.sampled_from(
     [
         [],
         ["other"],
@@ -659,9 +690,9 @@ _KID_TYPE = {
 }
 
 
-def _p15_render(parts) -> str:
+def _p15_render(parts: Parts) -> str:
     """Serialize text parts as markup (text, ``br``, ``noteref`` link)."""
-    out = []
+    out: list[str] = []
     for kind, value in parts:
         if kind == "t":
             out.append(value)
@@ -672,13 +703,13 @@ def _p15_render(parts) -> str:
     return "".join(out)
 
 
-def _p15_ref_text(parts) -> str:
+def _p15_ref_text(parts: Parts) -> str:
     """Oracle: text without noteref, ``br`` as a space, spaces collapsed."""
     raw = "".join(v if k == "t" else " " if k == "br" else "" for k, v in parts)
     return re.sub(r"[ \t\r\n]+", " ", raw).strip(" ")
 
 
-def _p15_ref_roman(parts) -> str:
+def _p15_ref_roman(parts: Parts) -> str:
     """Oracle: the numeral text, which must belong to the canonical set."""
     text = _p15_ref_text(parts)
     if text not in tg.ROMAN:
@@ -686,7 +717,7 @@ def _p15_ref_roman(parts) -> str:
     return text
 
 
-def _p15_xml(name, tokens, parts, kids) -> str:
+def _p15_xml(name: str, tokens: list[str], parts: Parts, kids: list[Kid]) -> str:
     """Serialize one heading with its children."""
     attr = f' epub:type="{" ".join(tokens)}"' if tokens else ""
     inner = [_p15_render(parts)]
@@ -696,18 +727,22 @@ def _p15_xml(name, tokens, parts, kids) -> str:
         if kind == "skip":
             inner.append(f'<div epub:type="title"{lang}/>')
         elif kind == "label":
+            assert isinstance(kparts, tuple)
             label, number = kparts
             inner.append(
                 f'<{tag}{lang}><span epub:type="se:label">{_p15_render(label)}</span> '
                 f'<span epub:type="z3998:ordinal">{_p15_render(number)}</span></{tag}>'
             )
         else:
+            assert isinstance(kparts, list)
             kattr = f' epub:type="{_KID_TYPE[kind]}"' if kind in _KID_TYPE else ""
             inner.append(f"<{tag}{kattr}{lang}>{_p15_render(kparts)}</{tag}>")
     return f"<{name}{attr}>{''.join(inner)}</{name}>"
 
 
-def _p15_reference(name, tokens, parts, kids):
+def _p15_reference(
+    name: str, tokens: list[str], parts: Parts, kids: list[Kid]
+) -> tuple[str, str | None, str | None, bool, str | None] | None:
     """Oracle: Requirement 11.1 to 11.10 as a tuple, or None for a Build_Error."""
     try:
         if "z3998:roman" in tokens:
@@ -729,22 +764,27 @@ def _p15_reference(name, tokens, parts, kids):
                 break
             seen += 1
             if kind == "label":
+                assert isinstance(kparts, tuple)
                 if not title:
                     title = _p15_ref_text([*kparts[0], ("t", " "), *kparts[1]])
                     ordinal = True
             elif kind == "subtitle" or (
                 kind == "title" and (title or roman or ordinal)
             ):
+                assert isinstance(kparts, list)
                 subtitle = _p15_ref_text(kparts)
                 if roman or ordinal:
                     lang = klang or lang
             elif kind == "roman":
+                assert isinstance(kparts, list)
                 roman = _p15_ref_roman(kparts)
                 title = title or roman
             elif kind == "ordinal":
+                assert isinstance(kparts, list)
                 if not title:
                     title, ordinal = _p15_ref_text(kparts), True
             elif kind == "title":
+                assert isinstance(kparts, list)
                 title = _p15_ref_text(kparts)
                 lang = lang or klang
         if not seen and name != "hgroup":
@@ -758,7 +798,7 @@ def _p15_reference(name, tokens, parts, kids):
 
 @settings(max_examples=200, deadline=None)
 @given(heading=_HEADING)
-def test_property_entry_text_extraction(heading) -> None:
+def test_property_entry_text_extraction(heading: Heading) -> None:
     """Property 15: ``_entry_text`` matches a reference implementation."""
     # Feature: build-commands, Property 15: ToC entry text extraction
     # Validates: Requirements 11.1-11.10
@@ -774,9 +814,9 @@ def test_property_entry_text_extraction(heading) -> None:
     expected = _p15_reference(*heading)
     if expected is None:
         with pytest.raises(BuildError, match=r"chap-1\.xhtml"):
-            tg._entry_text(element, path)
+            tg._entry_text(element, path)  # pyright: ignore[reportPrivateUsage]
         return
-    entry = tg._entry_text(element, path)
+    entry = tg._entry_text(element, path)  # pyright: ignore[reportPrivateUsage]
     assert (
         entry.title,
         entry.subtitle,
@@ -810,12 +850,16 @@ _LM_FILE = st.tuples(_LM_KIND, st.sampled_from(_LM_TITLES), st.booleans())
         lambda s: sum(1 for (k, _e, _f), _t, _l in s if k == "title") <= 1
     )
 )
-def test_property_landmark_selection(spec) -> None:
+def test_property_landmark_selection(
+    spec: list[tuple[tuple[str, str, bool], str, bool]],
+) -> None:
     """Property 16: title page, first body matter, qualifying back matter only."""
     # Feature: build-commands, Property 16: Landmark selection
     # Validates: Requirements 13.1, 13.2, 13.3, 13.4, 13.5, 13.6
-    files = []
-    titlepages, bodies, backs = [], [], []
+    files: list[TestFile] = []
+    titlepages: list[tuple[str, str, str]] = []
+    bodies: list[tuple[str, str, str]] = []
+    backs: list[tuple[str, str, str]] = []
     for index, ((kind, extra, flip), title, lead) in enumerate(spec):
         name = f"f{index}.xhtml"
         body_attrs, section_type = "", kind

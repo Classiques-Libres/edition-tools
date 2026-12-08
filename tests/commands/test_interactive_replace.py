@@ -35,7 +35,7 @@ PROMPT = "[y] yes, [n] no, [a] all, [r] reject rest, [q] save and quit? "
 INVALID = "please answer y, n, a, r or q."
 OLD_NS = 1_000_000_000_000_000_000
 BOM = b"\xef\xbb\xbf"
-LOGGERS = (module._logger.name, interactive_replacer._logger.name, batch._logger.name)
+LOGGERS = (module._logger.name, interactive_replacer._logger.name, batch._logger.name)  # pyright: ignore[reportPrivateUsage]
 
 
 @dataclass
@@ -88,7 +88,7 @@ def run(
 
 def _files(root: Path, contents: dict[str, bytes]) -> dict[Path, bytes]:
     """Write ``contents`` under ``root`` (resolved) with an old mtime; return them."""
-    written = {}
+    written: dict[Path, bytes] = {}
     for name, data in contents.items():
         path = root.resolve() / name
         path.parent.mkdir(parents=True, exist_ok=True)

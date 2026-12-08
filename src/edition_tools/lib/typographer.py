@@ -18,6 +18,8 @@ from pathlib import Path
 from typing import Literal
 
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib.cleaner import is_mixed
@@ -44,12 +46,12 @@ _XML_WHITESPACE = " \t\r\n"
 NodeKind = Literal["text", "tail"]
 
 
-def is_protected(element: etree._Element) -> bool:
+def is_protected(element: LxmlElement) -> bool:
     """Tell whether an element is a Protected_Element root."""
     return localname(element) in PROTECTED
 
 
-def language(element: etree._Element, inherited: str | None) -> str | None:
+def language(element: LxmlElement, inherited: str | None) -> str | None:
     """Return the Element_Language: own ``xml:lang``, else own ``lang``, else inherited.
 
     An empty or blank value is kept as is; ``registry.rule_key`` maps it to None,
@@ -62,7 +64,7 @@ def language(element: etree._Element, inherited: str | None) -> str | None:
 
 
 def root_language(
-    root: etree._Element, path: Path, *, ns: str = "typogrify"
+    root: LxmlElement, path: Path, *, ns: str = "typogrify"
 ) -> str | None:
     """Return the root's Element_Language, or None (after a warning) if it has none.
 
@@ -103,9 +105,9 @@ Part = tuple[str, int, str | None]
 
 
 def _collect(
-    element: etree._Element,
+    element: LxmlElement,
     lang: str | None,
-    nodes: list[tuple[etree._Element, NodeKind]],
+    nodes: list[tuple[LxmlElement, NodeKind]],
     parts: list[Part],
 ) -> None:
     r"""Append the text and tail nodes below ``element`` to ``nodes``/``parts``.
@@ -145,13 +147,13 @@ class Block:
         text: The tracked characters (owner, language key, ``sup`` per character).
     """
 
-    nodes: list[tuple[etree._Element, NodeKind]]
+    nodes: list[tuple[LxmlElement, NodeKind]]
     originals: list[str | None]
     spans: list[tuple[int, int]]
     text: TrackedText
 
 
-def collect_block(element: etree._Element, lang: str | None) -> Block:
+def collect_block(element: LxmlElement, lang: str | None) -> Block:
     """Collect the Block_Text rooted at a Mixed_Content_Element.
 
     Args:
@@ -161,7 +163,7 @@ def collect_block(element: etree._Element, lang: str | None) -> Block:
     Returns:
         The Block with its nodes, original values, spans and ``TrackedText``.
     """
-    nodes: list[tuple[etree._Element, NodeKind]] = []
+    nodes: list[tuple[LxmlElement, NodeKind]] = []
     parts: list[Part] = []
     _collect(element, lang, nodes, parts)
     spans: list[tuple[int, int]] = []
@@ -221,7 +223,7 @@ def _write_back(block: Block, text: TrackedText) -> bool:
                 raise ValueError("A tail node must have a parent")
             index = parent.index(element) + 1
         # Runs alternate: each sup run is followed by at most one plain run.
-        new: etree._Element | None = None
+        new: LxmlElement | None = None
         for value, sup in runs:
             if sup:
                 new = parent.makeelement(sup_tag)
@@ -237,7 +239,7 @@ def _write_back(block: Block, text: TrackedText) -> bool:
 
 
 def _process_block(
-    element: etree._Element, lang: str | None, *, path: Path, quotes: bool
+    element: LxmlElement, lang: str | None, *, path: Path, quotes: bool
 ) -> bool:
     """Typogrify the Block_Text rooted at a Mixed_Content_Element.
 
@@ -264,11 +266,11 @@ def _process_block(
 
 
 def walk_blocks(
-    element: etree._Element,
+    element: LxmlElement,
     inherited: str | None,
-    action: Callable[[etree._Element, str | None], bool],
+    action: Callable[[LxmlElement, str | None], bool],
     *,
-    skip: Callable[[etree._Element], bool] = is_protected,
+    skip: Callable[[LxmlElement], bool] = is_protected,
 ) -> bool:
     """Find the Block_Text roots below ``element`` and run ``action`` on each.
 
@@ -291,7 +293,7 @@ def walk_blocks(
     return changed
 
 
-def _typogrify_alts(root: etree._Element, *, quotes: bool) -> bool:
+def _typogrify_alts(root: LxmlElement, *, quotes: bool) -> bool:
     """Apply the Rule_Set of each ``img`` element's language to its ``alt`` (Req 3.5).
 
     An ``img`` below a Protected_Element is skipped. Rules run without ``sup``
@@ -323,7 +325,7 @@ def _typogrify_alts(root: etree._Element, *, quotes: bool) -> bool:
     return changed
 
 
-def typogrify_tree(tree: etree._ElementTree, *, path: Path, quotes: bool) -> bool:
+def typogrify_tree(tree: LxmlElementTree, *, path: Path, quotes: bool) -> bool:
     """Typogrify a parsed XHTML document in place.
 
     Args:

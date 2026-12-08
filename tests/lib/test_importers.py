@@ -62,9 +62,11 @@ def test_bodyless_html_falls_back_to_plain_text(
 def test_wikibooks_bodyless_html_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
     """An HTML document without a body becomes a user-facing importer error."""
     data = {"parse": {"text": "<html><head><title>Title</title></head></html>"}}
-    monkeypatch.setattr(
-        http_client, "fetch", lambda *_args, **_kwargs: json.dumps(data).encode()
-    )
+
+    def fake(*_args: object, **_kwargs: object) -> bytes:
+        return json.dumps(data).encode()
+
+    monkeypatch.setattr(http_client, "fetch", fake)
     with pytest.raises(ImporterError, match="HTML document has no body"):
         w.import_wikibooks("https://fr.wikibooks.org/wiki/A")
 
@@ -260,6 +262,10 @@ def test_wikibooks_fetch_errors(monkeypatch: pytest.MonkeyPatch, error: str) -> 
 def test_wikibooks_empty_content(monkeypatch: pytest.MonkeyPatch) -> None:
     """A page with no usable content raises ImporterError."""
     data = json.dumps({"parse": {"text": ""}}).encode()
-    monkeypatch.setattr(http_client, "fetch", lambda url, **_: data)
+
+    def fake(_url: str, **_kwargs: object) -> bytes:
+        return data
+
+    monkeypatch.setattr(http_client, "fetch", fake)
     with pytest.raises(ImporterError):
         w.import_wikibooks("https://fr.wikibooks.org/wiki/A")

@@ -21,6 +21,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib.cleaner import parse_markup
@@ -75,7 +77,7 @@ class TocItem:
 
     level: int
     href: str
-    entry: etree._Element
+    entry: LxmlElement
 
 
 @dataclass(frozen=True)
@@ -113,7 +115,7 @@ class Landmark:
     title: str
 
 
-def _text_of(element: etree._Element) -> str:
+def _text_of(element: LxmlElement) -> str:
     """Return the element text: no noteref, ``br`` as space, spaces collapsed."""
     work = copy.deepcopy(element)
     strip_noterefs(work)
@@ -124,7 +126,7 @@ def _text_of(element: etree._Element) -> str:
     return XML_WS.sub(" ", str(work.xpath("string()"))).strip(" ")
 
 
-def _roman_of(element: etree._Element, path: Path) -> str:
+def _roman_of(element: LxmlElement, path: Path) -> str:
     """Return the Roman numeral of an element (Req 11.1), checked (Req 11.2)."""
     text = _text_of(element)
     if text not in ROMAN:
@@ -132,13 +134,13 @@ def _roman_of(element: etree._Element, path: Path) -> str:
     return text
 
 
-def _has_ordinal_label(element: etree._Element) -> bool:
+def _has_ordinal_label(element: LxmlElement) -> bool:
     """Tell whether an element has ``se:label`` and ``z3998:ordinal`` (Req 11.6)."""
     tokens = [tok for e in element.iterdescendants() for tok in epub_types(e)]
     return "se:label" in tokens and "z3998:ordinal" in tokens
 
 
-def _entry_from_children(heading: etree._Element, path: Path) -> EntryText | None:
+def _entry_from_children(heading: LxmlElement, path: Path) -> EntryText | None:
     """Parse the title parts out of the children of a heading or ``hgroup``.
 
     Returns:
@@ -176,7 +178,7 @@ def _entry_from_children(heading: etree._Element, path: Path) -> EntryText | Non
     return EntryText(title, subtitle or None, roman, ordinal, lang)
 
 
-def _entry_text(heading: etree._Element, path: Path) -> EntryText:
+def _entry_text(heading: LxmlElement, path: Path) -> EntryText:
     """Build the :class:`EntryText` of a heading (Req 11.1 to 11.10).
 
     Args:
@@ -205,7 +207,7 @@ def _entry_text(heading: etree._Element, path: Path) -> EntryText:
     return entry
 
 
-def _append_text(a: etree._Element, text: str) -> None:
+def _append_text(a: LxmlElement, text: str) -> None:
     """Append text at the end of an element's content."""
     if len(a):
         a[-1].tail = (a[-1].tail or "") + text
@@ -213,7 +215,7 @@ def _append_text(a: etree._Element, text: str) -> None:
         a.text = (a.text or "") + text
 
 
-def _add_subtitle(a: etree._Element, glue: str, entry: EntryText) -> None:
+def _add_subtitle(a: LxmlElement, glue: str, entry: EntryText) -> None:
     """Append the separator and the subtitle, in a language span if any (11.12)."""
     _append_text(a, glue)
     if entry.lang:
@@ -226,7 +228,7 @@ def _add_subtitle(a: etree._Element, glue: str, entry: EntryText) -> None:
 
 def _render(
     entry: EntryText, sep: str, *, expanded: bool, epigraph: re.Pattern[str] | None
-) -> etree._Element:
+) -> LxmlElement:
     """Write the ``a`` element of a Toc_Item (Req 11.11, 11.12, 11.16).
 
     Args:
@@ -268,7 +270,7 @@ def _render(
     return a
 
 
-def _read(path: Path) -> etree._ElementTree:
+def _read(path: Path) -> LxmlElementTree:
     """Read and parse a file, raising :class:`BuildError` naming it (Req 10.10)."""
     try:
         text, _data = read_text(path, ns=_NS)
@@ -277,7 +279,7 @@ def _read(path: Path) -> etree._ElementTree:
         raise BuildError(str(error)) from error
 
 
-def load_spine(project: Project) -> list[tuple[Path, etree._ElementTree]]:
+def load_spine(project: Project) -> list[tuple[Path, LxmlElementTree]]:
     """Read the Spine_Files in spine order, without the Toc_File (Req 10.1, 10.10).
 
     Args:
@@ -292,7 +294,7 @@ def load_spine(project: Project) -> list[tuple[Path, etree._ElementTree]]:
     """
     files = spine_files(project, ns=_NS)
     toc = toc_path(project, ns=_NS)
-    result = []
+    result: list[tuple[Path, LxmlElementTree]] = []
     for _idref, path in files:
         if path == toc:
             continue
@@ -328,24 +330,24 @@ def _check_toc_file(path: Path) -> None:
         )
 
 
-def _body(root: etree._Element) -> etree._Element | None:
+def _body(root: LxmlElement) -> LxmlElement | None:
     """Return the ``body`` child of the root, or None."""
     return next((c for c in children(root) if localname(c) == "body"), None)
 
 
-def _ancestor_sections(element: etree._Element) -> list[etree._Element]:
+def _ancestor_sections(element: LxmlElement) -> list[LxmlElement]:
     """Return the section and article ancestors, nearest first."""
     return [a for a in element.iterancestors() if localname(a) in _SECTIONS]
 
 
-def _fallback_anchor(body: etree._Element) -> etree._Element | None:
+def _fallback_anchor(body: LxmlElement) -> LxmlElement | None:
     """Return the first ``p``, ``header`` or ``img`` of the body (Req 10.5, 10.6)."""
     return next(
         (e for e in body.iter() if localname(e) in {"p", "header", "img"}), None
     )
 
 
-def _title_text(root: etree._Element) -> str:
+def _title_text(root: LxmlElement) -> str:
     """Return the text of the Title_Element, or "" (Req 10.7)."""
     head = next((c for c in children(root) if localname(c) == "head"), None)
     if head is None:
@@ -354,7 +356,7 @@ def _title_text(root: etree._Element) -> str:
     return _text_of(title) if title is not None else ""
 
 
-def _headings(body: etree._Element) -> list[etree._Element]:
+def _headings(body: LxmlElement) -> list[LxmlElement]:
     """Return the headings that are not under an ``hgroup`` (Req 10.4)."""
     return [
         h
@@ -364,7 +366,7 @@ def _headings(body: etree._Element) -> list[etree._Element]:
     ]
 
 
-def _has_half_title(body: etree._Element) -> bool:
+def _has_half_title(body: LxmlElement) -> bool:
     """Tell whether a ``halftitlepage`` section is under ``frontmatter``."""
     return any(
         "halftitlepage" in epub_types(s)
@@ -385,7 +387,7 @@ _BACK_KINDS = frozenset({"loi", "endnotes", "bibliography", "glossary", "index"}
 
 def _landmarks(
     project: Project,
-    files: list[tuple[Path, etree._Element, etree._Element, SpineFile | None]],
+    files: list[tuple[Path, LxmlElement, LxmlElement, SpineFile | None]],
     toc: Path,
     strings: dict[str, str],
 ) -> list[Landmark]:
@@ -446,14 +448,14 @@ def _landmarks(
 
 
 def _collect_files(
-    spine: list[tuple[Path, etree._ElementTree]], toc: Path
-) -> list[tuple[Path, etree._Element, etree._Element, SpineFile | None]]:
+    spine: list[tuple[Path, LxmlElementTree]], toc: Path
+) -> list[tuple[Path, LxmlElement, LxmlElement, SpineFile | None]]:
     """Return ``(path, root, body, scan)`` of each Spine_File but the Toc_File.
 
     Raises:
         BuildError: A Spine_File has no ``body``.
     """
-    files = []
+    files: list[tuple[Path, LxmlElement, LxmlElement, SpineFile | None]] = []
     for path, tree in spine:
         if path == toc:
             continue
@@ -466,8 +468,8 @@ def _collect_files(
 
 
 def _sources(
-    path: Path, root: etree._Element, body: etree._Element
-) -> list[tuple[etree._Element, EntryText, etree._Element | None]]:
+    path: Path, root: LxmlElement, body: LxmlElement
+) -> list[tuple[LxmlElement, EntryText, LxmlElement | None]]:
     """Return ``(anchor, entry text, heading or None)`` for each ToC entry of a file.
 
     Raises:
@@ -485,7 +487,7 @@ def _sources(
     return [(anchor, EntryText(text), None)]
 
 
-def _level(anchor: etree._Element, depth: int, levels: dict[str, int]) -> int:
+def _level(anchor: LxmlElement, depth: int, levels: dict[str, int]) -> int:
     """Return the ToC level of an anchor (``data-parent`` offsets its depth)."""
     base = max(depth, 1)
     parent = next(
@@ -501,7 +503,7 @@ def _level(anchor: etree._Element, depth: int, levels: dict[str, int]) -> int:
 
 def generate_toc(
     project: Project,
-    spine: list[tuple[Path, etree._ElementTree]],
+    spine: list[tuple[Path, LxmlElementTree]],
     strings: dict[str, str],
 ) -> tuple[list[TocItem], list[Landmark]]:
     """Build the ToC items and landmarks of the Spine_Files (Req 10 to 13).
@@ -539,7 +541,7 @@ def generate_toc(
     boost = 0
     for path, root, body, spine_file in files:
         matter = spine_file.matter if spine_file else "body"
-        kinds = spine_file.kinds if spine_file else frozenset()
+        kinds: frozenset[str] = spine_file.kinds if spine_file else frozenset()
         for index, (anchor, entry, heading) in enumerate(_sources(path, root, body)):
             if "titlepage" in kinds:
                 entry = EntryText(strings["title-titlepage"])
@@ -571,7 +573,7 @@ def generate_toc(
     return items, _landmarks(project, files, toc, strings)
 
 
-def _toc_list(items: list[TocItem]) -> etree._Element:
+def _toc_list(items: list[TocItem]) -> LxmlElement:
     """Build the nested ``ol``/``li`` list of the ToC items (Req 12.4, 12.5, 12.6).
 
     An item whose level is deeper than the open lists opens nested ``ol`` in the
@@ -594,7 +596,7 @@ def _toc_list(items: list[TocItem]) -> etree._Element:
     return root
 
 
-def _indent(ol: etree._Element, depth: int) -> None:
+def _indent(ol: LxmlElement, depth: int) -> None:
     """Indent a list with tabs, ``depth`` being the tabs before its ``ol``."""
     pad = "\n" + "\t" * (depth + 1)
     ol.text = pad
@@ -611,7 +613,7 @@ def _indent(ol: etree._Element, depth: int) -> None:
         ol[-1].tail = "\n" + "\t" * depth
 
 
-def _landmark_list(landmarks: list[Landmark]) -> etree._Element:
+def _landmark_list(landmarks: list[Landmark]) -> LxmlElement:
     """Build the flat landmarks ``ol`` (Req 13.7); ``epub_type`` is final."""
     root = etree.Element(_OL)
     for landmark in landmarks:
@@ -622,7 +624,7 @@ def _landmark_list(landmarks: list[Landmark]) -> etree._Element:
     return root
 
 
-def _replace_ol(nav: etree._Element, new: etree._Element) -> None:
+def _replace_ol(nav: LxmlElement, new: LxmlElement) -> None:
     """Replace the ``ol`` children of a ``nav`` by ``new``, in place of the first."""
     old = [c for c in nav if c.tag == _OL]
     _indent(new, len(list(nav.iterancestors())) + 1)
@@ -635,7 +637,7 @@ def _replace_ol(nav: etree._Element, new: etree._Element) -> None:
         nav.append(new)
 
 
-def build_project(directory: Path) -> tuple[Path, etree._ElementTree]:
+def build_project(directory: Path) -> tuple[Path, LxmlElementTree]:
     """Generate the ToC and landmarks of one project into its Toc_File tree."""
     project = load_project(directory, ns=NS)
     spine = load_spine(project)

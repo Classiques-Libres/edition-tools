@@ -16,7 +16,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote
 
-from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib import batch
@@ -47,11 +48,11 @@ class Project:
 
     directory: Path
     metadata_path: Path
-    metadata_tree: etree._ElementTree
+    metadata_tree: LxmlElementTree
     content_dir: Path
 
 
-def _read_tree(path: Path, *, ns: str) -> etree._ElementTree:
+def _read_tree(path: Path, *, ns: str) -> LxmlElementTree:
     """Read and parse a markup file, letting ``CleanError`` through.
 
     Args:
@@ -141,7 +142,7 @@ def content_files(content_dir: Path, *, exclude: Path | None = None) -> list[Pat
     return sorted(files)
 
 
-def manifest_item(tree: etree._ElementTree, idref: str) -> etree._Element | None:
+def manifest_item(tree: LxmlElementTree, idref: str) -> LxmlElement | None:
     """Find the manifest ``item`` whose ``id`` is ``idref``.
 
     Args:
@@ -161,7 +162,7 @@ def manifest_item(tree: etree._ElementTree, idref: str) -> etree._Element | None
     )
 
 
-def _item_path(project: Project, item: etree._Element) -> Path:
+def _item_path(project: Project, item: LxmlElement) -> Path:
     """Resolve the ``href`` of a manifest item against the Content_Directory.
 
     Args:
@@ -191,7 +192,7 @@ def spine_files(project: Project, *, ns: str) -> list[tuple[str, Path]]:
     spine = project.metadata_tree.getroot().find(f"{_OPF}spine")
     if spine is None:
         raise BuildError(_("error.no-spine", ns).format(path=path))
-    files = []
+    files: list[tuple[str, Path]] = []
     for itemref in spine.iterfind(f"{_OPF}itemref"):
         idref = itemref.get("idref", "")
         item = manifest_item(project.metadata_tree, idref)
@@ -223,9 +224,9 @@ def toc_path(project: Project, *, ns: str) -> Path:
 
 
 def replace_or_insert(
-    package: etree._Element,
+    package: LxmlElement,
     tag: str,
-    new_element: etree._Element,
+    new_element: LxmlElement,
     *,
     after: str | Sequence[str] | None,
     at_start: bool = False,
@@ -276,7 +277,7 @@ def replace_or_insert(
 
 
 def write_changed(
-    queued: Sequence[tuple[Path, etree._ElementTree]], *, ns: str
+    queued: Sequence[tuple[Path, LxmlElementTree]], *, ns: str
 ) -> list[Path]:
     """Write the queued trees whose formatted bytes differ from the disk.
 

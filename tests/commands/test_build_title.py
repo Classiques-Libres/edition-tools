@@ -58,7 +58,7 @@ def _main(argv: list[str]) -> int:
 
 def _files(root: Path, contents: dict[str, bytes]) -> dict[Path, bytes]:
     """Write ``contents`` under ``root`` (resolved) and return path to bytes."""
-    written = {}
+    written: dict[Path, bytes] = {}
     for name, data in contents.items():
         path = root.resolve() / name
         path.parent.mkdir(parents=True, exist_ok=True)

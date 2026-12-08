@@ -16,6 +16,8 @@ import unicodedata
 from pathlib import Path
 
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib.cleaner import is_mixed
@@ -79,17 +81,17 @@ _BEFORE_NUMBER = frozenset(
 """Abbreviations preceding a number (Req 5.5, 8.4): no form (b) ``eoc`` (Req 9.3)."""
 
 
-def _tokens(element: etree._Element) -> set[str]:
+def _tokens(element: LxmlElement) -> set[str]:
     """Return the Epub_Type tokens of an element (split on XML_Whitespace)."""
     return set(epub_types(element))
 
 
-def _body(root: etree._Element) -> etree._Element | None:
+def _body(root: LxmlElement) -> LxmlElement | None:
     """Return the first ``body`` element in the XHTML namespace, or None."""
     return next(root.iter(_BODY), None)
 
 
-def is_ignored(tree: etree._ElementTree) -> bool:
+def is_ignored(tree: LxmlElementTree) -> bool:
     """Tell whether a document is an Ignored_File (Req 2.3).
 
     True when the ``body``, or a child element of the ``body``, has an Epub_Type
@@ -104,12 +106,12 @@ def is_ignored(tree: etree._ElementTree) -> bool:
     )
 
 
-def _is_semantic(element: etree._Element) -> bool:
+def _is_semantic(element: LxmlElement) -> bool:
     """Tell whether an element is a Semantic_Element root (``abbr`` or roman)."""
     return localname(element) == "abbr" or "z3998:roman" in _tokens(element)
 
 
-def _check_epub_prefix(root: etree._Element, body: etree._Element, path: Path) -> None:
+def _check_epub_prefix(root: LxmlElement, body: LxmlElement, path: Path) -> None:
     """Raise if ``epub`` is bound to a non-OPS namespace on the root or in the body.
 
     Raises:
@@ -293,7 +295,7 @@ def _process_block(block: Block, ineligible: frozenset[int]) -> bool:
     return _splice(block, _plan(block, ineligible))
 
 
-def _semanticate_block(element: etree._Element, lang: str | None) -> bool:
+def _semanticate_block(element: LxmlElement, lang: str | None) -> bool:
     """Collect the Block_Text rooted at ``element`` and semanticate it.
 
     Returns:
@@ -305,7 +307,7 @@ def _semanticate_block(element: etree._Element, lang: str | None) -> bool:
     return _process_block(block, _mark_semantic(block))
 
 
-def _skip(element: etree._Element) -> bool:
+def _skip(element: LxmlElement) -> bool:
     """Tell whether the walk skips ``element``: Protected or Semantic (Req 3.3, 3.4)."""
     return is_protected(element) or _is_semantic(element)
 
@@ -315,7 +317,7 @@ def _is_upper(char: str) -> bool:
     return unicodedata.category(char) == "Lu"
 
 
-def _add_token(element: etree._Element, name: str, token: str) -> bool:
+def _add_token(element: LxmlElement, name: str, token: str) -> bool:
     """Append ``token`` to the attribute ``name`` unless it is already there.
 
     The existing value is kept as is and the token is appended after one U+0020;
@@ -349,7 +351,7 @@ def _ends_clause(text: str, pos: int, next_form: bool) -> bool:
     return m is not None and m.end() < len(text) and _is_upper(text[m.end()])
 
 
-def _tail_starts(block: Block) -> dict[etree._Element, int]:
+def _tail_starts(block: Block) -> dict[LxmlElement, int]:
     """Map each element owning a tail node of ``block`` to its Block_Text offset."""
     return {
         element: start
@@ -358,7 +360,7 @@ def _tail_starts(block: Block) -> dict[etree._Element, int]:
     }
 
 
-def _complete_abbr(abbr: etree._Element, block_text: str, pos: int) -> bool:
+def _complete_abbr(abbr: LxmlElement, block_text: str, pos: int) -> bool:
     """Add the Req 9.1 to 9.3 tokens to one ``abbr`` whose guards hold.
 
     ``block_text[pos:]`` are the characters of the Block_Text after the ``abbr``
@@ -392,7 +394,7 @@ def _complete_abbr(abbr: etree._Element, block_text: str, pos: int) -> bool:
     return changed
 
 
-def _abbr_semantics(body: etree._Element, inherited: str | None) -> bool:
+def _abbr_semantics(body: LxmlElement, inherited: str | None) -> bool:
     """Complete every eligible ``abbr`` of the ``body`` (Req 9).
 
     An ``abbr`` qualifies when no element from the ``body`` down to it is a
@@ -405,7 +407,7 @@ def _abbr_semantics(body: etree._Element, inherited: str | None) -> bool:
         True if any attribute changed.
     """
     # Per collected root: its Block_Text and the offset of each tail owner.
-    blocks: dict[etree._Element, tuple[str, dict[etree._Element, int]]] = {}
+    blocks: dict[LxmlElement, tuple[str, dict[LxmlElement, int]]] = {}
     changed = False
     for abbr in body.iter("{*}abbr"):
         chain = [abbr]
@@ -417,7 +419,7 @@ def _abbr_semantics(body: etree._Element, inherited: str | None) -> bool:
         chain.reverse()
         if any(is_protected(element) for element in chain):
             continue
-        langs = []
+        langs: list[str | None] = []
         lang = inherited
         for element in chain:
             lang = language(element, lang)
@@ -438,7 +440,7 @@ def _abbr_semantics(body: etree._Element, inherited: str | None) -> bool:
     return changed
 
 
-def semanticate_tree(tree: etree._ElementTree, *, path: Path) -> bool:
+def semanticate_tree(tree: LxmlElementTree, *, path: Path) -> bool:
     """Add semantic markup to a parsed XHTML document in place.
 
     Only the ``body`` is walked, so the ``head`` is never touched (Req 3.3).
@@ -473,7 +475,7 @@ def semanticate_tree(tree: etree._ElementTree, *, path: Path) -> bool:
     return changed
 
 
-def semanticate_file(tree: etree._ElementTree, path: Path) -> bool:
+def semanticate_file(tree: LxmlElementTree, path: Path) -> bool:
     """Semanticate one parsed file in place; an Ignored_File is left unchanged.
 
     Returns:

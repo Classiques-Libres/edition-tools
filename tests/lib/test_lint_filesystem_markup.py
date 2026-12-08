@@ -14,7 +14,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from edition_tools.lib import (
-    lint_checks,  # noqa: F401
+    lint_checks,  # pyright: ignore[reportUnusedImport]  # noqa: F401
     linter,
 )
 from edition_tools.lib.lint_checks.markup import resolve_reference

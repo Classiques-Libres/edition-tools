@@ -21,6 +21,8 @@ from time import time
 from urllib.parse import unquote, urlsplit
 
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib import opf_project, slug
@@ -142,7 +144,7 @@ def epub_stem(project: opf_project.Project, *, ns: str = "build") -> str:
     identifier = _identifier(project, ns=ns)
     parts = urlsplit(identifier)
     text = parts.path if parts.netloc else identifier
-    segments = []
+    segments: list[str] = []
     for segment in text.split("/"):
         try:
             segments.append(slug.slugify(segment))
@@ -160,7 +162,7 @@ def _split_proof(text: str) -> tuple[str, list[tuple[str, str]]]:
     return parts[0], list(zip(parts[1::2], parts[2::2], strict=True))
 
 
-def _proof_span(char: str, after: str) -> etree._Element:
+def _proof_span(char: str, after: str) -> LxmlElement:
     """Make the ``proof-*`` span of one no-break character."""
     span = etree.Element(f"{{{XHTML_NAMESPACE}}}span")
     span.set("class", _PROOF_CLASSES[char])
@@ -169,7 +171,7 @@ def _proof_span(char: str, after: str) -> etree._Element:
     return span
 
 
-def _proof_children(element: etree._Element) -> None:
+def _proof_children(element: LxmlElement) -> None:
     """Wrap the no-break characters below ``element`` (text and children tails)."""
     for child in list(element):
         if isinstance(child.tag, str) and localname(child) not in _PROOF_SKIPPED:
@@ -186,7 +188,7 @@ def _proof_children(element: etree._Element) -> None:
             element.insert(index, _proof_span(char, after))
 
 
-def apply_proof_mode(tree: etree._ElementTree) -> None:
+def apply_proof_mode(tree: LxmlElementTree) -> None:
     """Wrap each no-break character in its ``proof-*`` span, in place.
 
     The text and tails of every element except ``head``, ``style``, ``script``
@@ -201,7 +203,7 @@ def apply_proof_mode(tree: etree._ElementTree) -> None:
         _proof_children(root)
 
 
-def _stamp(tree: etree._ElementTree, moment: str, *, path: Path, ns: str) -> None:
+def _stamp(tree: LxmlElementTree, moment: str, *, path: Path, ns: str) -> None:
     """Set every ``dcterms:modified`` text, or add one (Requirements 14.1, 14.4)."""
     root = tree.getroot()
     metas = [

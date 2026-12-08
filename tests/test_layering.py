@@ -58,7 +58,7 @@ def _modules() -> dict[str, ast.Module]:
 
 def _docstrings(tree: ast.Module) -> set[int]:
     """Return the ids of the docstring constants of a module tree."""
-    ids = set()
+    ids: set[int] = set()
     for node in ast.walk(tree):
         if isinstance(
             node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
@@ -86,7 +86,7 @@ def _sys_exit_in_lib() -> list[str]:
 
 def _command_imports_in_lib() -> list[str]:
     """List library imports that depend on the command layer."""
-    found = []
+    found: list[str] = []
     for name, tree in _modules().items():
         if not name.startswith("lib/"):
             continue
@@ -108,7 +108,7 @@ def _command_imports_in_lib() -> list[str]:
 
 def _private_imports() -> list[str]:
     """List imports of a ``_``-prefixed name from another package module."""
-    found = []
+    found: list[str] = []
     for name, tree in _modules().items():
         for node in ast.walk(tree):
             if not isinstance(node, ast.ImportFrom):
@@ -126,7 +126,7 @@ def _private_imports() -> list[str]:
 
 def _namespace_literals() -> list[str]:
     """List namespace URI and XML-whitespace literals outside ``lib/xhtml.py``."""
-    found = []
+    found: list[str] = []
     for name, tree in _modules().items():
         if name == "lib/xhtml.py":
             continue
@@ -157,7 +157,7 @@ def _top_level_defs(
 
 def _write_routines() -> list[str]:
     """List ``write_changed`` definitions other than batch and the opf adapter."""
-    found = []
+    found: list[str] = []
     for name, tree in _modules().items():
         for node in ast.walk(tree):
             if not (isinstance(node, ast.FunctionDef) and node.name == "write_changed"):
@@ -205,7 +205,7 @@ def _is_empty(function: ast.FunctionDef) -> bool:
 
 def _command_boilerplate() -> list[str]:
     """List empty ``__init__`` methods and ``self: ClefCommand`` annotations."""
-    found = []
+    found: list[str] = []
     for name, tree in _modules().items():
         if not name.startswith("commands/"):
             continue
@@ -227,8 +227,8 @@ def _command_boilerplate() -> list[str]:
 
 def _file_helpers() -> list[str]:
     """List file I/O helpers defined anywhere but ``lib/files.py``, or missing."""
-    found = []
-    defined = set()
+    found: list[str] = []
+    defined: set[str] = set()
     for name, tree in _modules().items():
         for node in _top_level_defs(tree):
             if node.name not in FILE_HELPERS:
@@ -299,7 +299,7 @@ def test_layering_scan(scan: str) -> None:
 # Feature: code-quality-refactor, Property 1: Layering and duplication removed
 def test_build_parser_instantiates_each_command_once() -> None:
     """``cli.build_parser`` creates one instance per registry entry (1.15)."""
-    created = []
+    created: list[ClefCommand] = []
 
     @register_command("zz-counting")
     class Counting(ClefCommand):
@@ -337,12 +337,16 @@ _HGROUP = (
 # typography registry
 def test_subtitle_separator_from_registry(monkeypatch: pytest.MonkeyPatch) -> None:
     """A typography module registered under ``xx`` sets the subtitle separator."""
+
+    def typogrify(*_args: object, **_kwargs: object) -> bool:
+        return False
+
     fake = types.SimpleNamespace(
         SUBTITLE_SEPARATOR=" \u2014 ",
         TITLE_CASE=False,
-        typogrify=lambda *_args, **_kwargs: False,
+        typogrify=typogrify,
     )
-    monkeypatch.setitem(registry._REGISTRY, "xx", fake)
+    monkeypatch.setitem(registry._REGISTRY, "xx", fake)  # pyright: ignore[reportPrivateUsage]
     root = etree.fromstring(_HGROUP)
     assert deduce_title(root, {}, "xx") == "A \u2014 B"
 

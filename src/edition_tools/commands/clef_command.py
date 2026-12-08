@@ -8,12 +8,13 @@ import logging
 import sys
 from abc import ABC, abstractmethod
 from argparse import ArgumentParser, Namespace
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import NoReturn
 
 from lxml import etree
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib import opf_project
@@ -34,7 +35,7 @@ def fail(message: str, *, logger: logging.Logger) -> NoReturn:
 
 
 @contextmanager
-def exit_on_error(logger: logging.Logger) -> Iterator[None]:
+def exit_on_error(logger: logging.Logger) -> Generator[None]:
     """Exit 1 on a DraftBuilderError raised in the block, logging it unless reported.
 
     Args:
@@ -65,7 +66,7 @@ def validate_projects(
 
 def run_projects(
     directories: list[Path],
-    build: Callable[[Path], tuple[Path, etree._ElementTree]],
+    build: Callable[[Path], tuple[Path, LxmlElementTree]],
     *,
     ns: str,
     logger: logging.Logger,
@@ -86,7 +87,7 @@ def run_projects(
         raw: Serialize the manifest fragment without an XML declaration.
     """
     with exit_on_error(logger):
-        queued = []
+        queued: list[tuple[Path, LxmlElementTree]] = []
         for directory in directories:
             logger.debug(_("debug.directory", ns).format(path=directory))
             path, tree = build(directory)

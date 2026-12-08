@@ -16,7 +16,7 @@ import logging
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from pathlib import Path
 
-from lxml import etree
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib.cleaner import format_tree, parse_markup
@@ -91,7 +91,7 @@ def read_files(
 
 def transform_files(
     files: Iterable[Path],
-    transform: Callable[[etree._ElementTree, Path], bool],
+    transform: Callable[[LxmlElementTree, Path], bool],
     *,
     ns: str,
     log: logging.Logger = _logger,
@@ -110,7 +110,7 @@ def transform_files(
     Raises:
         DraftBuilderError: A file cannot be read, parsed, transformed or formatted.
     """
-    outputs = []
+    outputs: list[tuple[Path, bytes, bytes]] = []
     for path, text, data in read_files(files, ns=ns, log=log):
         tree = parse_markup(text, path=path, ns=ns)
         if transform(tree, path):

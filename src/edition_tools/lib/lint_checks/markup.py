@@ -14,6 +14,8 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib.linter import (
@@ -34,14 +36,14 @@ _DECLARATION = re.compile(
 _HTML = f"{{{XHTML_NAMESPACE}}}"
 
 
-def _xhtml_trees(project: LoadedProject) -> list[tuple[Path, etree._ElementTree]]:
+def _xhtml_trees(project: LoadedProject) -> list[tuple[Path, LxmlElementTree]]:
     """Return the parsed XHTML files in ascending path order."""
     return sorted(
         (p, tree) for p, tree in project.trees.items() if p.suffix.lower() == ".xhtml"
     )
 
 
-def _html_elements(tree: etree._ElementTree, name: str):
+def _html_elements(tree: LxmlElementTree, name: str):
     """Yield the XHTML elements called ``name`` of a tree."""
     return tree.getroot().iter(_HTML + name)
 
@@ -50,7 +52,7 @@ def _message(
     project: LoadedProject,
     code: str,
     path: Path,
-    element: etree._Element | None = None,
+    element: LxmlElement | None = None,
     excerpt: str | None = None,
     **fields: str,
 ) -> LintMessage:
@@ -61,7 +63,7 @@ def _message(
     return LintMessage(code, "error", path, line, text, excerpts)
 
 
-def _start_tag(element: etree._Element) -> str:
+def _start_tag(element: LxmlElement) -> str:
     """Return an approximate start tag of an element, for excerpts."""
     attributes = "".join(
         f' {etree.QName(key).localname}="{value}"' for key, value in element.items()
@@ -97,7 +99,7 @@ def resolve_reference(source: Path, reference: str) -> tuple[Path | None, str] |
 @check("x-001")
 def x_001(project: LoadedProject) -> list[LintMessage]:
     """Flag an XML declaration whose encoding is ``utf-8`` in another case."""
-    messages = []
+    messages: list[LintMessage] = []
     for path, text in sorted(project.texts.items()):
         if path.suffix.lower() not in {".xhtml", ".svg", ".opf"} and (
             path != project.project.metadata_path
@@ -123,7 +125,7 @@ def x_002(project: LoadedProject) -> list[LintMessage]:
 @check("x-003")
 def x_003(project: LoadedProject) -> list[LintMessage]:
     """Flag a ``head`` child that is not ``title`` or a stylesheet ``link``."""
-    messages = []
+    messages: list[LintMessage] = []
     for path, tree in _xhtml_trees(project):
         for head in _html_elements(tree, "head"):
             for child in head:
@@ -142,7 +144,7 @@ def x_003(project: LoadedProject) -> list[LintMessage]:
 @check("x-004")
 def x_004(project: LoadedProject) -> list[LintMessage]:
     """Flag a class token that no CSS file selects (once per class and file)."""
-    messages = []
+    messages: list[LintMessage] = []
     for path, tree in _xhtml_trees(project):
         reported: set[str] = set()
         for element in tree.getroot().iter("*"):
@@ -158,7 +160,7 @@ def x_004(project: LoadedProject) -> list[LintMessage]:
 @check("x-005")
 def x_005(project: LoadedProject) -> list[LintMessage]:
     """Flag each repeated ``id`` after its first occurrence in a file."""
-    messages = []
+    messages: list[LintMessage] = []
     for path, tree in _xhtml_trees(project):
         seen: set[str] = set()
         for element in tree.getroot().iter("*"):
@@ -198,7 +200,7 @@ def x_007(project: LoadedProject) -> list[LintMessage]:
     """Flag a local ``href``/``src`` whose file or fragment does not exist."""
     files = set(project.files)
     ids: dict[Path, set[str]] = {}
-    messages = []
+    messages: list[LintMessage] = []
     for path, tree in _xhtml_trees(project):
         for name, attribute in (("a", "href"), ("img", "src"), ("link", "href")):
             for element in _html_elements(tree, name):

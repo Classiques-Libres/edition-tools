@@ -76,7 +76,7 @@ def test_new_characters_take_active_language():
 
 
 @pytest.mark.parametrize("sentinel", [PROTECTED_SENTINEL, BR_SENTINEL])
-def test_match_across_sentinel_is_skipped(sentinel):
+def test_match_across_sentinel_is_skipped(sentinel: str):
     """A match containing a sentinel is not applied (Req 3.9)."""
     text = TrackedText.from_parts(
         [('a"', 0, "fr"), (sentinel, -1, None), ('"b', 1, "fr")]
@@ -97,7 +97,7 @@ def test_lookaround_may_see_sentinel():
 @pytest.mark.parametrize(
     "url", ["http://a.b/c?x", "www.exemple.fr?", "nom@exemple.fr?"]
 )
-def test_url_token_is_never_edited(url):
+def test_url_token_is_never_edited(url: str):
     """Every character of a URL_Token has no language, so no rule edits it (Req 3.4)."""
     text = TrackedText.from_string(f"voir {url}", "fr")
     assert all(m.lang is None for m in text.meta[5:])
@@ -180,7 +180,7 @@ def test_owner_order_stays_non_decreasing():
 
 
 @pytest.mark.parametrize("space", ["\u00a0", "\u202f"])
-def test_url_token_after_no_break_space(space):
+def test_url_token_after_no_break_space(space: str):
     """A URL right after a NBSP/NNBSP (``—\u00a0http://...``) is still a URL_Token.
 
     Regression: tokens split on XML whitespace only, so a second typogrify pass

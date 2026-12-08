@@ -13,6 +13,8 @@ namespace binding).
 import re
 
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml"
 OPS_NAMESPACE = "http://www.idpf.org/2007/ops"
@@ -27,7 +29,7 @@ XML_WS = re.compile(r"[ \t\r\n]+")
 """A run of XML_Whitespace (space, tab, CR, LF)."""
 
 
-def localname(element: etree._Element) -> str:
+def localname(element: LxmlElement) -> str:
     """Return the local name of an element, or "" for comments and PIs."""
     tag = element.tag
     return etree.QName(tag).localname if isinstance(tag, str) else ""
@@ -47,17 +49,17 @@ def split_tokens(value: str) -> list[str]:
     return [token for token in XML_WS.split(value) if token]
 
 
-def epub_types(element: etree._Element) -> list[str]:
+def epub_types(element: LxmlElement) -> list[str]:
     """Return the ``epub:type`` tokens of an element, split on XML_Whitespace."""
     return split_tokens(element.get(EPUB_TYPE) or "")
 
 
-def children(element: etree._Element) -> list[etree._Element]:
+def children(element: LxmlElement) -> list[LxmlElement]:
     """Return the element children (no comments or PIs) of an element."""
     return [c for c in element if isinstance(c.tag, str)]
 
 
-def strip_noterefs(element: etree._Element) -> None:
+def strip_noterefs(element: LxmlElement) -> None:
     """Remove every ``noteref`` descendant, keeping the text that follows it."""
     for note in [e for e in element.iterdescendants() if "noteref" in epub_types(e)]:
         parent = note.getparent()
@@ -72,7 +74,7 @@ def strip_noterefs(element: etree._Element) -> None:
         parent.remove(note)
 
 
-def fix_epub_namespace(tree: etree._ElementTree) -> None:
+def fix_epub_namespace(tree: LxmlElementTree) -> None:
     """Bind ``epub`` to the OPS_Namespace once, on the root (Req 3.9, 10.6).
 
     lxml declares a fresh prefix (``ns0``) on an element that gets an

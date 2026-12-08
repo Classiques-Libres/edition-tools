@@ -9,6 +9,7 @@ import tomllib
 from collections.abc import Callable
 from pathlib import Path
 from subprocess import CompletedProcess
+from typing import Any
 
 import pytest
 
@@ -31,7 +32,7 @@ def all_test_sources() -> list[Path]:
     return sorted(p for p in TESTS_DIR.rglob("*.py") if "__pycache__" not in p.parts)
 
 
-def load_pyproject() -> dict:
+def load_pyproject() -> dict[str, Any]:
     """Parse pyproject.toml."""
     with (ROOT / "pyproject.toml").open("rb") as f:
         return tomllib.load(f)

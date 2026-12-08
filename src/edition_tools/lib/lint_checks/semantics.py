@@ -14,6 +14,8 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib import opf_project
@@ -101,7 +103,7 @@ Z3998 = frozenset(
 """Terms of the Z39.98-2012 structure vocabulary, without the prefix (Req 8.4)."""
 
 
-def _xhtml_trees(loaded: LoadedProject) -> Iterator[tuple[Path, etree._ElementTree]]:
+def _xhtml_trees(loaded: LoadedProject) -> Iterator[tuple[Path, LxmlElementTree]]:
     """Yield the parsed XHTML_Files of the spine, once each, in spine order."""
     seen: set[Path] = set()
     for _idref, path in loaded.spine:
@@ -112,12 +114,12 @@ def _xhtml_trees(loaded: LoadedProject) -> Iterator[tuple[Path, etree._ElementTr
             yield path, loaded.trees[path]
 
 
-def _elements(tree: etree._ElementTree) -> Iterator[etree._Element]:
+def _elements(tree: LxmlElementTree) -> Iterator[LxmlElement]:
     """Yield the real elements of a tree (no comments or processing instructions)."""
     return tree.getroot().iter(etree.Element)
 
 
-def _start_tag(element: etree._Element) -> str:
+def _start_tag(element: LxmlElement) -> str:
     """Return the start tag of an element, for an excerpt."""
     attributes = "".join(
         f' {etree.QName(name).localname}="{value}"'
@@ -130,7 +132,7 @@ def _message(
     loaded: LoadedProject,
     code: str,
     path: Path,
-    element: etree._Element | None = None,
+    element: LxmlElement | None = None,
     *,
     excerpts: tuple[Excerpt, ...] = (),
     **values: str,
@@ -146,7 +148,7 @@ def _message(
     )
 
 
-def _tag_excerpt(element: etree._Element) -> tuple[Excerpt, ...]:
+def _tag_excerpt(element: LxmlElement) -> tuple[Excerpt, ...]:
     """Return the excerpt of an element start tag."""
     return (Excerpt(_start_tag(element), element.sourceline),)
 
@@ -154,7 +156,7 @@ def _tag_excerpt(element: etree._Element) -> tuple[Excerpt, ...]:
 @check("s-001")
 def s_001(loaded: LoadedProject) -> list[LintMessage]:
     """Report an XHTML_File with no or empty ``head/title`` (Req 8.1)."""
-    found = []
+    found: list[LintMessage] = []
     for path, tree in _xhtml_trees(loaded):
         titles = tree.getroot().findall(
             f"{{{XHTML_NAMESPACE}}}head/{{{XHTML_NAMESPACE}}}title"
@@ -178,7 +180,7 @@ def s_002(loaded: LoadedProject) -> list[LintMessage]:
 @check("s-003")
 def s_003(loaded: LoadedProject) -> list[LintMessage]:
     """Report an Epub_Type that repeats a token (Req 8.3)."""
-    found = []
+    found: list[LintMessage] = []
     for path, tree in _xhtml_trees(loaded):
         for element in _elements(tree):
             tokens = epub_types(element)
@@ -190,7 +192,7 @@ def s_003(loaded: LoadedProject) -> list[LintMessage]:
     return found
 
 
-def _declared_prefixes(loaded: LoadedProject, root: etree._Element) -> set[str]:
+def _declared_prefixes(loaded: LoadedProject, root: LxmlElement) -> set[str]:
     """Return the prefixes declared by ``package@prefix`` and ``epub:prefix``."""
     values = [
         loaded.project.metadata_tree.getroot().get("prefix", ""),
@@ -207,7 +209,7 @@ def _declared_prefixes(loaded: LoadedProject, root: etree._Element) -> set[str]:
 @check("s-004")
 def s_004(loaded: LoadedProject) -> list[LintMessage]:
     """Report an Epub_Type token outside its vocabulary or prefix (Req 8.4)."""
-    found = []
+    found: list[LintMessage] = []
     for path, tree in _xhtml_trees(loaded):
         declared = _declared_prefixes(loaded, tree.getroot())
         for element in _elements(tree):
@@ -227,7 +229,7 @@ def s_004(loaded: LoadedProject) -> list[LintMessage]:
 @check("s-005")
 def s_005(loaded: LoadedProject) -> list[LintMessage]:
     """Report a root language that is missing or differs from the book's (Req 8.5)."""
-    found = []
+    found: list[LintMessage] = []
     for path, tree in _xhtml_trees(loaded):
         root = tree.getroot()
         value = root.get(XML_LANG) or root.get("lang") or ""
@@ -296,7 +298,7 @@ def s_009(loaded: LoadedProject) -> list[LintMessage]:
         toc = opf_project.toc_path(loaded.project, ns=loaded.ns)
     except BuildError:  # a missing nav item is another check's finding
         toc = None
-    found = []
+    found: list[LintMessage] = []
     for path, tree in _xhtml_trees(loaded):
         body = tree.getroot().find(f"{{{XHTML_NAMESPACE}}}body")
         if path == toc or body is None:
@@ -311,7 +313,7 @@ def s_009(loaded: LoadedProject) -> list[LintMessage]:
 @check("s-010")
 def s_010(loaded: LoadedProject) -> list[LintMessage]:
     """Report a ``z3998:roman`` text that is not a Roman_Numeral (Req 8.10)."""
-    found = []
+    found: list[LintMessage] = []
     for path, tree in _xhtml_trees(loaded):
         for element in _elements(tree):
             if "z3998:roman" in epub_types(element):
@@ -324,7 +326,7 @@ def s_010(loaded: LoadedProject) -> list[LintMessage]:
 @check("s-011")
 def s_011(loaded: LoadedProject) -> list[LintMessage]:
     """Report a file the ``semanticate`` rules would change (Req 8.11)."""
-    found = []
+    found: list[LintMessage] = []
     for path, tree in _xhtml_trees(loaded):
         if is_ignored(tree):
             continue

@@ -11,6 +11,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.lib.cleaner import format_tree, parse_markup
 from edition_tools.lib.errors import BuildError
@@ -36,7 +38,7 @@ def _file(
     ident: str | None = None,
     parent: str | None = None,
     toc: bool = False,
-) -> tuple[Path, etree._ElementTree]:
+) -> tuple[Path, LxmlElementTree]:
     """Build a candidate file with one section of the given kind."""
     attrs = f' id="{ident}"' if ident else ""
     attrs += f' data-parent="{parent}"' if parent else ""
@@ -50,7 +52,7 @@ def _file(
     return Path("text") / name, tree
 
 
-def _order(files: list[tuple[Path, etree._ElementTree]]) -> list[str]:
+def _order(files: list[tuple[Path, LxmlElementTree]]) -> list[str]:
     """Return the idref sequence of the generated spine."""
     return [e.attrib["idref"] for e in generate_spine(files)]
 
@@ -161,7 +163,7 @@ def test_template_spine_is_fresh_draft_order(
     assert _order(files) == template
 
 
-_ALL_KINDS = (
+_ALL_KINDS: tuple[str, ...] = (
     *FRONT_KINDS,
     *BACK_KINDS,
     *BACK_LAST_KINDS,
@@ -177,7 +179,7 @@ _RANK = {"frontmatter": 0, "bodymatter": 1, "backmatter": 2}
 def _spine_inputs(draw: st.DrawFn) -> list[tuple[str, str, bool, list[str]]]:
     """Draw unique-named specs: (name, matter, is_toc, section kinds)."""
     size = draw(st.integers(0, 12))
-    specs = []
+    specs: list[tuple[str, str, bool, list[str]]] = []
     for i in range(size):
         matter = draw(st.sampled_from(sorted(_RANK)))
         kinds = draw(st.lists(st.sampled_from(_ALL_KINDS), max_size=3))
@@ -194,7 +196,7 @@ def _spine_inputs(draw: st.DrawFn) -> list[tuple[str, str, bool, list[str]]]:
 
 def _build(
     spec: tuple[str, str, bool, list[str]], parent: str | None, ident: str
-) -> tuple[Path, etree._ElementTree]:
+) -> tuple[Path, LxmlElementTree]:
     """Build one file from a spec; body ones may link to an earlier id."""
     name, matter, toc, kinds = spec
     attrs = f' id="{ident}"' + (f' data-parent="{parent}"' if parent else "")
@@ -333,7 +335,7 @@ def test_property_body_hierarchy_and_sort_key(
     **Validates: Requirements 8.5, 9.1, 9.2, 9.3, 9.4**
     """
     # link >= 0 and < i: earlier file (acyclic); -1: unknown parent; else: no pair.
-    files = []
+    files: list[tuple[Path, LxmlElementTree]] = []
     keys: dict[str, tuple[bool, str]] = {}
     parents: dict[str, str] = {}
     for i, k in enumerate(kinds):
@@ -422,7 +424,7 @@ def _p13_package(draw: st.DrawFn) -> tuple[str, list[str]]:
         ).filter(lambda ts: ts.count("spine") <= 3)
     )
     text = st.text(alphabet="abc é", max_size=5)
-    parts = []
+    parts: list[str] = []
     for tag in tags:
         attrs = f' id="{draw(st.sampled_from(["i", "j"]))}" x="{draw(text)}"'
         if tag == "spine":
@@ -439,7 +441,7 @@ def _p13_package(draw: st.DrawFn) -> tuple[str, list[str]]:
     return xml, tags
 
 
-def _p13_run(tree: etree._ElementTree) -> etree._Element:
+def _p13_run(tree: LxmlElementTree) -> LxmlElement:
     """Generate a spine and splice it the way ``build-spine`` does."""
     files = [_file(n) for n in _P13_NAMES]
     spine = generate_spine(files)
@@ -450,7 +452,7 @@ def _p13_run(tree: etree._ElementTree) -> etree._Element:
 # Feature: build-commands, Property 13: Manifest and spine splice touch only their own element  # noqa: E501
 @settings(max_examples=200)
 @given(case=_p13_package())
-def test_property_spine_splice_touches_only_spine(case: tuple) -> None:
+def test_property_spine_splice_touches_only_spine(case: tuple[str, list[str]]) -> None:
     """One spine at the expected place, other nodes intact, second run idempotent.
 
     **Validates: Requirements 9.5, 9.6, 9.7, 9.8**
@@ -469,7 +471,7 @@ def test_property_spine_splice_touches_only_spine(case: tuple) -> None:
         previous.setdefault(idref, dict(ref.attrib))
     others_before = [etree.tostring(c, with_tail=False) for c in root if c not in old]
     if old:
-        expected = []
+        expected: list[str] = []
         for tag in tags:
             if tag != "spine" or "spine" not in expected:
                 expected.append(tag)

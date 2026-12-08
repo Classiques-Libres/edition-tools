@@ -24,7 +24,7 @@ from argparse import Namespace
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 from urllib.parse import unquote, urlsplit
 
 from edition_tools.i18n import I18n
@@ -167,16 +167,21 @@ def _str(value: object) -> str:
     return value if isinstance(value, str) else ""
 
 
-def _items(report: object, key: str) -> list[dict]:
+def _items(report: object, key: str) -> list[dict[str, object]]:
     """Return the dict items of ``report[key]``.
 
     Raises:
         ValueError: The report is not an object holding a list at ``key``.
     """
-    items = report.get(key) if isinstance(report, dict) else None
+    data = cast(dict[str, object], report) if isinstance(report, dict) else {}
+    items = data.get(key)
     if not isinstance(items, list):
         raise ValueError(f"no {key!r} array")  # noqa: TRY004
-    return [item for item in items if isinstance(item, dict)]
+    return [
+        cast(dict[str, object], item)
+        for item in cast(list[object], items)
+        if isinstance(item, dict)
+    ]
 
 
 def parse_epubcheck(report: object) -> list[ExternalMessage]:
@@ -199,8 +204,8 @@ def parse_epubcheck(report: object) -> list[ExternalMessage]:
             continue
         text = _str(item.get("message"))
         locations = [
-            location
-            for location in item.get("locations") or []
+            cast(dict[str, object], location)
+            for location in cast(Iterable[object], item.get("locations") or [])
             if isinstance(location, dict)
         ]
         if not locations:
@@ -283,20 +288,27 @@ def parse_ace(report: object) -> list[ExternalMessage]:
     """
     result: list[ExternalMessage] = []
     for subject in _items(report, "assertions"):
-        url = (subject.get("earl:testSubject") or {}).get("url")
+        target = cast(dict[str, object], subject.get("earl:testSubject") or {})
+        url = target.get("url")
         nested = subject.get("assertions")
-        for item in nested if isinstance(nested, list) else []:
-            if not isinstance(item, dict):
+        for value in cast(list[object], nested) if isinstance(nested, list) else []:
+            if not isinstance(value, dict):
                 continue
-            outcome = item.get("earl:result") or {}
-            test = item.get("earl:test") or {}
-            if not isinstance(outcome, dict) or outcome.get("earl:outcome") != "fail":
+            item = cast(dict[str, object], value)
+            outcome: object = item.get("earl:result") or {}
+            test: object = item.get("earl:test") or {}
+            if not isinstance(outcome, dict):
                 continue
-            test = test if isinstance(test, dict) else {}
+            outcome = cast(dict[str, object], outcome)
+            if outcome.get("earl:outcome") != "fail":
+                continue
+            test = cast(dict[str, object], test) if isinstance(test, dict) else {}
             text = _str(outcome.get("dct:description")) or _str(test.get("dct:title"))
             pointer = outcome.get("earl:pointer")
             selector = (
-                _str(pointer.get("css:selector")) if isinstance(pointer, dict) else ""
+                _str(cast(dict[str, object], pointer).get("css:selector"))
+                if isinstance(pointer, dict)
+                else ""
             )
             if selector:
                 text = f"{text} ({selector})"
@@ -465,7 +477,7 @@ def extract_archive(epub: Path, destination: Path, *, ns: str = "build") -> list
     """
     try:
         with zipfile.ZipFile(epub) as archive:
-            entries = []
+            entries: list[tuple[zipfile.ZipInfo, str]] = []
             for info in archive.infolist():
                 normal = _normalized_entry(info.filename)
                 if normal is None:
@@ -613,7 +625,7 @@ def run_ace(
         return _report_failure("ace", error, ns)
 
 
-def _order_key(message: ExternalMessage) -> tuple:
+def _order_key(message: ExternalMessage) -> tuple[int, bool, str, bool, int, str]:
     """Return the Requirement 19.7 order key (tool, path, line, text)."""
     return (
         TOOLS.index(message.tool),
@@ -657,14 +669,33 @@ def run_selected(
         _logger.debug(_("debug.external", ns).format(tool=tool, path=epub))
         workdir = Path(tempfile.mkdtemp(prefix=f"clt-{tool}-"))
         try:
-            common = {"timeout": timeout, "workdir": workdir, "ns": ns}
             if tool == "epubcheck":
-                found = run_epubcheck(runner, executables[tool], epub, **common)
+                found = run_epubcheck(
+                    runner,
+                    executables[tool],
+                    epub,
+                    timeout=timeout,
+                    workdir=workdir,
+                    ns=ns,
+                )
             elif tool == "vnu":
-                found = run_vnu(runner, executables[tool], epub, **common)
+                found = run_vnu(
+                    runner,
+                    executables[tool],
+                    epub,
+                    timeout=timeout,
+                    workdir=workdir,
+                    ns=ns,
+                )
             else:
                 found = run_ace(
-                    runner, executables[tool], epub, language=language, **common
+                    runner,
+                    executables[tool],
+                    epub,
+                    language=language,
+                    timeout=timeout,
+                    workdir=workdir,
+                    ns=ns,
                 )
         finally:
             shutil.rmtree(workdir, ignore_errors=True)

@@ -14,6 +14,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.lib import linter
 from edition_tools.lib.language_tag import is_valid_language_tag
@@ -47,14 +48,14 @@ PRINTABLE = st.text(
 )
 
 
-def _loaded(root: etree._Element, texts: dict[Path, str] | None = None):
+def _loaded(root: LxmlElement, texts: dict[Path, str] | None = None):
     """Wrap a package tree into a LoadedProject, without touching the disk."""
     tree = etree.ElementTree(root)
     project = Project(Path("/p"), OPF_PATH, tree, CONTENT)
     return linter.LoadedProject(project, (), texts or {}, {}, "fr", frozenset(), ())
 
 
-def _run(root: etree._Element, texts: dict[Path, str] | None = None):
+def _run(root: LxmlElement, texts: dict[Path, str] | None = None):
     """Run every ``m-00x`` function and return ``{code: [messages]}``."""
     loaded = _loaded(root, texts)
     return {
@@ -62,7 +63,7 @@ def _run(root: etree._Element, texts: dict[Path, str] | None = None):
     }
 
 
-def _find(root: etree._Element, xpath: str) -> etree._Element:
+def _find(root: LxmlElement, xpath: str) -> LxmlElement:
     """Return the one element of ``root`` matching a namespaced xpath."""
     return root.xpath(xpath, namespaces={"o": OPF_NAMESPACE, "dc": DC_NAMESPACE})[0]
 
@@ -76,7 +77,7 @@ def _valid_timestamp(value: str) -> bool:
     return re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", value) is not None
 
 
-def _only(results: dict, code: str) -> None:
+def _only(results: dict[str, list[linter.LintMessage]], code: str) -> None:
     """Assert that ``code`` fired exactly once."""
     assert len(results[code]) == 1, (code, results)
 
@@ -84,7 +85,11 @@ def _only(results: dict, code: str) -> None:
 @pytest.fixture(autouse=True)
 def real_getlocale(monkeypatch: pytest.MonkeyPatch) -> None:
     """Undo conftest's zero-argument ``getlocale`` stub, which breaks strptime."""
-    monkeypatch.setattr("locale.getlocale", lambda *_a, **_k: ("en_US", "UTF-8"))
+
+    def getlocale(*_a: object, **_k: object) -> tuple[str, str]:
+        return "en_US", "UTF-8"
+
+    monkeypatch.setattr("locale.getlocale", getlocale)
 
 
 def test_unmodified_fixture_is_clean() -> None:

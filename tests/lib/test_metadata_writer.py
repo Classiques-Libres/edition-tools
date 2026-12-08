@@ -119,9 +119,11 @@ def test_body_template_without_body_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A malformed body template reports an error instead of failing implicitly."""
-    monkeypatch.setattr(
-        metadata_writer, "_parse_template", lambda _name: etree.fromstring("<html/>")
-    )
+
+    def parse_template(_name: str):
+        return etree.fromstring("<html/>")
+
+    monkeypatch.setattr(metadata_writer, "_parse_template", parse_template)
     with pytest.raises(DraftBuilderError, match="Body template has no body element"):
         write_body(tmp_path, DraftMetadata(["Hugo"], "Titre", "fr"), "<p>text</p>")
 

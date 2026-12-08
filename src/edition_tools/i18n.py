@@ -7,11 +7,12 @@
 import importlib.resources
 import json
 import locale
+from typing import Any
 
 DEFAULT_LOCAL: str = "en"
 LOCALES_PACKAGE: str = "edition_tools.locales"
 MISSING_TRANSLATION: str = "/!\\ Missing Translation"
-LOCALES: dict[str, dict] = {}
+LOCALES: dict[str, dict[str, Any]] = {}
 
 
 class I18n:
@@ -42,7 +43,7 @@ class I18n:
         else:
             return DEFAULT_LOCAL
 
-    def geti18n(self: I18n, lang: str | None = None) -> dict:
+    def geti18n(self: I18n, lang: str | None = None) -> dict[str, Any]:
         """Get JSON i18n from locales."""
         if lang is None:
             lang = self._lang if self._lang is not None else self.getlocale()

@@ -7,9 +7,9 @@
 from pathlib import Path
 
 import pytest
-from lxml import etree
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
-from edition_tools.lib.cleaner import _normalize, parse_markup
+from edition_tools.lib.cleaner import _normalize, parse_markup  # pyright: ignore[reportPrivateUsage]
 from edition_tools.lib.errors import CleanError
 
 XHTML = Path("chapter-1.xhtml")
@@ -20,7 +20,7 @@ EPUB_NS = "http://www.idpf.org/2007/ops"
 DECOMPOSED = "e\u0301"
 
 
-def _tree(text: str, path: Path = XHTML) -> etree._ElementTree:
+def _tree(text: str, path: Path = XHTML) -> LxmlElementTree:
     """Parse and normalize ``text``."""
     tree = parse_markup(text, path=path)
     _normalize(tree, path=path)

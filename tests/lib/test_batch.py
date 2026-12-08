@@ -13,11 +13,12 @@ import logging
 import tempfile
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
+from typing import cast
 
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
-from lxml import etree
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib import batch, opf_project
@@ -29,6 +30,8 @@ OPF_LOGGER = "edition_tools.lib.opf_project"
 
 Replace = Callable[[Path, bytes], None]
 """``replace_file(path, data)`` with the ``ns`` already bound."""
+
+type WriteResult = tuple[object, list[tuple[str, str, str]], list[bytes]]
 
 
 class Exited(Exception):  # noqa: N818  (a marker, not an error)
@@ -64,7 +67,7 @@ def _old_batch_write_changed(
 
 
 def _old_opf_write_changed(
-    queued: Sequence[tuple[Path, etree._ElementTree]],
+    queued: Sequence[tuple[Path, LxmlElementTree]],
     *,
     ns: str,
     read: Callable[[Path], bytes],
@@ -73,7 +76,7 @@ def _old_opf_write_changed(
     """Write the queued trees as F's ``opf_project.write_changed`` did."""
     logger = logging.getLogger(OPF_LOGGER)
     _ = I18n("build-manifest", "en").gettranslation
-    outputs = []
+    outputs: list[tuple[Path, bytes]] = []
     for path, tree in queued:
         encoded = format_tree(tree, path=path, ns=ns).encode("utf-8")
         if encoded != read(path):
@@ -134,7 +137,7 @@ def test_old_batch_write_changed_matches_f(
     caplog.set_level(logging.DEBUG)
     translate = I18n("clean", "en").gettranslation
 
-    def run(write: Callable[[], list[Path]]) -> tuple:
+    def run(write: Callable[[], list[Path]]) -> WriteResult:
         """Run ``write`` on fresh files; return its outcome, records and bytes."""
         paths = _files(tmp_path, ["a.css", "b.css", "c.css", "d.css"])
         try:
@@ -170,7 +173,9 @@ def test_old_opf_write_changed_matches_f(
     caplog.set_level(logging.DEBUG)
     ns = "build-spine"
 
-    def run(write: Callable[[list], list[Path]]) -> tuple:
+    def run(
+        write: Callable[[list[tuple[Path, LxmlElementTree]]], list[Path]],
+    ) -> WriteResult:
         """Run ``write`` on fresh files; return its outcome, records and bytes."""
         paths = _files(tmp_path, ["a.xml", "b.xml", "c.xml"])
         (tmp_path / "b.xml").write_bytes(
@@ -244,7 +249,7 @@ def test_write_changed_preserves_both_families(
         parse_markup("<r/>", path=Path("r.xml")), path=Path("r.xml")
     )
 
-    def run(directory: Path, write: Callable[[list[Path]], list[Path]]) -> tuple:
+    def run(directory: Path, write: Callable[[list[Path]], list[Path]]) -> WriteResult:
         """Run ``write`` on fresh files; return its outcome, records and bytes."""
         paths = _files(directory, names)
         for path, is_changed in zip(paths, changed, strict=True):
@@ -265,7 +270,7 @@ def test_write_changed_preserves_both_families(
             for p, is_changed in zip(paths, changed, strict=True)
         ]
 
-    def queued(paths: list[Path]) -> list[tuple[Path, etree._ElementTree]]:
+    def queued(paths: list[Path]) -> list[tuple[Path, LxmlElementTree]]:
         """Return one ``<r/>`` tree per path."""
         return [(p, parse_markup("<r/>", path=p)) for p in paths]
 
@@ -304,11 +309,14 @@ def test_write_changed_preserves_both_families(
     assert _normalize(new, new_dir) == _normalize(old, old_dir)
 
 
-def _normalize(result: tuple, directory: str) -> tuple:
+def _normalize(result: WriteResult, directory: str) -> WriteResult:
     """Replace ``directory`` with ``<tmp>`` in the outcome and record messages."""
     outcome, records, data = result
     outcome = (
-        tuple(str(part).replace(directory, "<tmp>") for part in outcome)
+        tuple(
+            str(part).replace(directory, "<tmp>")
+            for part in cast(tuple[object, ...], outcome)
+        )
         if isinstance(outcome, tuple)
         else outcome
     )

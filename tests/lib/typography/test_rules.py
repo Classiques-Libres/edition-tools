@@ -21,7 +21,7 @@ _TEXT = st.one_of(
 # **Validates: Requirements 8.5**
 @settings(max_examples=200, deadline=None)
 @given(text=_TEXT)
-def test_typography_rules_are_idempotent(text):
+def test_typography_rules_are_idempotent(text: str):
     """Applying the French or English rules twice equals applying them once."""
     for tag in ("fr", "en"):
         once = apply_typography(tag, text)

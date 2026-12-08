@@ -15,11 +15,15 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import (
+    _ProcessingInstruction as LxmlProcessingInstruction,  # pyright: ignore[reportPrivateUsage]
+)
 
 from edition_tools.i18n import I18n
 from edition_tools.lib import cleaner
 from edition_tools.lib.cleaner import (
-    _XHTML_DOCTYPE,
+    _XHTML_DOCTYPE,  # pyright: ignore[reportPrivateUsage]
     format_tree,
     parse_markup,
 )
@@ -116,7 +120,7 @@ def test_external_dtd_is_not_loaded() -> None:
     assert tree.docinfo.system_url is not None
     assert tree.docinfo.system_url.endswith("svg11.dtd")
     previous = tree.getroot().getprevious()
-    assert isinstance(previous, etree._ProcessingInstruction)
+    assert isinstance(previous, LxmlProcessingInstruction)
     assert previous.target == "xml-stylesheet"
 
 
@@ -145,7 +149,7 @@ def test_entity_doctype_only_for_named_references(
 ) -> None:
     """The doctype is prepended first only for a Named_Ref; fast failures retry."""
     seen: list[str] = []
-    real = cleaner._prepare
+    real = cleaner._prepare  # pyright: ignore[reportPrivateUsage]
 
     def spy(text: str, *, xhtml: bool, doctype: str) -> str:
         """Record the doctype of each parse attempt."""
@@ -160,7 +164,7 @@ def test_entity_doctype_only_for_named_references(
 
 def test_parse_returns_an_element_tree() -> None:
     """The result is an lxml ElementTree."""
-    assert isinstance(parse_markup("<r/>", path=Path("a.xml")), etree._ElementTree)
+    assert isinstance(parse_markup("<r/>", path=Path("a.xml")), LxmlElementTree)
 
 
 # --- code-quality-refactor: preservation oracle (task 2) ---------------------
@@ -214,9 +218,7 @@ def _old_prepare(text: str, *, xhtml: bool) -> str:
     )
 
 
-def _old_parse_markup(
-    text: str, *, path: Path, ns: str = "clean"
-) -> etree._ElementTree:
+def _old_parse_markup(text: str, *, path: Path, ns: str = "clean") -> LxmlElementTree:
     """Parse a Markup_File as F's ``parse_markup`` did (unconditional doctype)."""
     parser = etree.XMLParser(
         encoding="utf-8",
@@ -301,7 +303,7 @@ def _xhtml_texts(draw: st.DrawFn) -> str:
     )
 
 
-def _outcome(parse: Callable[..., etree._ElementTree], text: str) -> tuple:
+def _outcome(parse: Callable[..., LxmlElementTree], text: str) -> tuple[object, ...]:
     """Return a comparable summary of parsing ``text`` with ``parse``.
 
     Either ``("error", message)``, or the Formatted_Output (or its error), the

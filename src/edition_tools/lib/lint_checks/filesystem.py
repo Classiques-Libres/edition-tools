@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 from urllib.parse import unquote
 
-from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib.cleaner import format_text
@@ -64,13 +64,13 @@ def _error(
     return LintMessage(code, "error", path, text=_(key, loaded.ns).format(**fields))
 
 
-def _items(loaded: LoadedProject) -> list[etree._Element]:
+def _items(loaded: LoadedProject) -> list[LxmlElement]:
     """Return the manifest ``item`` elements of the Metadata_File."""
     root = loaded.project.metadata_tree.getroot()
     return list(root.iterfind(f"{_OPF}manifest/{_OPF}item"))
 
 
-def _item_file(loaded: LoadedProject, item: etree._Element) -> Path:
+def _item_file(loaded: LoadedProject, item: LxmlElement) -> Path:
     """Resolve the ``href`` of a manifest item against the Content_Directory."""
     return (loaded.project.content_dir / unquote(item.get("href", ""))).resolve()
 
@@ -115,7 +115,7 @@ def f_004(loaded: LoadedProject) -> list[LintMessage]:
 
 
 def _manifest_data(
-    items: list[etree._Element], skipped: set[str]
+    items: list[LxmlElement], skipped: set[str]
 ) -> dict[str, tuple[str, frozenset[str]]]:
     """Map each decoded ``href`` of the items to (media type, properties)."""
     return {
@@ -150,7 +150,7 @@ def f_005(loaded: LoadedProject) -> list[LintMessage]:
         return [_error("f-005.generated", loaded, metadata, reason=error)]
     expected = _manifest_data(list(generated), set())
     actual = _manifest_data(_items(loaded), unreadable)
-    messages = []
+    messages: list[LintMessage] = []
     for href in sorted(expected.keys() | actual.keys()):
         if href not in actual:
             key, fields = "f-005.missing", {}
@@ -225,7 +225,7 @@ def f_009(loaded: LoadedProject) -> list[LintMessage]:
     return []
 
 
-def _entries(root: etree._Element) -> list[tuple[str, str]]:
+def _entries(root: LxmlElement) -> list[tuple[str, str]]:
     """Return ``(text, href)`` of the ``a`` elements of the first two ``nav``."""
     navs = list(root.iter(f"{{{XHTML_NAMESPACE}}}nav"))[:2]
     return [
@@ -259,7 +259,7 @@ def f_010(loaded: LoadedProject) -> list[LintMessage]:
 @check("f-011")
 def f_011(loaded: LoadedProject) -> list[LintMessage]:
     """Report files that differ from their Formatted_Output (``f-011``)."""
-    messages = []
+    messages: list[LintMessage] = []
     paths = [loaded.project.metadata_path, *loaded.files]
     for path in paths:
         if path.suffix.lower() not in _FORMATTED_SUFFIXES:

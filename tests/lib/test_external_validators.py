@@ -5,7 +5,7 @@
 """Property tests of the external report parsers and report formatting."""
 
 import json
-from typing import Literal
+from typing import Literal, NotRequired, TypedDict
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -24,6 +24,40 @@ _TEXT = st.text(
 )
 _PATH = st.text(alphabet="abc/-.", min_size=1, max_size=8)
 _LINE = st.integers(min_value=1, max_value=500)
+
+
+class Location(TypedDict):
+    """Location in an epubcheck report."""
+
+    path: str
+    line: int
+
+
+class EpubcheckMessage(TypedDict):
+    """Generated epubcheck message."""
+
+    severity: str
+    message: str
+    locations: list[Location]
+
+
+class VnuMessage(TypedDict):
+    """Generated Nu HTML Checker message."""
+
+    type: str
+    message: str
+    url: str
+    firstLine: int
+    subType: NotRequired[str]
+    lastLine: NotRequired[int]
+
+
+AceResult = TypedDict("AceResult", {"earl:outcome": str, "dct:description": str})
+AceTest = TypedDict("AceTest", {"earl:impact": str})
+AceItem = TypedDict("AceItem", {"earl:result": AceResult, "earl:test": AceTest})
+AceSubject = TypedDict(
+    "AceSubject", {"earl:testSubject": dict[str, str], "assertions": list[AceItem]}
+)
 
 _EPUBCHECK_SEVERITIES = ["FATAL", "ERROR", "WARNING", "INFO", "USAGE", "SUPPRESSED"]
 _EPUBCHECK_MAP: dict[str, Literal["error", "warning"]] = {
@@ -54,9 +88,9 @@ def _roundtrip(report: object) -> object:
         max_size=6,
     )
 )
-def test_parse_epubcheck(messages: list[dict]) -> None:
+def test_parse_epubcheck(messages: list[EpubcheckMessage]) -> None:
     """One message per (message, location); none for other severities."""
-    expected = []
+    expected: list[ExternalMessage] = []
     for item in messages:
         severity = _EPUBCHECK_MAP.get(item["severity"])
         if severity is None:
@@ -91,9 +125,9 @@ _VNU_MESSAGE = st.fixed_dictionaries(
 # Feature: lint-and-build-commands, Property 16: vnu report parsing
 @settings(max_examples=100)
 @given(st.lists(_VNU_MESSAGE, max_size=8))
-def test_parse_vnu(messages: list[dict]) -> None:
+def test_parse_vnu(messages: list[VnuMessage]) -> None:
     """Severity mapping and lastLine-else-firstLine selection."""
-    expected = []
+    expected: list[ExternalMessage] = []
     for item in messages:
         if item["type"] == "error":
             severity = "error"
@@ -129,9 +163,12 @@ _ACE_ITEM = st.fixed_dictionaries(
         ),
     }
 )
+_ACE_SUBJECT_URL: st.SearchStrategy[dict[str, str]] = st.fixed_dictionaries(
+    {"url": _PATH}
+)
 _ACE_SUBJECT = st.fixed_dictionaries(
     {
-        "earl:testSubject": st.fixed_dictionaries({"url": _PATH}),
+        "earl:testSubject": _ACE_SUBJECT_URL,
         "assertions": st.lists(_ACE_ITEM, max_size=4),
     }
 )
@@ -140,9 +177,9 @@ _ACE_SUBJECT = st.fixed_dictionaries(
 # Feature: lint-and-build-commands, Property 17: ace report parsing
 @settings(max_examples=100)
 @given(st.lists(_ACE_SUBJECT, max_size=4))
-def test_parse_ace(subjects: list[dict]) -> None:
+def test_parse_ace(subjects: list[AceSubject]) -> None:
     """One message per failing assertion; impact picks the severity."""
-    expected = []
+    expected: list[ExternalMessage] = []
     for subject in subjects:
         for item in subject["assertions"]:
             if item["earl:result"]["earl:outcome"] != "fail":

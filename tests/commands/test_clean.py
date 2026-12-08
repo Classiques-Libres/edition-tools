@@ -50,7 +50,7 @@ def _main(argv: list[str]) -> int:
 
 def _files(root: Path, contents: dict[str, bytes]) -> dict[Path, bytes]:
     """Write ``contents`` under ``root`` (resolved) and return path to bytes."""
-    written = {}
+    written: dict[Path, bytes] = {}
     for name, data in contents.items():
         path = root.resolve() / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -327,7 +327,7 @@ def test_keys_and_placeholders_match() -> None:
     for key in en:
         assert _placeholders(en[key]) == _placeholders(fr[key]), key
     pattern = re.compile(r"""\b_\(\s*["']([^"']+)["']""")
-    used = set()
+    used: set[str] = set()
     for path in (SRC, *LIB_SRCS):
         used |= set(pattern.findall(path.read_text(encoding="utf-8")))
     reasons = re.findall(

@@ -20,7 +20,7 @@ import re
 from collections.abc import Callable
 from typing import Literal, NamedTuple, Self
 
-from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
 
 PROTECTED_SENTINEL = "\x00"
 BR_SENTINEL = "\x01"
@@ -84,7 +84,7 @@ class TrackedText:
             characters whose ``lang`` equals it.
     """
 
-    nodes: list[tuple[etree._Element, Literal["text", "tail"]]]
+    nodes: list[tuple[LxmlElement, Literal["text", "tail"]]]
 
     def __init__(self, text: str, meta: list[Meta], active: str | None = None) -> None:
         """Build a tracked text from characters and their metadata."""

@@ -17,6 +17,12 @@ from pathlib import Path
 from urllib.parse import quote
 
 from lxml import etree
+from lxml.etree import _Comment as LxmlComment  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import (
+    _ProcessingInstruction as LxmlProcessingInstruction,  # pyright: ignore[reportPrivateUsage]
+)
 
 from edition_tools.i18n import I18n
 from edition_tools.lib.css_formatter import format_css
@@ -113,7 +119,7 @@ def _prepare(text: str, *, xhtml: bool, doctype: str) -> str:
     return doctype + _DOCTYPE.sub(_blank, text[:cut], count=1) + text[cut:]
 
 
-def parse_markup(text: str, *, path: Path, ns: str = "clean") -> etree._ElementTree:
+def parse_markup(text: str, *, path: Path, ns: str = "clean") -> LxmlElementTree:
     """Parse a Markup_File strictly, without network or external entity access.
 
     Args:
@@ -241,7 +247,7 @@ def _lower_local(name: str) -> str:
 
 
 def _normalize_attributes(
-    element: etree._Element, *, path: Path, xhtml: bool, ns: str = "clean"
+    element: LxmlElement, *, path: Path, xhtml: bool, ns: str = "clean"
 ) -> None:
     """Normalize the name (XHTML only) and attributes of one element in place.
 
@@ -282,7 +288,7 @@ def _normalize_attributes(
         element.set(name, value)
 
 
-def _normalize(tree: etree._ElementTree, *, path: Path, ns: str = "clean") -> None:
+def _normalize(tree: LxmlElementTree, *, path: Path, ns: str = "clean") -> None:
     """Normalize a parsed Markup_File in place before serialization.
 
     NFC on every text, tail, comment, PI and attribute value (per node, never
@@ -372,7 +378,7 @@ def _has_text(value: str | None) -> bool:
     return bool(value) and XML_WS.fullmatch(value) is None
 
 
-def _is_element(node: etree._Element) -> bool:
+def _is_element(node: LxmlElement) -> bool:
     """Tell an element from a comment or processing instruction.
 
     Args:
@@ -384,7 +390,7 @@ def _is_element(node: etree._Element) -> bool:
     return isinstance(node.tag, str)
 
 
-def _is_br(node: etree._Element) -> bool:
+def _is_br(node: LxmlElement) -> bool:
     """Tell whether a node is a ``br`` element.
 
     Args:
@@ -396,7 +402,7 @@ def _is_br(node: etree._Element) -> bool:
     return _is_element(node) and etree.QName(node).localname == "br"
 
 
-def _is_preserved(element: etree._Element) -> bool:
+def _is_preserved(element: LxmlElement) -> bool:
     """Tell whether an element is a Preserved_Element root.
 
     Descendants of such an element are written verbatim with it, so checking the
@@ -413,7 +419,7 @@ def _is_preserved(element: etree._Element) -> bool:
     )
 
 
-def is_mixed(element: etree._Element) -> bool:
+def is_mixed(element: LxmlElement) -> bool:
     """Tell whether an element is a Mixed_Content_Element (refined definition).
 
     Mixed: a text or tail child with a non-XML_Whitespace character, or two
@@ -439,7 +445,7 @@ def is_mixed(element: etree._Element) -> bool:
     )
 
 
-def _name(element: etree._Element) -> str:
+def _name(element: LxmlElement) -> str:
     """Return the qualified name of an element, with its source prefix.
 
     Args:
@@ -452,7 +458,7 @@ def _name(element: etree._Element) -> str:
     return f"{element.prefix}:{local}" if element.prefix else local
 
 
-def _start_tag(element: etree._Element, *, xhtml: bool) -> str:
+def _start_tag(element: LxmlElement, *, xhtml: bool) -> str:
     """Write a start tag without its closing ``>`` or ``/>``.
 
     Own namespace declarations come first, in source order; then attributes, in
@@ -487,7 +493,7 @@ def _start_tag(element: etree._Element, *, xhtml: bool) -> str:
     return "<" + " ".join(parts)
 
 
-def _other(node: etree._Element) -> str:
+def _other(node: LxmlElement) -> str:
     """Write a comment or processing instruction, text unchanged.
 
     Args:
@@ -496,14 +502,14 @@ def _other(node: etree._Element) -> str:
     Returns:
         The node's markup.
     """
-    if isinstance(node, etree._Comment):
+    if isinstance(node, LxmlComment):
         return f"<!--{node.text or ''}-->"
-    if not isinstance(node, etree._ProcessingInstruction):
+    if not isinstance(node, LxmlProcessingInstruction):
         raise TypeError("Expected a comment or processing instruction")
     return f"<?{node.target} {node.text}?>" if node.text else f"<?{node.target}?>"
 
 
-def _verbatim(node: etree._Element, *, xhtml: bool) -> str:
+def _verbatim(node: LxmlElement, *, xhtml: bool) -> str:
     """Write a node and its descendants with no whitespace change (Req 3.9).
 
     Args:
@@ -526,7 +532,7 @@ def _verbatim(node: etree._Element, *, xhtml: bool) -> str:
 
 
 def _inline_tokens(
-    element: etree._Element,
+    element: LxmlElement,
     tokens: list[list[str]],
     breaks: list[tuple[int, int]],
     *,
@@ -567,7 +573,7 @@ def _inline_tokens(
         breaks.append((first, len(tokens) - 1))
 
 
-def _inline(element: etree._Element, depth: int, *, xhtml: bool) -> str:
+def _inline(element: LxmlElement, depth: int, *, xhtml: bool) -> str:
     """Write a Mixed_Content_Element on one line (Req 3.7, 3.8).
 
     Args:
@@ -586,7 +592,7 @@ def _inline(element: etree._Element, depth: int, *, xhtml: bool) -> str:
             tokens[1][1] = tokens[1][1].lstrip(" ")
         if tokens[-2][0] == "text":
             tokens[-2][1] = tokens[-2][1].rstrip(" ")
-    broken = set()
+    broken: set[int] = set()
     for first, last in breaks:
         later = tokens[last + 1 : -1]
         if not any(
@@ -600,7 +606,7 @@ def _inline(element: etree._Element, depth: int, *, xhtml: bool) -> str:
             tokens[last + 1][1] = tokens[last + 1][1].lstrip(" ")
         broken.add(last)
     newline = "\n" + TAB * (depth + 1)
-    parts = []
+    parts: list[str] = []
     for index, (kind, value) in enumerate(tokens):
         parts.append(_escape_text(value) if kind == "text" else value)
         if index in broken:
@@ -609,7 +615,7 @@ def _inline(element: etree._Element, depth: int, *, xhtml: bool) -> str:
 
 
 def _write_style(
-    element: etree._Element, depth: int, lines: list[str], *, path: Path
+    element: LxmlElement, depth: int, lines: list[str], *, path: Path
 ) -> None:
     """Write an SVG ``style`` element with its text formatted as CSS (Req 4.10, 4.11).
 
@@ -649,7 +655,7 @@ def _write_style(
 
 
 def _write(
-    node: etree._Element, depth: int, lines: list[str], *, path: Path, xhtml: bool
+    node: LxmlElement, depth: int, lines: list[str], *, path: Path, xhtml: bool
 ) -> None:
     """Write a node in block context, one tab per depth (Req 3.5 to 3.11).
 
@@ -686,7 +692,7 @@ def _write(
         lines.append(f"{indent}</{_name(node)}>")
 
 
-def format_tree(tree: etree._ElementTree, *, path: Path, ns: str = "clean") -> str:
+def format_tree(tree: LxmlElementTree, *, path: Path, ns: str = "clean") -> str:
     """Normalize and serialize a parsed Markup_File in the house style.
 
     The tree is normalized in place.

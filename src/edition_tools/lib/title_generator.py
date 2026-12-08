@@ -11,7 +11,7 @@ import copy
 import logging
 from pathlib import Path
 
-from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib.cleaner import format_tree, parse_markup
@@ -41,12 +41,12 @@ _HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 _DIVISIONS = {"part", "division", "volume"}
 
 
-def _text(element: etree._Element) -> str:
+def _text(element: LxmlElement) -> str:
     """Return the text content of an element, without comment text."""
     return str(element.xpath("string()"))
 
 
-def _is_title_hgroup(hgroup: etree._Element) -> bool:
+def _is_title_hgroup(hgroup: LxmlElement) -> bool:
     """Tell whether no ancestor of an hgroup already carries a heading (Req 4.2)."""
     for ancestor in hgroup.iterancestors():
         for kid in children(ancestor):
@@ -59,7 +59,7 @@ def _is_title_hgroup(hgroup: etree._Element) -> bool:
     return True
 
 
-def _title_from_hgroup(hgroup: etree._Element, lang: str) -> str:
+def _title_from_hgroup(hgroup: LxmlElement, lang: str) -> str:
     """Build the title of a Title_Hgroup (Req 4.3 to 4.8)."""
     section = next(
         (a for a in hgroup.iterancestors() if localname(a) in _SECTIONS), None
@@ -103,7 +103,7 @@ def _normalize(text: str, lang: str) -> str:
     return XML_WS.sub(" ", text).strip(" ")
 
 
-def _from_root_section(section: etree._Element, lang: str) -> str | None:
+def _from_root_section(section: LxmlElement, lang: str) -> str | None:
     """Return the title found in the root section (hgroup, then heading), if any."""
     hgroups = (h for h in section.iter() if localname(h) == "hgroup")
     hgroup = next((h for h in hgroups if _is_title_hgroup(h)), None)
@@ -117,7 +117,7 @@ def _from_root_section(section: etree._Element, lang: str) -> str | None:
     return _text(work)
 
 
-def _from_only_child(body: etree._Element, strings: dict[str, str], lang: str) -> str:
+def _from_only_child(body: LxmlElement, strings: dict[str, str], lang: str) -> str:
     """Return the title from the deepest section that is an only child, or ""."""
     only_children = [
         s
@@ -135,7 +135,7 @@ def _from_only_child(body: etree._Element, strings: dict[str, str], lang: str) -
     return _title_for_token(token, strings, lang) if token is not None else ""
 
 
-def _deduce(root: etree._Element, strings: dict[str, str], lang: str) -> str:
+def _deduce(root: LxmlElement, strings: dict[str, str], lang: str) -> str:
     """Apply the ordered title rules and return the raw, unnormalized title."""
     body = next((c for c in root if localname(c) == "body"), None)
     if body is None:
@@ -154,7 +154,7 @@ def _deduce(root: etree._Element, strings: dict[str, str], lang: str) -> str:
     return _from_only_child(body, strings, lang)
 
 
-def deduce_title(root: etree._Element, strings: dict[str, str], lang: str) -> str:
+def deduce_title(root: LxmlElement, strings: dict[str, str], lang: str) -> str:
     """Deduce the title of one XHTML file's body (Requirement 4).
 
     Args:
@@ -172,7 +172,7 @@ def deduce_title(root: etree._Element, strings: dict[str, str], lang: str) -> st
     return _normalize(_deduce(root, strings, lang), lang)
 
 
-def _title_elements(root: etree._Element) -> list[etree._Element]:
+def _title_elements(root: LxmlElement) -> list[LxmlElement]:
     """Return every ``head/title`` element of the root (Title_Element)."""
     return root.xpath("*[local-name()='head']/*[local-name()='title']")  # type: ignore[return-value]
 

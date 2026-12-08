@@ -16,6 +16,8 @@ from pathlib import Path
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.lib.cleaner import format_tree, parse_markup
 from edition_tools.lib.semanticator import NS, semanticate_tree
@@ -282,7 +284,7 @@ MEASUREMENT = re.compile(
 """A digit run, an optional Space_Run and a metric unit of Requirement 7.1."""
 
 
-def _paragraph_text(tree: etree._ElementTree) -> str:
+def _paragraph_text(tree: LxmlElementTree) -> str:
     """Return the text and tail characters of the first ``p`` (tags ignored).
 
     Each ``br`` counts as one U+0000, as it is a separator of the Block_Text.
@@ -363,7 +365,7 @@ def _nfc(value: str | None) -> str:
     return unicodedata.normalize("NFC", value or "")
 
 
-def _flatten(element: etree._Element, out: list[str], inserted: list[range]) -> None:
+def _flatten(element: LxmlElement, out: list[str], inserted: list[range]) -> None:
     r"""Append the Block_Text characters below ``element`` to ``out``.
 
     Protected_Elements become ``\x00`` and ``br`` ``\x01``; comments contribute
@@ -386,7 +388,7 @@ def _flatten(element: etree._Element, out: list[str], inserted: list[range]) -> 
         out.append(child.tail or "")
 
 
-def _url_tokens(body: etree._Element) -> list[str]:
+def _url_tokens(body: LxmlElement) -> list[str]:
     """Return the URL_Tokens of ``body``; assert no inserted element touches one."""
     out: list[str] = []
     inserted: list[range] = []
@@ -402,7 +404,7 @@ def _url_tokens(body: etree._Element) -> list[str]:
 
 
 def _check_unchanged(
-    before: etree._Element, after: dict[str, etree._Element], inherited: str | None
+    before: LxmlElement, after: dict[str, LxmlElement], inherited: str | None
 ) -> None:
     """Assert the Property 4 regions at or below ``before`` are unchanged in ``after``.
 
@@ -447,7 +449,7 @@ def test_protected_url_foreign_unchanged_property(markup: str) -> None:
         element.set(P4_ID, str(i))
     before = copy.deepcopy(tree)
     semanticate_tree(tree, path=XHTML)
-    after: dict[str, etree._Element] = {}
+    after: dict[str, LxmlElement] = {}
     for element in tree.getroot().iter(etree.Element):
         ident = element.get(P4_ID)
         if ident is not None:
@@ -479,7 +481,7 @@ NESTING_TAGS = ("i", "em", "span", "abbr", 'span epub:type="z3998:roman"')
 """Inline tags of Property 5: existing Semantic_Elements may wrap candidates."""
 
 
-def _is_semantic(element: etree._Element) -> bool:
+def _is_semantic(element: LxmlElement) -> bool:
     """Return True if ``element`` is an ``abbr`` or carries ``z3998:roman``."""
     return (
         localname(element) == "abbr"
@@ -487,7 +489,7 @@ def _is_semantic(element: etree._Element) -> bool:
     )
 
 
-def _strip(element: etree._Element) -> None:
+def _strip(element: LxmlElement) -> None:
     """Remove ``element``, merging its text and tail into the preceding text."""
     parent = element.getparent()
     assert parent is not None
@@ -500,7 +502,7 @@ def _strip(element: etree._Element) -> None:
     parent.remove(element)
 
 
-def _assert_same_structure(before: etree._Element, after: etree._Element) -> None:
+def _assert_same_structure(before: LxmlElement, after: LxmlElement) -> None:
     """Assert ``after`` has the elements, attributes and comments of ``before``.
 
     Only an ``abbr`` may gain Epub_Type or ``class`` tokens, appended after the
@@ -595,7 +597,7 @@ _OLD_PROTECTED = frozenset(
 )
 
 
-def _old_localname(element: etree._Element) -> str:
+def _old_localname(element: LxmlElement) -> str:
     """Return the local name of an element (F's ``typographer.localname``)."""
     return etree.QName(element).localname
 

@@ -12,12 +12,13 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import MISSING_TRANSLATION
 from edition_tools.lib import semanticator, typographer
 from edition_tools.lib.cleaner import is_mixed
 from edition_tools.lib.typographer import (
-    _write_back,
+    _write_back,  # pyright: ignore[reportPrivateUsage]
     collect_block,
     is_protected,
     language,
@@ -34,12 +35,12 @@ XHTML = "http://www.w3.org/1999/xhtml"
 _ORDINAL = re.compile(r"(\d+)(er|e)\b")
 
 
-def _paragraph(markup: str) -> etree._Element:
+def _paragraph(markup: str) -> LxmlElement:
     """Parse ``markup`` as the content of an XHTML ``p`` element."""
     return etree.fromstring(f'<p xmlns="{XHTML}" xml:lang="fr">{markup}</p>')
 
 
-def _apply(element: etree._Element, pattern: re.Pattern[str], repl: str) -> bool:
+def _apply(element: LxmlElement, pattern: re.Pattern[str], repl: str) -> bool:
     """Collect ``element``, apply one French substitution, write back."""
     block = collect_block(element, "fr")
     text = block.text
@@ -48,7 +49,7 @@ def _apply(element: etree._Element, pattern: re.Pattern[str], repl: str) -> bool
     return _write_back(block, text)
 
 
-def _inner(element: etree._Element) -> str:
+def _inner(element: LxmlElement) -> str:
     """Serialize the content of ``element`` without namespace declarations."""
     etree.cleanup_namespaces(element)
     xml = etree.tostring(element, encoding="unicode")
@@ -79,9 +80,11 @@ def test_invalid_plain_run_reports_invariant(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A malformed run sequence cannot attach text to an unrelated element."""
-    monkeypatch.setattr(
-        typographer, "_runs", lambda _chars: [("a", False), ("b", False)]
-    )
+
+    def runs(_chars: str) -> list[tuple[str, bool]]:
+        return [("a", False), ("b", False)]
+
+    monkeypatch.setattr(typographer, "_runs", runs)
     with pytest.raises(ValueError, match="plain run must follow a superscript run"):
         _apply(_paragraph("ab"), re.compile("absent"), "x")
 
@@ -136,7 +139,7 @@ def test_alt_no_quotes_keeps_straight_quotes():
     assert alts == ['l\'eau\u00a0: "x"']
 
 
-def _doc(body: str, root: str = 'xml:lang="fr"') -> tuple[bool, etree._Element]:
+def _doc(body: str, root: str = 'xml:lang="fr"') -> tuple[bool, LxmlElement]:
     """Typogrify ``<html {root}><body>{body}</body></html>``; return changed, body."""
     tree = etree.ElementTree(
         etree.fromstring(f'<html xmlns="{XHTML}" {root}><body>{body}</body></html>')
@@ -324,11 +327,11 @@ def test_root_language_semanticate_namespace(monkeypatch: pytest.MonkeyPatch):
 # (Epub_Type split on XML whitespace, as F's ``semanticator._tokens``).
 
 _OPS_TYPE = "{http://www.idpf.org/2007/ops}type"
-Visited = list[tuple[etree._Element, str | None]]
+Visited = list[tuple[LxmlElement, str | None]]
 
 
 def _old_typographer_walk(
-    element: etree._Element, inherited: str | None, visited: Visited
+    element: LxmlElement, inherited: str | None, visited: Visited
 ) -> bool:
     """Walk as F's ``typographer._walk`` did, recording ``(root, lang)``."""
     if is_protected(element):
@@ -344,14 +347,14 @@ def _old_typographer_walk(
     return changed
 
 
-def _old_is_semantic(element: etree._Element) -> bool:
+def _old_is_semantic(element: LxmlElement) -> bool:
     """Tell whether an element is an ``abbr`` or a ``z3998:roman`` (F's copy)."""
     tokens = set(re.split(r"[ \t\r\n]+", element.get(_OPS_TYPE, ""))) - {""}
     return etree.QName(element).localname == "abbr" or "z3998:roman" in tokens
 
 
 def _old_semanticator_walk(
-    element: etree._Element, inherited: str | None, visited: Visited
+    element: LxmlElement, inherited: str | None, visited: Visited
 ) -> bool:
     """Walk as F's ``semanticator._walk`` did, recording ``(root, lang)``."""
     if is_protected(element) or _old_is_semantic(element):
@@ -392,7 +395,7 @@ _WALK_DOCUMENT = f"""<html xmlns="{XHTML}" xmlns:epub="http://www.idpf.org/2007/
 
 
 def _walk_new(
-    element: etree._Element, inherited: str | None, *, semantic: bool
+    element: LxmlElement, inherited: str | None, *, semantic: bool
 ) -> tuple[Visited, bool]:
     """Run ``walk_blocks`` as typographer or semanticator call it, recording roots.
 
@@ -401,13 +404,13 @@ def _walk_new(
     """
     visited: Visited = []
 
-    def action(root: etree._Element, lang: str | None) -> bool:
+    def action(root: LxmlElement, lang: str | None) -> bool:
         """Record the Block_Text root; report a change for ``en``."""
         visited.append((root, lang))
         return lang == "en"
 
     if semantic:
-        changed = walk_blocks(element, inherited, action, skip=semanticator._skip)
+        changed = walk_blocks(element, inherited, action, skip=semanticator._skip)  # pyright: ignore[reportPrivateUsage]
     else:
         changed = walk_blocks(element, inherited, action)
     return visited, changed

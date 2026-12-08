@@ -18,7 +18,8 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib import semanticator, typographer
@@ -66,7 +67,7 @@ class _TextBlock:
         langs: Language key of each character, or None.
     """
 
-    element: etree._Element
+    element: LxmlElement
     line: int | None
     key: str | None
     text: str
@@ -88,11 +89,11 @@ class _TextBlock:
         return sorted({lang for lang in self.langs if lang is not None})
 
 
-def _blocks(tree: etree._ElementTree) -> list[_TextBlock]:
+def _blocks(tree: LxmlElementTree) -> list[_TextBlock]:
     """Collect the Block_Texts of a document, in order."""
     found: list[_TextBlock] = []
 
-    def collect(element: etree._Element, lang: str | None) -> bool:
+    def collect(element: LxmlElement, lang: str | None) -> bool:
         """Record one Block_Text; never reports a change."""
         block = typographer.collect_block(element, lang)
         found.append(
@@ -110,7 +111,7 @@ def _blocks(tree: etree._ElementTree) -> list[_TextBlock]:
     return found
 
 
-def _files(project: LoadedProject) -> Iterator[tuple[Path, etree._ElementTree]]:
+def _files(project: LoadedProject) -> Iterator[tuple[Path, LxmlElementTree]]:
     """Yield the parsed spine files that are not Ignored_Files."""
     for _idref, path in project.spine:
         tree = project.trees.get(path)
@@ -153,7 +154,7 @@ def _per_block(
     return messages
 
 
-def _has_language(root: etree._Element) -> bool:
+def _has_language(root: LxmlElement) -> bool:
     """Tell whether the root declares a non-blank language."""
     return any((root.get(name) or "").strip(" \t\r\n") for name in (XML_LANG, "lang"))
 

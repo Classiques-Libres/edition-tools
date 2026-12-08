@@ -11,12 +11,13 @@ from pathlib import Path
 
 import pytest
 from lxml import etree
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.lib.cleaner import parse_markup
 from edition_tools.lib.errors import SemanticateError
 from edition_tools.lib.semanticator import (
     NS,
-    _splice,
+    _splice,  # pyright: ignore[reportPrivateUsage]
     is_ignored,
     semanticate_tree,
 )
@@ -40,12 +41,12 @@ def _doc(body: str, *, root: str = 'xml:lang="fr"', head: str = "") -> str:
     )
 
 
-def _tree(markup: str) -> etree._ElementTree:
+def _tree(markup: str) -> LxmlElementTree:
     """Parse a whole document with the ``clean`` parser."""
     return parse_markup(markup, path=PATH, ns=NS)
 
 
-def _first(tree: etree._ElementTree, tag: str, n: int = 0) -> str:
+def _first(tree: LxmlElementTree, tag: str, n: int = 0) -> str:
     """Serialize the ``n``-th ``tag`` element, without its namespace declarations."""
     element = list(tree.getroot().iter(f"{{{XHTML}}}{tag}"))[n]
     xml = etree.tostring(element, encoding="unicode", with_tail=False)
@@ -60,7 +61,7 @@ def _run(body: str, tag: str = "p", **kwargs: str) -> tuple[bool, str]:
     return changed, _first(tree, tag)
 
 
-def _root(tree: etree._ElementTree) -> str:
+def _root(tree: LxmlElementTree) -> str:
     """Serialize a whole tree."""
     return etree.tostring(tree.getroot(), encoding="unicode")
 
@@ -273,7 +274,7 @@ def _warnings(caplog: pytest.LogCaptureFixture) -> list[logging.LogRecord]:
     return [r for r in caplog.records if r.levelno == logging.WARNING]
 
 
-def test_no_root_language_warns(caplog):
+def test_no_root_language_warns(caplog: pytest.LogCaptureFixture):
     """No root language: one warning naming the file, nothing changed."""
     tree = _tree(_doc("<p>Louis XIV</p>", root='lang=" "'))
     with caplog.at_level(logging.WARNING):
@@ -283,7 +284,7 @@ def test_no_root_language_warns(caplog):
     assert _first(tree, "p") == "<p>Louis XIV</p>"
 
 
-def test_language_conflict_warns_and_uses_xml_lang(caplog):
+def test_language_conflict_warns_and_uses_xml_lang(caplog: pytest.LogCaptureFixture):
     """Conflicting root languages: a warning with both values; ``xml:lang`` wins."""
     tree = _tree(_doc("<p>Mme Bovary</p>", root='xml:lang="fr" lang="en"'))
     with caplog.at_level(logging.WARNING):
@@ -298,7 +299,7 @@ def test_language_conflict_warns_and_uses_xml_lang(caplog):
     )
 
 
-def test_no_body_warns(caplog):
+def test_no_body_warns(caplog: pytest.LogCaptureFixture):
     """No XHTML ``body``: one warning naming the file, nothing changed."""
     markup = (
         f'<html xmlns="{XHTML}" xml:lang="fr"><head><title>XIV</title></head></html>'
@@ -319,7 +320,7 @@ def test_no_body_warns(caplog):
         "error.epub-prefix",
     ],
 )
-def test_semanticator_keys_in_locales(project_root, key):
+def test_semanticator_keys_in_locales(project_root: Path, key: str):
     """The keys used by the Semanticator exist in both locale files."""
     locales = project_root / "src" / "edition_tools" / "locales"
     for name in ("en.json", "fr.json"):
@@ -341,7 +342,7 @@ def test_semanticator_keys_in_locales(project_root, key):
         ("<body><p>x</p></body>", False),
     ],
 )
-def test_is_ignored(body, expected):
+def test_is_ignored(body: str, expected: bool):
     """Tokens on the body or a body child, compared case-sensitively."""
     markup = (
         f'<html xmlns="{XHTML}" xmlns:epub="{OPS}" xml:lang="fr">'

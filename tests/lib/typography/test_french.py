@@ -34,7 +34,7 @@ def _run(source: str, **kwargs: bool) -> tuple[str, bool]:
     return _render(text), odd
 
 
-CASES = [
+CASES: list[tuple[str, str, dict[str, bool]]] = [
     # Req 4.1: Space_Run before ; ! ? becomes one NNBSP.
     ("Quoi ?", f"Quoi{NN}?", {}),
     (f"Quoi{NB};", f"Quoi{NN};", {}),
@@ -165,7 +165,7 @@ CASES = [
 
 
 @pytest.mark.parametrize(("source", "expected", "kwargs"), CASES)
-def test_french_rule(source, expected, kwargs):
+def test_french_rule(source: str, expected: str, kwargs: dict[str, bool]):
     """Each French rule gives the exact expected string."""
     result, odd = _run(source, **kwargs)
     assert result == expected
@@ -185,7 +185,7 @@ def test_no_quotes_mode_skips_odd_quote_report():
 
 
 @pytest.mark.parametrize(("source", "expected", "kwargs"), CASES)
-def test_french_rule_is_idempotent(source, expected, kwargs):
+def test_french_rule_is_idempotent(source: str, expected: str, kwargs: dict[str, bool]):
     """A second pass leaves each expected output unchanged (Req 9.1)."""
     text = TrackedText.from_string(source, "fr")
     french.typogrify(text, **kwargs)

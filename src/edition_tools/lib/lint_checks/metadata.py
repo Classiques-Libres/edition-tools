@@ -14,6 +14,7 @@ import re
 from datetime import datetime
 
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib.language_tag import is_valid_language_tag
@@ -39,7 +40,7 @@ _MODIFIED_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 _REQUIRED = ("identifier", "title", "language", "rights", "creator")
 
 
-def _metadata(loaded: LoadedProject) -> etree._Element | None:
+def _metadata(loaded: LoadedProject) -> LxmlElement | None:
     """Return the ``metadata`` element of the package, if any."""
     root = loaded.project.metadata_tree.getroot()
     for child in children(root):
@@ -48,18 +49,18 @@ def _metadata(loaded: LoadedProject) -> etree._Element | None:
     return None
 
 
-def _items(loaded: LoadedProject) -> list[etree._Element]:
+def _items(loaded: LoadedProject) -> list[LxmlElement]:
     """Return the element children of ``metadata`` (empty when it is absent)."""
     metadata = _metadata(loaded)
     return children(metadata) if metadata is not None else []
 
 
-def _dc(loaded: LoadedProject, name: str) -> list[etree._Element]:
+def _dc(loaded: LoadedProject, name: str) -> list[LxmlElement]:
     """Return the ``dc:<name>`` children of ``metadata``."""
     return [e for e in _items(loaded) if e.tag == f"{{{DC_NAMESPACE}}}{name}"]
 
 
-def _metas(loaded: LoadedProject, prop: str) -> list[etree._Element]:
+def _metas(loaded: LoadedProject, prop: str) -> list[LxmlElement]:
     """Return the ``meta`` children of ``metadata`` with ``property=prop``."""
     return [
         e
@@ -68,7 +69,7 @@ def _metas(loaded: LoadedProject, prop: str) -> list[etree._Element]:
     ]
 
 
-def _name(element: etree._Element) -> str:
+def _name(element: LxmlElement) -> str:
     """Return the display name of an element: ``dc:title``, ``meta``, ..."""
     local = localname(element)
     return f"dc:{local}" if etree.QName(element).namespace == DC_NAMESPACE else local
@@ -78,7 +79,7 @@ def _message(
     loaded: LoadedProject,
     code: str,
     severity: str,
-    element: etree._Element | None = None,
+    element: LxmlElement | None = None,
     **values: str,
 ) -> LintMessage:
     """Build a message about the Metadata_File, with a translated text."""
@@ -173,7 +174,7 @@ def m_006(loaded: LoadedProject) -> list[LintMessage]:
 @check("m-007")
 def m_007(loaded: LoadedProject) -> list[LintMessage]:
     """Report each text file that still holds a ``{{placeholder}}``."""
-    messages = []
+    messages: list[LintMessage] = []
     for path in sorted(loaded.texts):
         excerpts = tuple(
             Excerpt(m.group(), loaded.texts[path].count("\n", 0, m.start()) + 1)

@@ -146,7 +146,7 @@ def to_roman(number: int) -> str:
         SplitFileError: If ``number`` is outside 1..4999.
     """
     _check_number(number, _MAX_NUMBER)
-    numeral = []
+    numeral: list[str] = []
     for value, letters in _ROMAN:
         count, number = divmod(number, value)
         numeral.append(letters * count)
@@ -173,7 +173,7 @@ def plan_chapters(
     numbers = range(start_at, start_at + len(segments))
     for number in (numbers[0], numbers[-1]) if numbers else ():
         _check_number(number)
-    chapters = []
+    chapters: list[Chapter] = []
     for number, text in zip(numbers, segments, strict=True):
         filename = filename_format.replace("%n", str(number))
         chapter_id = filename.removesuffix(".xhtml")
@@ -249,7 +249,7 @@ def _rollback(created: list[Path], backups: dict[Path, Path]) -> list[Path]:
     """Remove ``created`` files and move ``backups`` back; return unrestored targets."""
     for path in created:
         path.unlink(missing_ok=True)
-    unrestored = []
+    unrestored: list[Path] = []
     for target, backup in backups.items():
         try:
             os.replace(backup, target)

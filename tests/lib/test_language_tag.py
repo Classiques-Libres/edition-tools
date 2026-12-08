@@ -14,13 +14,18 @@ from edition_tools.lib.language_tag import is_valid_language_tag
 _LETTERS = string.ascii_letters
 _ALLOWED = _LETTERS + string.digits + "-"
 
+
+def _join_tag(primary: str, rest: str) -> str:
+    return primary + rest
+
+
 # Mix of arbitrary text, near-valid ASCII text and well-shaped tags.
 _tags = st.one_of(
     st.text(max_size=40),
     st.text(alphabet=_ALLOWED + " _é", max_size=40),
     st.text(alphabet=_ALLOWED, min_size=0, max_size=40),
     st.builds(
-        lambda primary, rest: primary + rest,
+        _join_tag,
         st.text(alphabet=_LETTERS, min_size=1, max_size=4),
         st.text(alphabet=_ALLOWED, max_size=36),
     ),

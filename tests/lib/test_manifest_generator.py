@@ -14,6 +14,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.lib.cleaner import format_tree, parse_markup
 from edition_tools.lib.errors import BuildError
@@ -27,19 +29,19 @@ _OPS = 'xmlns:epub="http://www.idpf.org/2007/ops"'
 _X = 'xmlns="http://www.w3.org/1999/xhtml"'
 
 
-def _xhtml(body: str, root_attrs: str = "") -> etree._ElementTree:
+def _xhtml(body: str, root_attrs: str = "") -> LxmlElementTree:
     """Parse a small XHTML document."""
     xml = f"<html {_X} {_OPS} {root_attrs}><body>{body}</body></html>"
     return etree.ElementTree(etree.fromstring(xml))
 
 
-def _items(files: list) -> list[etree._Element]:
+def _items(files: list[tuple[Path, LxmlElementTree | None]]) -> list[LxmlElement]:
     """Generate the manifest and return its items."""
     manifest = generate_manifest(files, ROOT)
     return manifest.findall("o:item", _NS)
 
 
-def _props(tree: etree._ElementTree | None, name: str = "a.xhtml") -> str | None:
+def _props(tree: LxmlElementTree | None, name: str = "a.xhtml") -> str | None:
     """Return the properties attribute of the only item of one file."""
     (item,) = _items([(ROOT / name, tree)])
     return item.get("properties")
@@ -143,7 +145,7 @@ def test_items_in_natural_order_of_href() -> None:
 
 def test_duplicate_names_raise() -> None:
     """Two files with the same name raise a BuildError naming both (6.13)."""
-    files: list[tuple[Path, etree._ElementTree | None]] = [
+    files: list[tuple[Path, LxmlElementTree | None]] = [
         (ROOT / "a" / "x.png", None),
         (ROOT / "b" / "x.png", None),
     ]
@@ -174,7 +176,7 @@ def test_subdirectory_href_is_percent_encoded() -> None:
 
 def test_independent_of_input_order() -> None:
     """The same files in another order give the same manifest (6.15)."""
-    files: list[tuple[Path, etree._ElementTree | None]] = [
+    files: list[tuple[Path, LxmlElementTree | None]] = [
         (ROOT / n, None) for n in ("b.png", "a.css", "c.gif")
     ]
     first = etree.tostring(generate_manifest(files, ROOT))
@@ -205,7 +207,7 @@ _P5_ORDER = ["cover-image", "glossary", "mathml", "svg", "nav", "search-key-map"
 _P5_FLAGS = ("glossary", "mathml", "svg", "nav")
 
 
-def _p5_xhtml(flags: dict[str, bool]) -> etree._ElementTree:
+def _p5_xhtml(flags: dict[str, bool]) -> LxmlElementTree:
     """Build an XHTML tree holding exactly the triggers set in ``flags``."""
     body = ""
     if flags["glossary"]:
@@ -220,18 +222,22 @@ def _p5_xhtml(flags: dict[str, bool]) -> etree._ElementTree:
 
 
 @st.composite
-def _p5_case(draw: st.DrawFn) -> tuple[list, dict[str, tuple[str, str | None]]]:
+def _p5_case(
+    draw: st.DrawFn,
+) -> tuple[
+    list[tuple[Path, LxmlElementTree | None]], dict[str, tuple[str, str | None]]
+]:
     """Draw files with trees, and the expected ``{id: (media type, properties)}``."""
     stems = draw(
         st.lists(st.sampled_from(["cover", "a", "b", "c1", "c10"]), unique=True)
     )
-    files = []
+    files: list[tuple[Path, LxmlElementTree | None]] = []
     expected: dict[str, tuple[str, str | None]] = {}
     for stem in stems:
         suffix = draw(st.sampled_from(_P5_SUFFIXES))
         name = stem + suffix
         flags = {k: draw(st.booleans()) for k in _P5_FLAGS}
-        props = {"cover-image"} if stem == "cover" else set()
+        props: set[str] = {"cover-image"} if stem == "cover" else set()
         tree = None
         if suffix == ".xhtml":
             tree = _p5_xhtml(flags)
@@ -259,7 +265,11 @@ def _p5_case(draw: st.DrawFn) -> tuple[list, dict[str, tuple[str, str | None]]]:
 # Feature: build-commands, Property 5: Manifest item set and property tokens
 @settings(max_examples=200)
 @given(case=_p5_case())
-def test_property_manifest_items_and_properties(case: tuple) -> None:
+def test_property_manifest_items_and_properties(
+    case: tuple[
+        list[tuple[Path, LxmlElementTree | None]], dict[str, tuple[str, str | None]]
+    ],
+) -> None:
     """One item per file with a media type, with the right ordered properties.
 
     **Validates: Requirements 6.1, 6.2, 6.3, 6.4, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11**
@@ -282,7 +292,7 @@ _P6_SEGMENT = st.text(alphabet="ab01 9é#%?+&", min_size=1, max_size=6).filter(
 def _p6_paths(draw: st.DrawFn) -> list[str]:
     """Draw relative paths (with '/') whose file names are unique."""
     stems = draw(st.lists(_P6_SEGMENT, min_size=1, max_size=8, unique=True))
-    paths = []
+    paths: list[str] = []
     for stem in stems:
         dirs = draw(st.lists(_P6_SEGMENT, max_size=2))
         paths.append("/".join([*dirs, stem + ".png"]))
@@ -290,7 +300,7 @@ def _p6_paths(draw: st.DrawFn) -> list[str]:
     return [p for p, n in zip(paths, names, strict=True) if names.count(n) == 1]
 
 
-def _p6_key(text: str) -> list:
+def _p6_key(text: str) -> list[str | int]:
     """Oracle natural key: alternating text and integer parts."""
     return [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", text) if p]
 
@@ -302,6 +312,10 @@ def _p6_less_or_equal(a: str, b: str) -> bool:
             continue
         if isinstance(x, int) != isinstance(y, int):
             return isinstance(x, int)
+        if isinstance(x, int):
+            assert isinstance(y, int)
+            return x < y
+        assert isinstance(y, str)
         return x < y
     return len(_p6_key(a)) <= len(_p6_key(b))
 
@@ -378,13 +392,15 @@ def _p7_case(draw: st.DrawFn) -> tuple[list[Path], list[tuple[Path, Path]]]:
 # Feature: build-commands, Property 7: Manifest duplicate file name guard
 @settings(max_examples=200)
 @given(case=_p7_case())
-def test_property_manifest_duplicate_file_name_guard(case: tuple) -> None:
+def test_property_manifest_duplicate_file_name_guard(
+    case: tuple[list[Path], list[tuple[Path, Path]]],
+) -> None:
     """Item-bearing files sharing a name raise naming both; otherwise no error.
 
     **Validates: Requirements 6.13**
     """
     paths, pairs = case
-    files: list[tuple[Path, etree._ElementTree | None]] = [(p, None) for p in paths]
+    files: list[tuple[Path, LxmlElementTree | None]] = [(p, None) for p in paths]
     if not pairs:
         generate_manifest(files, ROOT)
         return
@@ -409,7 +425,7 @@ def _p13_package(draw: st.DrawFn) -> tuple[str, list[str]]:
     )
     tags.insert(draw(st.integers(0, len(tags))), "metadata")
     text = st.text(alphabet="abc é", max_size=5)
-    parts = []
+    parts: list[str] = []
     for tag in tags:
         attrs = f' id="{draw(st.sampled_from(["i", "j"]))}" x="{draw(text)}"'
         if tag == "metadata":
@@ -428,12 +444,12 @@ def _p13_package(draw: st.DrawFn) -> tuple[str, list[str]]:
     return xml, tags
 
 
-def _p13_format(tree: etree._ElementTree) -> str:
+def _p13_format(tree: LxmlElementTree) -> str:
     """Format a tree the way ``write_changed`` does."""
     return format_tree(tree, path=Path("package.opf"), ns="build-manifest")
 
 
-def _p13_run(tree: etree._ElementTree) -> None:
+def _p13_run(tree: LxmlElementTree) -> None:
     """Splice a generated manifest the way ``build-manifest`` does."""
     manifest = generate_manifest([(ROOT / "a.png", None), (ROOT / "b.css", None)], ROOT)
     etree.indent(manifest, space="\t", level=1)
@@ -445,7 +461,9 @@ def _p13_run(tree: etree._ElementTree) -> None:
 # Feature: build-commands, Property 13: Manifest and spine splice touch only their own element  # noqa: E501
 @settings(max_examples=200)
 @given(case=_p13_package())
-def test_property_manifest_splice_touches_only_manifest(case: tuple) -> None:
+def test_property_manifest_splice_touches_only_manifest(
+    case: tuple[str, list[str]],
+) -> None:
     """One manifest at the expected place, other nodes intact, second run idempotent.
 
     **Validates: Requirements 7.1, 7.2, 7.3, 7.4**
@@ -461,7 +479,7 @@ def test_property_manifest_splice_touches_only_manifest(case: tuple) -> None:
     }
     others_before = [before[i] for i in sorted(before)]
     if "manifest" in tags:
-        expected = []
+        expected: list[str] = []
         for tag in tags:
             if tag != "manifest" or "manifest" not in expected:
                 expected.append(tag)

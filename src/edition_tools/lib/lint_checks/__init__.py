@@ -8,12 +8,12 @@ Importing this package imports every check module so their decorators run, in
 the order that fixes the order ``lint_project`` runs them.
 """
 
-from edition_tools.lib.lint_checks import (  # noqa: F401, I001
-    filesystem,
-    metadata,
-    markup,
-    semantics,
-    typography,
+from edition_tools.lib.lint_checks import (  # noqa: I001
+    filesystem as filesystem,
+    metadata as metadata,
+    markup as markup,
+    semantics as semantics,
+    typography as typography,
 )
 from edition_tools.lib.linter import CHECKS
 

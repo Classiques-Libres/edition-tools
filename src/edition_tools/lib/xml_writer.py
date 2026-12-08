@@ -7,6 +7,7 @@
 from xml.sax.saxutils import escape
 
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
 
 
 def escape_xml_text(value: str) -> str:
@@ -21,7 +22,7 @@ def escape_xml_text(value: str) -> str:
     return escape(value, {'"': "&quot;"})
 
 
-def parse_xml(data: bytes) -> etree._Element:
+def parse_xml(data: bytes) -> LxmlElement:
     """Parse ``data`` strictly (no recovery, no network, no entity resolution).
 
     Args:

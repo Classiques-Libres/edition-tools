@@ -26,7 +26,13 @@ if os.environ.get("PYTEST_XDIST_WORKER"):
 # locale to English before the package is imported (the ``fixed_locale``
 # fixture only applies once a test runs). Restored right after the imports.
 _real_getlocale = locale.getlocale
-locale.getlocale = lambda *_a, **_k: ("en_US", "UTF-8")
+
+
+def _english_locale(category: int = locale.LC_CTYPE) -> tuple[str, str]:
+    return "en_US", "UTF-8"
+
+
+locale.getlocale = _english_locale
 try:
     from edition_tools.commands import *  # noqa: F403  (populates the registry)
     from edition_tools.commands.clef_command import (
@@ -93,7 +99,7 @@ def make_command() -> Callable[..., type[ClefCommand]]:
 
     def factory(
         name: str,
-        main: Callable | None = None,
+        main: Callable[..., object] | None = None,
         description: str = "A test command.",
         register: bool = True,
     ) -> type[ClefCommand]:

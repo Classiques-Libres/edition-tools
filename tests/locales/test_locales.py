@@ -6,6 +6,7 @@
 
 import importlib.resources
 import json
+from typing import cast
 
 import pytest
 
@@ -22,18 +23,22 @@ CLI_KEYS = [
 ]
 
 
-def load_locale(name: str) -> dict:
+def load_locale(name: str) -> dict[str, dict[str, str]]:
     """Load ``<name>.json`` from the locales package, failing on bad JSON."""
     path = importlib.resources.files("edition_tools.locales") / f"{name}.json"
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return cast(
+            dict[str, dict[str, str]], json.loads(path.read_text(encoding="utf-8"))
+        )
     except json.JSONDecodeError as exc:
         pytest.fail(f"{name}.json: {exc.msg} at line {exc.lineno} column {exc.colno}")
 
 
-def compare_locales(en: dict, fr: dict) -> list[str]:
+def compare_locales(
+    en: dict[str, dict[str, str]], fr: dict[str, dict[str, str]]
+) -> list[str]:
     """Return messages for namespaces and keys that differ between en and fr."""
-    messages = []
+    messages: list[str] = []
     for ns in sorted(set(en) | set(fr)):
         if ns not in fr:
             messages.append(f"fr.json: missing namespace {ns}")
@@ -53,7 +58,9 @@ def test_structure(lang: str) -> None:
     """The file is an object of namespace objects."""
     data = load_locale(lang)
     assert isinstance(data, dict)
-    bad = [ns for ns, value in data.items() if not isinstance(value, dict)]
+    bad = [
+        ns for ns, value in data.items() if not isinstance(cast(object, value), dict)
+    ]
     assert not bad, f"{lang}.json: namespaces that are not objects: {bad}"
 
 
@@ -64,7 +71,7 @@ def test_values_are_non_blank_strings(lang: str) -> None:
         f"{lang}.json: {ns}.{key}"
         for ns, entries in load_locale(lang).items()
         for key, value in entries.items()
-        if not isinstance(value, str) or not value.strip()
+        if not isinstance(cast(object, value), str) or not value.strip()
     ]
     assert not bad, "\n".join(bad)
 
@@ -85,8 +92,8 @@ def test_en_fr_match() -> None:
 
 def test_compare_locales_reports_differences() -> None:
     """compare_locales names each missing or extra namespace and key."""
-    en = {"a": {"k": "x", "only_en": "x"}, "b": {}}
-    fr = {"a": {"k": "x", "only_fr": "x"}, "c": {}}
+    en: dict[str, dict[str, str]] = {"a": {"k": "x", "only_en": "x"}, "b": {}}
+    fr: dict[str, dict[str, str]] = {"a": {"k": "x", "only_fr": "x"}, "c": {}}
     assert compare_locales(en, fr) == [
         "fr.json: missing key a.only_en",
         "en.json: extra key a.only_fr",

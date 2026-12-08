@@ -10,8 +10,9 @@ No real process is started and no network is used.
 import json
 import subprocess
 import zipfile
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import Literal
 
 import pytest
 
@@ -29,24 +30,30 @@ EXES = {
 class FakeRunner:
     """Records every call and delegates to ``handler(args)``."""
 
-    def __init__(self, handler):
+    def __init__(
+        self, handler: Callable[[list[str]], subprocess.CompletedProcess[str]]
+    ):
         """Store the handler (returns a CompletedProcess or raises)."""
         self.handler = handler
         self.calls: list[tuple[Sequence[str], float]] = []
 
-    def run(self, args, *, timeout):
+    def run(
+        self, args: Sequence[str], *, timeout: float
+    ) -> subprocess.CompletedProcess[str]:
         """Record the call and answer through the handler."""
         self.calls.append((args, timeout))
         return self.handler(list(args))
 
 
-def done(returncode=0, stdout="", stderr=""):
+def done(
+    returncode: int = 0, stdout: str = "", stderr: str = ""
+) -> subprocess.CompletedProcess[str]:
     """Build a CompletedProcess."""
     return subprocess.CompletedProcess([], returncode, stdout, stderr)
 
 
 @pytest.fixture
-def epub(tmp_path):
+def epub(tmp_path: Path) -> Path:
     """Return a small EPUB archive with two xhtml files and one other file."""
     path = tmp_path / "book.epub"
     with zipfile.ZipFile(path, "w") as archive:
@@ -56,17 +63,19 @@ def epub(tmp_path):
     return path
 
 
-def run_one(tool, runner, epub):
+def run_one(tool: str, runner: FakeRunner, epub: Path) -> list[ev.ExternalMessage]:
     """Run one tool through ``run_selected``."""
     return ev.run_selected(
         [tool], EXES, epub, runner=runner, timeout=TIMEOUT, language="fr"
     )
 
 
-def epubcheck_handler(report, status=0):
+def epubcheck_handler(
+    report: object, status: int = 0
+) -> Callable[[list[str]], subprocess.CompletedProcess[str]]:
     """Return a handler writing ``report`` where ``--json`` points."""
 
-    def handle(args):
+    def handle(args: list[str]) -> subprocess.CompletedProcess[str]:
         if report is not None:
             Path(args[2]).write_text(json.dumps(report), encoding="utf-8")
         return done(status)
@@ -74,10 +83,12 @@ def epubcheck_handler(report, status=0):
     return handle
 
 
-def ace_handler(report, status=0):
+def ace_handler(
+    report: str | None, status: int = 0
+) -> Callable[[list[str]], subprocess.CompletedProcess[str]]:
     """Return a handler writing ``report.json`` in the ``--outdir``."""
 
-    def handle(args):
+    def handle(args: list[str]) -> subprocess.CompletedProcess[str]:
         outdir = Path(args[2])
         outdir.mkdir(parents=True)
         if report is not None:
@@ -87,7 +98,7 @@ def ace_handler(report, status=0):
     return handle
 
 
-def assert_failure(messages, tool):
+def assert_failure(messages: list[ev.ExternalMessage], tool: str) -> str:
     """Assert exactly one error message for ``tool`` and return its text."""
     assert len(messages) == 1
     assert messages[0].tool == tool
@@ -98,7 +109,7 @@ def assert_failure(messages, tool):
 # --- epubcheck -----------------------------------------------------------
 
 
-def test_epubcheck_clean_and_exact_arguments(epub):
+def test_epubcheck_clean_and_exact_arguments(epub: Path):
     """A clean run gives no message; arguments are a list, timeout is passed."""
     runner = FakeRunner(epubcheck_handler({"messages": []}))
     assert run_one("epubcheck", runner, epub) == []
@@ -110,9 +121,9 @@ def test_epubcheck_clean_and_exact_arguments(epub):
     assert timeout == TIMEOUT
 
 
-def test_epubcheck_errors_and_warnings(epub):
+def test_epubcheck_errors_and_warnings(epub: Path):
     """Errors and warnings are parsed, with exit status 1."""
-    report = {
+    report: dict[str, list[dict[str, object]]] = {
         "messages": [
             {
                 "severity": "ERROR",
@@ -126,7 +137,7 @@ def test_epubcheck_errors_and_warnings(epub):
     assert sorted(m.severity for m in messages) == ["error", "warning"]
 
 
-def test_epubcheck_unexpected_status(epub):
+def test_epubcheck_unexpected_status(epub: Path):
     """Exit status 2 becomes one error carrying the first stderr lines."""
     runner = FakeRunner(lambda args: done(2, stderr="boom\n" + "x\n" * 10))
     text = assert_failure(run_one("epubcheck", runner, epub), "epubcheck")
@@ -135,19 +146,19 @@ def test_epubcheck_unexpected_status(epub):
     assert text.endswith("boom\nx\nx\nx\nx")  # only the first 5 stderr lines
 
 
-def test_epubcheck_missing_report(epub):
+def test_epubcheck_missing_report(epub: Path):
     """No report file is a failure, not a clean run."""
     runner = FakeRunner(epubcheck_handler(None))
     assert_failure(run_one("epubcheck", runner, epub), "epubcheck")
 
 
-def test_epubcheck_unparsable_report(epub):
+def test_epubcheck_unparsable_report(epub: Path):
     """A report without a messages array is a failure."""
     runner = FakeRunner(epubcheck_handler({"nope": 1}))
     assert_failure(run_one("epubcheck", runner, epub), "epubcheck")
 
 
-def test_epubcheck_exit_one_without_error(epub):
+def test_epubcheck_exit_one_without_error(epub: Path):
     """Exit status 1 with only warnings adds the hidden-error message."""
     report = {"messages": [{"severity": "WARNING", "message": "w"}]}
     messages = run_one("epubcheck", FakeRunner(epubcheck_handler(report, 1)), epub)
@@ -155,20 +166,20 @@ def test_epubcheck_exit_one_without_error(epub):
     assert len(messages) == 2
 
 
-def test_epubcheck_timeout(epub):
+def test_epubcheck_timeout(epub: Path):
     """A timeout becomes one error naming the tool and timeout."""
 
-    def handle(args):
+    def handle(args: list[str]) -> subprocess.CompletedProcess[str]:
         raise subprocess.TimeoutExpired(args, TIMEOUT)
 
     text = assert_failure(run_one("epubcheck", FakeRunner(handle), epub), "epubcheck")
     assert "42" in text
 
 
-def test_epubcheck_cannot_start(epub):
+def test_epubcheck_cannot_start(epub: Path):
     """An OSError on start becomes one error."""
 
-    def handle(args):
+    def handle(args: list[str]) -> subprocess.CompletedProcess[str]:
         raise FileNotFoundError(2, "No such file")
 
     text = assert_failure(run_one("epubcheck", FakeRunner(handle), epub), "epubcheck")
@@ -178,16 +189,18 @@ def test_epubcheck_cannot_start(epub):
 # --- vnu -----------------------------------------------------------------
 
 
-def vnu_handler(payload, status=0, stream="stderr"):
+def vnu_handler(
+    payload: str, status: int = 0, stream: Literal["stdout", "stderr"] = "stderr"
+) -> Callable[[list[str]], subprocess.CompletedProcess[str]]:
     """Return a handler answering ``payload`` on the given stream."""
 
-    def handle(args):
+    def handle(args: list[str]) -> subprocess.CompletedProcess[str]:
         return done(status, **{stream: payload})
 
     return handle
 
 
-def test_vnu_clean_and_exact_arguments(epub):
+def test_vnu_clean_and_exact_arguments(epub: Path):
     """Only xhtml files are given, after the fixed options."""
     runner = FakeRunner(vnu_handler(json.dumps({"messages": []})))
     assert run_one("vnu", runner, epub) == []
@@ -198,7 +211,7 @@ def test_vnu_clean_and_exact_arguments(epub):
     assert timeout == TIMEOUT
 
 
-def test_vnu_errors_and_warnings_from_stdout(epub):
+def test_vnu_errors_and_warnings_from_stdout(epub: Path):
     """The JSON may be on stdout; error and warning are both reported."""
     payload = json.dumps(
         {
@@ -213,31 +226,31 @@ def test_vnu_errors_and_warnings_from_stdout(epub):
     assert sorted(m.severity for m in messages) == ["error", "warning"]
 
 
-def test_vnu_unexpected_status(epub):
+def test_vnu_unexpected_status(epub: Path):
     """Exit status 3 is a failure."""
     runner = FakeRunner(lambda args: done(3, stderr="bad"))
     assert_failure(run_one("vnu", runner, epub), "vnu")
 
 
-def test_vnu_unparsable_output(epub):
+def test_vnu_unparsable_output(epub: Path):
     """Output that is not JSON is a failure."""
     assert_failure(run_one("vnu", FakeRunner(vnu_handler("not json")), epub), "vnu")
 
 
-def test_vnu_timeout_and_start_failure(epub):
+def test_vnu_timeout_and_start_failure(epub: Path):
     """Timeout and OSError each give one error."""
 
-    def timeout(args):
+    def timeout(args: list[str]) -> subprocess.CompletedProcess[str]:
         raise subprocess.TimeoutExpired(args, TIMEOUT)
 
-    def start(args):
+    def start(args: list[str]) -> subprocess.CompletedProcess[str]:
         raise PermissionError(13, "denied")
 
     assert_failure(run_one("vnu", FakeRunner(timeout), epub), "vnu")
     assert "denied" in assert_failure(run_one("vnu", FakeRunner(start), epub), "vnu")
 
 
-def test_vnu_unreadable_archive(tmp_path):
+def test_vnu_unreadable_archive(tmp_path: Path):
     """An archive that cannot be extracted is a failure; no process runs."""
     bad = tmp_path / "bad.epub"
     bad.write_bytes(b"not a zip")
@@ -270,7 +283,7 @@ ACE_FAIL = json.dumps(
 )
 
 
-def test_ace_clean_and_exact_arguments(epub):
+def test_ace_clean_and_exact_arguments(epub: Path):
     """Arguments include the language and the epub last."""
     runner = FakeRunner(ace_handler(json.dumps({"assertions": []})))
     assert run_one("ace", runner, epub) == []
@@ -282,31 +295,31 @@ def test_ace_clean_and_exact_arguments(epub):
     assert timeout == TIMEOUT
 
 
-def test_ace_errors_and_warnings(epub):
+def test_ace_errors_and_warnings(epub: Path):
     """Failing assertions map to error or warning by impact."""
     messages = run_one("ace", FakeRunner(ace_handler(ACE_FAIL)), epub)
     assert sorted(m.severity for m in messages) == ["error", "warning"]
 
 
-def test_ace_unexpected_status(epub):
+def test_ace_unexpected_status(epub: Path):
     """Any status but 0 is a failure, even with a valid report."""
     runner = FakeRunner(ace_handler(ACE_FAIL, 1))
     assert_failure(run_one("ace", runner, epub), "ace")
 
 
-def test_ace_missing_and_unparsable_report(epub):
+def test_ace_missing_and_unparsable_report(epub: Path):
     """A missing or malformed report is a failure."""
     assert_failure(run_one("ace", FakeRunner(ace_handler(None)), epub), "ace")
     assert_failure(run_one("ace", FakeRunner(ace_handler("{")), epub), "ace")
 
 
-def test_ace_timeout_and_start_failure(epub):
+def test_ace_timeout_and_start_failure(epub: Path):
     """Timeout and OSError each give one error."""
 
-    def timeout(args):
+    def timeout(args: list[str]) -> subprocess.CompletedProcess[str]:
         raise subprocess.TimeoutExpired(args, TIMEOUT)
 
-    def start(args):
+    def start(args: list[str]) -> subprocess.CompletedProcess[str]:
         raise FileNotFoundError(2, "gone")
 
     assert_failure(run_one("ace", FakeRunner(timeout), epub), "ace")
@@ -316,11 +329,11 @@ def test_ace_timeout_and_start_failure(epub):
 # --- run_selected ----------------------------------------------------------
 
 
-def test_run_selected_order_and_workdir_cleanup(epub):
+def test_run_selected_order_and_workdir_cleanup(epub: Path):
     """Tools run in fixed order, and each Validation_Directory is deleted."""
     workdirs: list[Path] = []
 
-    def handle(args):
+    def handle(args: list[str]) -> subprocess.CompletedProcess[str]:
         exe = Path(args[0]).name
         if exe == "epubcheck":
             workdirs.append(Path(args[2]).parent)
@@ -342,11 +355,11 @@ def test_run_selected_order_and_workdir_cleanup(epub):
     assert not any(w.exists() for w in workdirs)
 
 
-def test_workdir_deleted_after_timeout(epub):
+def test_workdir_deleted_after_timeout(epub: Path):
     """The Validation_Directory is removed when the tool times out."""
     seen: list[Path] = []
 
-    def handle(args):
+    def handle(args: list[str]) -> subprocess.CompletedProcess[str]:
         seen.append(Path(args[2]).parent)
         raise subprocess.TimeoutExpired(args, TIMEOUT)
 
@@ -358,14 +371,14 @@ def test_workdir_deleted_after_timeout(epub):
 # --- resolution (Tool_Variable, missing executable) -----------------------------
 
 
-def make_exe(path):
+def make_exe(path: Path) -> Path:
     """Create an executable file."""
     path.write_text("#!/bin/sh\n", encoding="utf-8")
     path.chmod(0o755)
     return path
 
 
-def test_tool_variable_overrides_path(tmp_path):
+def test_tool_variable_overrides_path(tmp_path: Path):
     """The Tool_Variable wins over PATH."""
     exe = make_exe(tmp_path / "custom")
     other = tmp_path / "bin"
@@ -375,7 +388,7 @@ def test_tool_variable_overrides_path(tmp_path):
     assert ev.resolve("epubcheck", env=env) == exe
 
 
-def test_tool_variable_invalid_has_no_path_fallback(tmp_path):
+def test_tool_variable_invalid_has_no_path_fallback(tmp_path: Path):
     """A bad Tool_Variable raises even when the tool is on PATH."""
     other = tmp_path / "bin"
     other.mkdir()
@@ -385,7 +398,7 @@ def test_tool_variable_invalid_has_no_path_fallback(tmp_path):
         ev.resolve("vnu", env=env)
 
 
-def test_missing_executable_names_variable_and_hint(tmp_path):
+def test_missing_executable_names_variable_and_hint(tmp_path: Path):
     """A tool found nowhere names the variable and the install hint."""
     with pytest.raises(BuildError) as info:
         ev.resolve("ace", env={"PATH": str(tmp_path)})
@@ -393,7 +406,9 @@ def test_missing_executable_names_variable_and_hint(tmp_path):
     assert ev.INSTALL_HINTS["ace"] in str(info.value)
 
 
-def test_resolve_all_logs_every_failure(tmp_path, caplog):
+def test_resolve_all_logs_every_failure(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+):
     """Every failing tool is logged before one ReportedError is raised."""
     with pytest.raises(ReportedError):
         ev.resolve_all(["epubcheck", "ace"], env={"PATH": str(tmp_path)})

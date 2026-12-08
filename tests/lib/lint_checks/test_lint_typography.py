@@ -8,6 +8,7 @@ Feature: lint-and-build-commands, Properties 8 and 14.
 """
 
 import copy
+from collections.abc import Callable
 from pathlib import Path
 
 from hypothesis import given, settings
@@ -15,7 +16,7 @@ from hypothesis import strategies as st
 
 from edition_tools.lib.cleaner import parse_markup
 from edition_tools.lib.lint_checks import typography
-from edition_tools.lib.linter import LoadedProject
+from edition_tools.lib.linter import LintMessage, LoadedProject
 from edition_tools.lib.typographer import typogrify_tree
 
 PATH = Path("chapter.xhtml")
@@ -53,7 +54,11 @@ def _project(body: str, language: str | None) -> LoadedProject:
     )
 
 
-def _codes(check, body: str, language: str | None = "fr") -> list[str]:
+def _codes(
+    check: Callable[[LoadedProject], list[LintMessage]],
+    body: str,
+    language: str | None = "fr",
+) -> list[str]:
     """Run one check on a one-paragraph file and return the emitted codes."""
     return [m.code for m in check(_project(body, language))]
 
@@ -61,7 +66,7 @@ def _codes(check, body: str, language: str | None = "fr") -> list[str]:
 # Feature: lint-and-build-commands, Property 8: `t-001` agrees with `typogrify_tree`
 @settings(max_examples=150)
 @given(text=dirty_text, language=st.one_of(st.none(), lang))
-def test_t001_agrees_with_typogrify_tree(text, language):
+def test_t001_agrees_with_typogrify_tree(text: str, language: str | None):
     """t-001 fires exactly when typogrify would change a file with a language."""
     project = _project(f"<p>{text}</p>", language)
     changed = False
@@ -80,7 +85,9 @@ def test_t001_agrees_with_typogrify_tree(text, language):
     defect=st.booleans(),
     language=lang,
 )
-def test_t002_repeated_punctuation(words, mark, at, defect, language):
+def test_t002_repeated_punctuation(
+    words: list[str], mark: str, at: int, defect: bool, language: str
+):
     """t-002 fires on a doubled ``, ; : !`` or exactly two dots, not on three."""
     i = at % len(words)
     words = list(words)
@@ -98,7 +105,7 @@ def test_t002_repeated_punctuation(words, mark, at, defect, language):
     use_closing=st.booleans(),
     key=st.sampled_from(["fr", "en"]),
 )
-def test_t003_quote_balance(words, extra, use_closing, key):
+def test_t003_quote_balance(words: list[str], extra: int, use_closing: bool, key: str):
     """t-003 fires exactly when the language's quote pair is unbalanced."""
     opening, closing = ("«", "»") if key == "fr" else ("“", "”")
     body = " ".join(words)
@@ -120,7 +127,9 @@ def test_t003_quote_balance(words, extra, use_closing, key):
     defect=st.booleans(),
     stop=st.data(),
 )
-def test_y001_doubled_word(before, after, key, defect, stop):
+def test_y001_doubled_word(
+    before: list[str], after: list[str], key: str, defect: bool, stop: st.DataObject
+):
     """y-001 fires on a doubled stop word and not on two different ones."""
     stops = ("le", "la", "de", "du") if key == "fr" else ("the", "and", "of", "or")
     first = stop.draw(st.sampled_from(stops))
@@ -142,7 +151,7 @@ def test_y001_doubled_word(before, after, key, defect, stop):
     end=st.sampled_from([*".!?…:;,»”’)]", "x", "é", "1"]),  # noqa: RUF001
     language=st.one_of(st.none(), lang),
 )
-def test_y002_paragraph_end(words, end, language):
+def test_y002_paragraph_end(words: list[str], end: str, language: str | None):
     """y-002 fires exactly on a paragraph in a known language without a final mark."""
     body = f"<p>{' '.join(words)}{end}</p>"
     expected = ["y-002"] if language and end in "xé1" else []

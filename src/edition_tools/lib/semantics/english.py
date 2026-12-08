@@ -147,12 +147,13 @@ def initialisms(text: TrackedText) -> list[Edit]:
     initialism wins over the compass reading (``SS``).
     """
     s = text.text
-    edits = []
+    edits: list[Edit] = []
     for m in _LETTER_START.finditer(s):
         start = m.start()
         if not boundary_before(s, start):
             continue
-        letters, ends, i = "", [], start
+        letters, i = "", start
+        ends: list[tuple[str, int]] = []
         while len(letters) < 3 and i < len(s) and "A" <= s[i] <= "Z":
             letters += s[i]
             i += 1 + (i + 1 < len(s) and s[i + 1] == ".")

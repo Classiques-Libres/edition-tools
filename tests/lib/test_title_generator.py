@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Example tests for lib/title_generator (Requirements 4, 15.2, 15.4, 15.6)."""
 
+from typing import Required, TypedDict
+
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -162,7 +164,7 @@ def test_whitespace_normalization() -> None:
 def test_same_output_under_either_cli_locale(monkeypatch: pytest.MonkeyPatch) -> None:
     """Req 15.6: the CLI locale does not change the book text."""
     body = '<section epub:type="preface"><p>x</p></section>'
-    results = []
+    results: list[tuple[str, str]] = []
     for loc in ("en_US", "fr_FR"):
         monkeypatch.setattr(
             "edition_tools.i18n.locale.getlocale",
@@ -188,24 +190,46 @@ _LONE_TOKENS = [
 ]
 
 
+class HeadingChild(TypedDict):
+    """A generated heading child."""
+
+    tag: str
+    type: str
+    text: str
+    noteref: bool
+    tail: str
+
+
+class Shape(TypedDict, total=False):
+    """A generated title-page structure."""
+
+    kind: Required[str]
+    tag: str
+    tokens: list[str]
+    kids: list[HeadingChild]
+    level: int
+    text: str
+    noteref: bool
+    strings: Required[dict[str, str]]
+
+
 @st.composite
-def _shapes(draw: st.DrawFn) -> dict:
+def _shapes(draw: st.DrawFn) -> Shape:
     """Draw a body shape of the Title_Generator's documented kinds."""
     kind = draw(st.sampled_from(["titlepage", "hgroup", "heading", "lone", "none"]))
-    shape: dict = {"kind": kind}
+    shape: Shape = {"kind": kind, "strings": {}}
     if kind == "hgroup":
         shape["tag"] = draw(st.sampled_from(["section", "article"]))
         shape["tokens"] = draw(st.lists(st.sampled_from(_ANCESTOR_TOKENS), max_size=3))
         shape["kids"] = draw(
             st.lists(
-                st.fixed_dictionaries(
-                    {
-                        "tag": st.sampled_from(["p", "h2"]),
-                        "type": st.sampled_from(["", "title", "subtitle"]),
-                        "text": _TEXT,
-                        "noteref": st.booleans(),
-                        "tail": st.sampled_from(["", "z"]),
-                    }
+                st.builds(
+                    HeadingChild,
+                    tag=st.sampled_from(["p", "h2"]),
+                    type=st.sampled_from(["", "title", "subtitle"]),
+                    text=_TEXT,
+                    noteref=st.booleans(),
+                    tail=st.sampled_from(["", "z"]),
                 ),
                 min_size=1,
                 max_size=3,
@@ -236,12 +260,13 @@ def _inline(text: str, noteref: bool, tail: str = "") -> str:
     return f"{text}{note}{tail}"
 
 
-def _render(shape: dict) -> str:
+def _render(shape: Shape) -> str:
     """Render a shape as a body fragment."""
     kind = shape["kind"]
     if kind == "titlepage":
         return '<section epub:type="titlepage"><h1>X</h1></section>'
     if kind == "hgroup":
+        assert "kids" in shape and "tag" in shape and "tokens" in shape
         kids = "".join(
             f"<{k['tag']}{_epub_type([k['type']] if k['type'] else [])}>"
             f"{_inline(k['text'], k['noteref'], k['tail'])}</{k['tag']}>"
@@ -250,21 +275,24 @@ def _render(shape: dict) -> str:
         tag = shape["tag"]
         return f"<{tag}{_epub_type(shape['tokens'])}><hgroup>{kids}</hgroup></{tag}>"
     if kind == "heading":
+        assert "level" in shape and "text" in shape and "noteref" in shape
         h = f"h{shape['level']}"
         inner = _inline(shape["text"], shape["noteref"])
         return f"<section><{h}>{inner}</{h}><h6>other</h6></section>"
     if kind == "lone":
+        assert "tokens" in shape
         return f"<section{_epub_type(shape['tokens'])}><p>x</p></section>"
     return "<p>x</p>"
 
 
-def _reference(shape: dict, lang: str) -> str:
+def _reference(shape: Shape, lang: str) -> str:
     """Apply Requirement 4's criteria directly to a shape (the oracle)."""
     strings = shape["strings"]
     kind = shape["kind"]
     if kind == "titlepage":
         return strings["title-titlepage"]
     if kind == "hgroup":
+        assert "kids" in shape and "tokens" in shape
         kids = shape["kids"]
         if not (set(shape["tokens"]) & set(_DIVISIONS)) and (
             "halftitlepage" in shape["tokens"] or kids[0]["type"] == "title"
@@ -277,8 +305,10 @@ def _reference(shape: dict, lang: str) -> str:
             return texts[0]
         return texts[0] + ("\u00a0: " if lang == "fr" else ": ") + texts[1]
     if kind == "heading":
+        assert "text" in shape
         return shape["text"]
     if kind == "lone":
+        assert "tokens" in shape
         tokens = shape["tokens"]
         if "z3998:frontispiece" in tokens:
             return strings["title-frontispiece"]
@@ -298,7 +328,7 @@ def _reference(shape: dict, lang: str) -> str:
 # Feature: build-commands, Property 1: Title deduction matches the reference decision tree  # noqa: E501
 @settings(max_examples=100)
 @given(shape=_shapes(), lang=st.sampled_from(["en", "fr"]))
-def test_property_title_matches_reference(shape: dict, lang: str) -> None:
+def test_property_title_matches_reference(shape: Shape, lang: str) -> None:
     """Validates: Requirements 4.1-4.3, 4.5-4.7, 4.9-4.12, 15.6."""
     root = etree.fromstring(
         '<html xmlns="http://www.w3.org/1999/xhtml" '

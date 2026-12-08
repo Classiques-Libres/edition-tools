@@ -7,6 +7,7 @@
 import json
 import string
 from importlib.resources import files
+from typing import cast
 
 import pytest
 
@@ -18,7 +19,7 @@ PATH = "/tmp/p"
 REASON = "boom"
 
 # (namespace, key, sample arguments, old literal for those arguments)
-MESSAGES = [
+MESSAGES: list[tuple[str, str, dict[str, str], str]] = [
     ("create-draft", "error.unsupported-scheme", {"url": "ftp://x/y"},
      f"Unsupported URL scheme: {'ftp://x/y'!r}"),
     ("create-draft", "error.network", {"url": URL, "reason": REASON},
@@ -60,10 +61,10 @@ MESSAGES = [
 ]  # fmt: skip
 
 
-def _load(lang: str) -> dict:
+def _load(lang: str) -> dict[str, dict[str, str]]:
     """Load a locale file straight from the package."""
     text = files("edition_tools.locales").joinpath(f"{lang}.json")
-    return json.loads(text.read_text(encoding="utf-8"))
+    return cast(dict[str, dict[str, str]], json.loads(text.read_text(encoding="utf-8")))
 
 
 def _fields(template: str) -> set[tuple[str, str | None]]:
@@ -78,7 +79,9 @@ def _fields(template: str) -> set[tuple[str, str | None]]:
 # Feature: code-quality-refactor, Property 3: Library messages through i18n,
 # English unchanged
 @pytest.mark.parametrize(("ns", "key", "args", "old"), MESSAGES)
-def test_message_key_in_both_locales_with_old_english(ns, key, args, old):
+def test_message_key_in_both_locales_with_old_english(
+    ns: str, key: str, args: dict[str, str], old: str
+):
     """Each key exists in en and fr with equal placeholders; en renders as before.
 
     **Validates: Requirements 2.13, 3.2, 3.10**

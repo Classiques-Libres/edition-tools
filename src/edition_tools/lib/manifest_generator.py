@@ -13,6 +13,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib.cleaner import parse_markup
@@ -53,7 +55,7 @@ _MEDIA_TYPES = {
 _PROPERTY_ORDER = ("cover-image", "glossary", "mathml", "svg", "nav", "search-key-map")
 
 
-def _xhtml_properties(tree: etree._ElementTree) -> set[str]:
+def _xhtml_properties(tree: LxmlElementTree) -> set[str]:
     """Return the properties found by inspecting an XHTML tree (Req 6.7 to 6.10)."""
     found: set[str] = set()
     root = tree.getroot()
@@ -93,9 +95,7 @@ def _is_ncname(name: str) -> bool:
     return ":" not in name
 
 
-def _item_data(
-    path: Path, tree: etree._ElementTree | None
-) -> tuple[str, set[str]] | None:
+def _item_data(path: Path, tree: LxmlElementTree | None) -> tuple[str, set[str]] | None:
     """Return the media type and properties of a file, or None for no item."""
     suffix = path.suffix
     properties: set[str] = set()
@@ -116,8 +116,8 @@ def _item_data(
 
 
 def generate_manifest(
-    files: list[tuple[Path, etree._ElementTree | None]], content_dir: Path
-) -> etree._Element:
+    files: list[tuple[Path, LxmlElementTree | None]], content_dir: Path
+) -> LxmlElement:
     """Build the ``manifest`` element from the Content_Files.
 
     Args:
@@ -131,7 +131,7 @@ def generate_manifest(
     Raises:
         BuildError: Two files that get an item share a file name.
     """
-    items: list[tuple[str, etree._Element]] = []
+    items: list[tuple[str, LxmlElement]] = []
     seen: dict[str, Path] = {}
     for path, tree in files:
         data = _item_data(path, tree)
@@ -166,10 +166,10 @@ def generate_manifest(
 
 def build_project(
     directory: Path, *, fragment: bool = False
-) -> tuple[Path, etree._ElementTree]:
+) -> tuple[Path, LxmlElementTree]:
     """Generate a manifest fragment or splice it into the package tree."""
     project = load_project(directory, ns=NS)
-    files = []
+    files: list[tuple[Path, LxmlElementTree | None]] = []
     for path in content_files(project.content_dir, exclude=project.metadata_path):
         tree = None
         if path.suffix in PARSED_SUFFIXES:

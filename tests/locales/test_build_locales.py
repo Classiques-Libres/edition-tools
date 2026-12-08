@@ -7,6 +7,7 @@
 import json
 import string
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -43,7 +44,7 @@ TITLE_TOKENS = [
 ]
 
 
-def _load(directory: Path, lang: str) -> dict:
+def _load(directory: Path, lang: str) -> dict[str, Any]:
     """Return the parsed ``<lang>.json`` of a directory."""
     return json.loads((directory / f"{lang}.json").read_text(encoding="utf-8"))
 

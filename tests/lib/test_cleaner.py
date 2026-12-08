@@ -15,13 +15,18 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from lxml import etree
+from lxml.etree import _Comment as LxmlComment  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import (
+    _ProcessingInstruction as LxmlProcessingInstruction,  # pyright: ignore[reportPrivateUsage]
+)
 
 from edition_tools.i18n import LOCALES
 from edition_tools.lib import cleaner
 from edition_tools.lib.cleaner import (
-    _encode_href,
-    _sort_class,
-    _sort_epub_type,
+    _encode_href,  # pyright: ignore[reportPrivateUsage]
+    _sort_class,  # pyright: ignore[reportPrivateUsage]
+    _sort_epub_type,  # pyright: ignore[reportPrivateUsage]
     format_markup,
     parse_markup,
 )
@@ -258,7 +263,7 @@ def _attributes(draw: st.DrawFn) -> str:
         "href": st.text(_TEXT_CHARS | st.sampled_from("%#/"), max_size=6),
         "id": st.text(st.sampled_from("abc12"), min_size=1, max_size=4),
     }
-    parts = []
+    parts: list[str] = []
     for name, values in candidates.items():
         if draw(st.booleans()):
             value = draw(_XML_WS_TEXT) + draw(values) + draw(_XML_WS_TEXT)
@@ -424,7 +429,7 @@ def text_content(markup: str) -> str:
 _BR_MARK = "\ue000"  # Private-use marker for a br position; not in the generators.
 
 
-def raw_text(element: etree._Element) -> str:
+def raw_text(element: LxmlElement) -> str:
     """Return an element's full text content, whitespace kept, NFC.
 
     Text and tails of descendants in document order (comment and processing
@@ -438,7 +443,7 @@ def raw_text(element: etree._Element) -> str:
     """
     parts: list[str] = []
 
-    def walk(node: etree._Element) -> None:
+    def walk(node: LxmlElement) -> None:
         """Append the text of ``node`` and its descendants, then its tail.
 
         Args:
@@ -538,7 +543,7 @@ def _expected_attribute(name: str, value: str) -> str:
     return value
 
 
-def signature(node: etree._Element, *, expected: bool) -> tuple:
+def signature(node: LxmlElement, *, expected: bool) -> tuple[object, ...]:
     """Return the structural signature of a node and its descendants.
 
     Args:
@@ -550,10 +555,10 @@ def signature(node: etree._Element, *, expected: bool) -> tuple:
         ``("comment", text)``, ``("pi", target, text)`` or, for an element,
         ``(namespace URI, local name, sorted attributes, child signatures)``.
     """
-    if isinstance(node, etree._Comment):
+    if isinstance(node, LxmlComment):
         text = node.text or ""
         return "comment", unicodedata.normalize("NFC", text) if expected else text
-    if isinstance(node, etree._ProcessingInstruction):
+    if isinstance(node, LxmlProcessingInstruction):
         return "pi", node.target, node.text or ""
     qname = etree.QName(node)
     attributes = {

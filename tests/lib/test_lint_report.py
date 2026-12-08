@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Property tests of the Report format and ordering (``lib/lint_report``)."""
 
-from pathlib import PurePath
+from pathlib import Path
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -17,9 +17,13 @@ _TEXT = st.text(
     max_size=20,
 )
 _NAME = st.text(alphabet="abcdef-", min_size=1, max_size=4)
-_PATHS = st.none() | st.builds(
-    lambda d, n: PurePath(d) / n, st.sampled_from(["a", "b", "c"]), _NAME
-)
+
+
+def _path(directory: str, name: str) -> Path:
+    return Path(directory) / name
+
+
+_PATHS = st.none() | st.builds(_path, st.sampled_from(["a", "b", "c"]), _NAME)
 _LINES = st.none() | st.integers(min_value=0, max_value=50)
 _EXCERPTS = st.builds(Excerpt, text=_TEXT, line=_LINES)
 _MESSAGES = st.builds(
@@ -38,7 +42,7 @@ _LABELS = {"error": "[Error]", "review": "[Manual Review]"}
 # Feature: lint-and-build-commands, Property 2: Report line format
 @settings(max_examples=100)
 @given(_MESSAGES)
-def test_report_line_format(message):
+def test_report_line_format(message: LintMessage):
     """Validates: Requirements 2.1, 2.2. One message renders its documented lines."""
     lines = format_messages([message]).split("\n")
     parts = [message.code, _LABELS[message.severity]]
@@ -52,7 +56,7 @@ def test_report_line_format(message):
     assert lines == expected
 
 
-def _reference_key(message):
+def _reference_key(message: LintMessage) -> tuple[str, int, str]:
     """Return the ordering key of the design, as an independent oracle."""
     path = "" if message.path is None else str(message.path)
     line = message.line if message.line is not None else -1
@@ -62,7 +66,7 @@ def _reference_key(message):
 # Feature: lint-and-build-commands, Property 3: Report ordering is a total, stable sort
 @settings(max_examples=100)
 @given(st.lists(_MESSAGES, max_size=8))
-def test_report_ordering_is_total_and_stable(messages):
+def test_report_ordering_is_total_and_stable(messages: list[LintMessage]):
     """Validates: Requirements 2.3, 3.5. Output is key-sorted, stable and repeatable."""
     expected = "\n".join(
         format_messages([m]) for m in sorted(messages, key=_reference_key)

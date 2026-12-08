@@ -7,6 +7,8 @@
 import logging
 import urllib.error
 import urllib.request
+from http.client import HTTPMessage
+from typing import IO
 from urllib.parse import urlsplit, urlunsplit
 
 from edition_tools.i18n import I18n
@@ -23,7 +25,15 @@ USER_AGENT = f"edition-tools/{get_version_string()}"
 class _HttpsOnlyRedirectHandler(urllib.request.HTTPRedirectHandler):
     """Redirect handler that refuses any redirect to a non-https URL."""
 
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: HTTPMessage,
+        newurl: str,
+    ) -> urllib.request.Request | None:
         """Refuse non-https targets before they are requested, else follow.
 
         Raises:

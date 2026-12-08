@@ -134,7 +134,8 @@ class CreateDraft(ClefCommand):
         self, args: Namespace
     ) -> tuple[DraftMetadata, ImportResult | None]:
         """Validate options and resolve missing source metadata."""
-        authors = [a for a in (args.author or []) if a]
+        author_values: list[str] = args.author or []
+        authors = [a for a in author_values if a]
         title = args.title or ""
         language = (args.language or "").strip()
         source_url = (args.source_url or "").strip() or None

@@ -13,6 +13,7 @@ from hypothesis import strategies as st
 
 from edition_tools.lib.css_formatter import (
     Comment,
+    Item,
     Rule,
     Statement,
     format_css,
@@ -62,7 +63,7 @@ def test_parse_css_keeps_quoted_url_and_escapes():
         ("a {}\r\n\r\n/* open", 3, "unterminated comment"),
     ],
 )
-def test_format_css_errors_name_file_line_and_reason(css, line, reason):
+def test_format_css_errors_name_file_line_and_reason(css: str, line: int, reason: str):
     """Each Req 5.1 error names the file, the start line and the cause."""
     with pytest.raises(CleanError) as excinfo:
         format_css(css, path="core.css")
@@ -112,7 +113,7 @@ def test_format_css_separates_nested_rules_from_declarations():
 
 
 @pytest.mark.parametrize("css", ["", " \t\r\n ", "/* only */", "a{}"])
-def test_format_css_is_idempotent_on_edge_cases(css):
+def test_format_css_is_idempotent_on_edge_cases(css: str):
     """Edge-case inputs end with one LF and format again to the same text."""
     out = format_css(css)
     assert out.endswith("\n")
@@ -178,7 +179,7 @@ def test_format_css_whitespace_only_gives_one_lf():
         ),
     ],
 )
-def test_format_css_examples(css, expected):
+def test_format_css_examples(css: str, expected: str):
     """Each Req 5 layout rule gives the expected text (Req 5.7 to 5.13)."""
     assert format_css(css) == expected
 
@@ -227,7 +228,7 @@ def _body(items: Sequence[tuple[bool, str]], last_semicolon: bool) -> str:
 
     The last item's ``;`` is left out unless ``last_semicolon``.
     """
-    out = []
+    out: list[str] = []
     for index, (is_decl, item) in enumerate(items):
         is_last = index == len(items) - 1
         out.append(item + (";" if is_decl and (last_semicolon or not is_last) else ""))
@@ -269,7 +270,7 @@ css_texts = st.tuples(
 # Feature: clean-command, Property 2: CSS idempotence
 @settings(max_examples=100)
 @given(css=css_texts)
-def test_property_format_css_is_idempotent(css):
+def test_property_format_css_is_idempotent(css: str):
     """Formatting the formatted CSS again returns it unchanged, without error.
 
     **Validates: Requirements 6.5, 5.2, 5.4, 5.8, 5.9, 5.11, 5.12, 9.3, 9.9**
@@ -285,7 +286,8 @@ _CANON_IMPORTANT = re.compile(r"!\s*important\s*$", re.IGNORECASE)
 
 def _canon_spans(text: str) -> list[tuple[str, bool]]:
     """Cut text into ``(chunk, is_atomic)`` pairs (strings, comments, ``url()``)."""
-    spans, pos = [], 0
+    spans: list[tuple[str, bool]] = []
+    pos = 0
     for match in _CANON_ATOMIC.finditer(text):
         spans += [(text[pos : match.start()], False), (match.group(), True)]
         pos = match.end()
@@ -302,7 +304,8 @@ def _canon_collapse(text: str) -> str:
 
 def _canon_split(text: str, sep: str, *, first: bool = False) -> list[str]:
     """Split at ``sep`` outside atomic text, parentheses and brackets."""
-    parts, start, pos, depth = [], 0, 0, 0
+    parts: list[str] = []
+    start, pos, depth = 0, 0, 0
     for chunk, atomic in _canon_spans(text):
         if not atomic:
             for offset, char in enumerate(chunk):
@@ -314,9 +317,9 @@ def _canon_split(text: str, sep: str, *, first: bool = False) -> list[str]:
     return [*parts, text[start:]]
 
 
-def _canon(items: list) -> list:
+def _canon(items: list[Item]) -> list[tuple[object, ...]]:
     """Map a parse tree to a comparable canonical form (Property 6)."""
-    out = []
+    out: list[tuple[object, ...]] = []
     for item in items:
         if isinstance(item, Comment):
             out.append(("comment", item.text.strip(" \t\r\n")))
@@ -347,7 +350,7 @@ def _canon(items: list) -> list:
 # Feature: clean-command, Property 6: CSS round trip
 @settings(max_examples=100)
 @given(css=css_texts)
-def test_property_format_css_round_trips(css):
+def test_property_format_css_round_trips(css: str):
     """Formatting keeps every rule, selector, declaration and comment, in order.
 
     **Validates: Requirements 6.6, 6.7, 5.3, 5.5, 5.7, 5.10, 9.5, 9.9**

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.lib.errors import BuildError
 from edition_tools.lib.opf_project import (
@@ -110,7 +111,7 @@ def test_content_files_pruning(tmp_path: Path) -> None:
     ]
 
 
-def _names(package: etree._Element) -> list[str]:
+def _names(package: LxmlElement) -> list[str]:
     """Return the local names of the children."""
     return [etree.QName(child).localname for child in package]
 

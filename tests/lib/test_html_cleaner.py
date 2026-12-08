@@ -30,7 +30,9 @@ _NOISE = {
 
 @settings(max_examples=100)
 @given(paragraphs=st.lists(_PARAGRAPH, max_size=50), data=st.data())
-def test_plain_text_paragraph_count_and_content(paragraphs, data):
+def test_plain_text_paragraph_count_and_content(
+    paragraphs: list[str], data: st.DataObject
+):
     """Property 18: N paragraphs give N ordered ``<p>`` with the same text."""
     # Feature: create-draft-command, Property 18: Plain-text fallback preserves paragraph count and content  # noqa: E501
     # Validates: Requirements 4.5
@@ -48,12 +50,12 @@ def test_plain_text_paragraph_count_and_content(paragraphs, data):
         max_size=30,
     )
 )
-def test_noise_removed_real_content_kept(items):
+def test_noise_removed_real_content_kept(items: list[str]):
     """Property 19: noise elements vanish, real paragraphs survive."""
     # Feature: create-draft-command, Property 19: Noise elements are removed, real content is kept  # noqa: E501
     # Validates: Requirements 5.2
-    parts = []
-    reals = []
+    parts: list[str] = []
+    reals: list[str] = []
     for i, kind in enumerate(items):
         if kind == "real":
             parts.append(f"<p>REAL{i}x</p>")

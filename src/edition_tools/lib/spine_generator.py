@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import Literal
 
 from lxml import etree
+from lxml.etree import _Element as LxmlElement  # pyright: ignore[reportPrivateUsage]
+from lxml.etree import _ElementTree as LxmlElementTree  # pyright: ignore[reportPrivateUsage]
 
 from edition_tools.i18n import I18n
 from edition_tools.lib.cleaner import parse_markup
@@ -70,12 +72,12 @@ class SpineFile:
         return self.path.name
 
 
-def _tokens(element: etree._Element) -> set[str]:
+def _tokens(element: LxmlElement) -> set[str]:
     """Return the Epub_Type tokens of an element."""
     return set(epub_types(element))
 
 
-def scan(path: Path, tree: etree._ElementTree) -> SpineFile | None:
+def scan(path: Path, tree: LxmlElementTree) -> SpineFile | None:
     """Classify a file; return None when it is a ToC file (Req 8.1, 8.2, 9.1)."""
     root = tree.getroot()
     body = root.find(f"{{{XHTML_NAMESPACE}}}body")
@@ -87,7 +89,7 @@ def scan(path: Path, tree: etree._ElementTree) -> SpineFile | None:
     for tag in ("section", "article"):
         for element in body.iter(f"{{{XHTML_NAMESPACE}}}{tag}"):
             kinds |= _tokens(element)
-    tokens = set().union(*(_tokens(child) for child in root))
+    tokens = set[str]().union(*(_tokens(child) for child in root))
     matter: Matter = (
         "front"
         if "frontmatter" in tokens
@@ -171,7 +173,7 @@ def _order_body(pool: list[SpineFile]) -> list[SpineFile]:
     return sorted(prologue, key=sort_key) + sorted(pool, key=sort_key)
 
 
-def generate_spine(files: list[tuple[Path, etree._ElementTree]]) -> etree._Element:
+def generate_spine(files: list[tuple[Path, LxmlElementTree]]) -> LxmlElement:
     """Build the ``spine`` element (Requirements 8 and 9).
 
     Args:
@@ -212,7 +214,7 @@ def generate_spine(files: list[tuple[Path, etree._ElementTree]]) -> etree._Eleme
     return spine
 
 
-def splice_spine(package: etree._Element, spine: etree._Element) -> None:
+def splice_spine(package: LxmlElement, spine: LxmlElement) -> None:
     """Put the generated spine into the package, keeping existing attributes.
 
     The new ``spine`` takes the attributes of the first replaced ``spine``, and
@@ -223,7 +225,7 @@ def splice_spine(package: etree._Element, spine: etree._Element) -> None:
     if old is not None:
         for name, value in old.attrib.items():
             spine.set(name, value)
-        previous = {}
+        previous: dict[str | None, LxmlElement] = {}
         for itemref in package.iterfind(f"{_OPF}spine/{_OPF}itemref"):
             previous.setdefault(itemref.get("idref"), itemref)
         for itemref in spine:
@@ -237,10 +239,10 @@ def splice_spine(package: etree._Element, spine: etree._Element) -> None:
 
 def build_project(
     directory: Path, *, fragment: bool = False
-) -> tuple[Path, etree._ElementTree]:
+) -> tuple[Path, LxmlElementTree]:
     """Generate a spine fragment or splice it into the package tree."""
     project = load_project(directory, ns=NS)
-    files = []
+    files: list[tuple[Path, LxmlElementTree]] = []
     for path in content_files(project.content_dir, exclude=project.metadata_path):
         if path.suffix == ".xhtml":
             text, _data = read_text(path, ns=NS)

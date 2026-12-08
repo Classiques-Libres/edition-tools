@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Tests of project loading and the Linter entry point."""
 
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -115,15 +116,12 @@ def _make(root: Path, opf: str | None = None, **files: str | bytes) -> Path:
     return root
 
 
-def _run(root: Path, function):
+def _run(
+    root: Path, function: Callable[[linter.LoadedProject], list[linter.LintMessage]]
+) -> list[linter.LintMessage]:
     """Load ``root`` and run one check function."""
     loaded, _messages = linter.load(root)
     return function(loaded)
-
-
-def _codes_and_text(messages) -> list[tuple[str, str]]:
-    """Return ``(code, text)`` pairs."""
-    return [(m.code, m.text) for m in messages]
 
 
 @pytest.mark.parametrize(
